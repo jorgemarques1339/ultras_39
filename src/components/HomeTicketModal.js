@@ -221,7 +221,7 @@ function HomeTicketModal({
                   </View>
                   <View style={styles.pricePillRow}>
                     <Text style={[styles.pricePillText, !isDark && styles.pricePillTextLight]}>
-                      Bilhete Claque: 5,00 € / unidade
+                      Preço único para todos: 5,00 € / unidade
                     </Text>
                   </View>
                 </View>

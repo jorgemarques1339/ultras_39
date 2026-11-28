@@ -257,7 +257,7 @@ function HomeScreen({
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleWithIcon}>
                 <View style={[styles.sectionIconBoxGreen, !isDark && styles.newsHeaderIconBoxLight]}>
-                  <Drum size={13} color={isDark ? '#00E676' : '#00874E'} />
+                  <Drum size={15} strokeWidth={2.4} color={isDark ? '#00E676' : '#00874E'} />
                 </View>
                 <Text style={[styles.sectionTitle, styles.newsSectionTitle, !isDark && styles.sectionTitleLight]}>
                   Cânticos
@@ -402,7 +402,7 @@ function HomeScreen({
           <View style={[styles.sectionHeader, styles.quickShortcutsHeaderCentered]}>
             <View style={styles.sectionTitleWithIcon}>
               <View style={[styles.sectionIconBoxGreen, !isDark && styles.newsHeaderIconBoxLight]}>
-                <Zap size={13} color={isDark ? '#00E676' : '#00874E'} />
+                <Zap size={15} strokeWidth={2.4} color={isDark ? '#00E676' : '#00874E'} />
               </View>
               <Text style={[styles.sectionTitle, styles.newsSectionTitle, !isDark && styles.sectionTitleLight]}>
                 Atalhos Rápidos
@@ -424,7 +424,7 @@ function HomeScreen({
               accessibilityLabel="Abrir Plantel do Rio Ave FC"
             >
               <View style={[styles.quickShortcutIconBox, !isDark && styles.quickShortcutIconBoxLight]}>
-                <RioAveJerseyIcon size={25} />
+                <RioAveJerseyIcon size={30} />
               </View>
               <View style={styles.quickShortcutTextCol}>
                 <Text style={[styles.quickShortcutTitle, !isDark && styles.textDark]} numberOfLines={2}>
@@ -449,7 +449,7 @@ function HomeScreen({
               accessibilityLabel="Abrir Tabela Classificativa da Liga Portugal Betclic"
             >
               <View style={[styles.quickShortcutIconBox, !isDark && styles.quickShortcutIconBoxLight]}>
-                <Trophy size={22} strokeWidth={2.4} color={isDark ? '#00E676' : '#008751'} />
+                <Trophy size={26} strokeWidth={2.5} color={isDark ? '#00E676' : '#008751'} />
               </View>
               <View style={styles.quickShortcutTextCol}>
                 <Text style={[styles.quickShortcutTitle, !isDark && styles.textDark]} numberOfLines={2}>
@@ -645,14 +645,19 @@ const styles = StyleSheet.create({
     marginTop: -14,
   },
   sectionIconBoxGreen: {
-    width: 24,
-    height: 24,
-    borderRadius: 7,
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.32)',
+    width: 28,
+    height: 28,
+    borderRadius: 9,
+    backgroundColor: 'rgba(0, 230, 118, 0.20)',
+    borderWidth: 1.4,
+    borderColor: 'rgba(0, 230, 118, 0.55)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...Platform.select({
+      web: {
+        boxShadow: '0 0 12px rgba(0, 230, 118, 0.25)',
+      },
+    }),
   },
   lastResultSection: {
     width: '100%',
@@ -729,18 +734,30 @@ const styles = StyleSheet.create({
     opacity: 0.86,
   },
   quickShortcutIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
-    backgroundColor: 'rgba(0, 135, 81, 0.18)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.32)',
+    width: 48,
+    height: 48,
+    borderRadius: 15,
+    backgroundColor: 'rgba(0, 179, 104, 0.24)',
+    borderWidth: 1.6,
+    borderColor: 'rgba(0, 230, 118, 0.58)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...Platform.select({
+      web: {
+        boxShadow: '0 4px 14px rgba(0, 230, 118, 0.24)',
+      },
+      default: {
+        shadowColor: '#00E676',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+        elevation: 4,
+      },
+    }),
   },
   quickShortcutIconBoxLight: {
-    backgroundColor: '#EBF7F0',
-    borderColor: 'rgba(0, 135, 81, 0.25)',
+    backgroundColor: '#DFF4E8',
+    borderColor: 'rgba(0, 135, 81, 0.42)',
   },
   quickShortcutTextCol: {
     width: '100%',
@@ -2157,20 +2174,25 @@ const styles = StyleSheet.create({
     gap: 9,
   },
   chantsLogoWrapper: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#F2B600',
+    ...Platform.select({
+      web: {
+        boxShadow: '0 0 14px rgba(242, 182, 0, 0.32)',
+      },
+    }),
   },
   chantsLogoImage: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
   },
   chantsTextBoxCentered: {
     flex: 1,

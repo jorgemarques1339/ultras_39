@@ -188,21 +188,13 @@ const MatchSlide = memo(function MatchSlide({
       <View style={styles.matchRow}>
         {/* Esquerda: Equipa da Casa */}
         <View style={styles.teamCol}>
-          <View
-            style={[
-              styles.badgeHalo,
-              !isDark && styles.badgeHaloLight,
-              isNext && styles.badgeHaloNext,
-              isNext && !isDark && styles.badgeHaloNextLight,
-            ]}
-          >
-            <ClubBadge
-              name={item.homeTeam?.name}
-              logo={item.homeTeam?.logo}
-              size="lg"
-              isDark={isDark}
-            />
-          </View>
+          <ClubBadge
+            name={item.homeTeam?.name}
+            logo={item.homeTeam?.logo}
+            size="lg"
+            showContainer={false}
+            isDark={isDark}
+          />
           <Text style={[styles.teamNameText, !isDark && styles.textDark]} numberOfLines={2}>
             {(item.homeTeam?.name || 'CASA').toUpperCase()}
           </Text>
@@ -269,21 +261,13 @@ const MatchSlide = memo(function MatchSlide({
 
         {/* Direita: Equipa Visitante */}
         <View style={styles.teamCol}>
-          <View
-            style={[
-              styles.badgeHalo,
-              !isDark && styles.badgeHaloLight,
-              isNext && styles.badgeHaloNext,
-              isNext && !isDark && styles.badgeHaloNextLight,
-            ]}
-          >
-            <ClubBadge
-              name={item.awayTeam?.name}
-              logo={item.awayTeam?.logo}
-              size="lg"
-              isDark={isDark}
-            />
-          </View>
+          <ClubBadge
+            name={item.awayTeam?.name}
+            logo={item.awayTeam?.logo}
+            size="lg"
+            showContainer={false}
+            isDark={isDark}
+          />
           <Text style={[styles.teamNameText, !isDark && styles.textDark]} numberOfLines={2}>
             {(item.awayTeam?.name || 'FORA').toUpperCase()}
           </Text>
