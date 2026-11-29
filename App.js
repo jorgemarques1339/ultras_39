@@ -268,8 +268,10 @@ function MainApp() {
     setReceiptModalVisible(true);
   }, []);
 
+  const RootContainer = Platform.OS === 'web' ? View : SafeAreaView;
+
   return (
-    <SafeAreaView style={[styles.safeArea, !isDark && styles.safeAreaLight, { backgroundColor: theme.bgDark }]}>
+    <RootContainer style={[styles.safeArea, !isDark && styles.safeAreaLight, { backgroundColor: theme.bgDark }]}>
       <StatusBar
         barStyle={isDark ? 'light-content' : 'dark-content'}
         backgroundColor={theme.bgDark}
@@ -488,7 +490,7 @@ function MainApp() {
       {!isSplashDone && (
         <AnimatedSplashScreen onFinish={handleSplashFinish} />
       )}
-    </SafeAreaView>
+    </RootContainer>
   );
 }
 

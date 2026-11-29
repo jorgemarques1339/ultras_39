@@ -1,5 +1,5 @@
 // Service Worker - Grupo 39 Rio Ave FC PWA
-const CACHE_NAME = 'grupo39-cache-v3';
+const CACHE_NAME = 'grupo39-cache-v4';
 
 const STATIC_ASSETS = [
   '/',
