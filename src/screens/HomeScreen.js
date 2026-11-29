@@ -1731,12 +1731,12 @@ const styles = StyleSheet.create({
 
   chantsCenterWrapper: {
     alignItems: 'center',
-    marginTop: 28,
+    marginTop: 46,
     marginBottom: 0,
     flexShrink: 0,
   },
   chantsCenterWrapperSmall: {
-    marginTop: 20,
+    marginTop: 34,
     marginBottom: 0,
   },
   chantsTouchFull: {

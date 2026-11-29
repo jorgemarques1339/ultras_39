@@ -19,7 +19,7 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
   const [barWidth, setBarWidth] = useState(0);
   const indicatorX = useRef(new Animated.Value(0)).current;
 
-  const horizontalPadding = isTablet ? 12 : 4;
+  const horizontalPadding = isTablet ? 12 : 6;
   const innerWidth = Math.max(0, barWidth - horizontalPadding * 2);
   const slotWidth = innerWidth / NAV_ITEMS.length;
   const activeIndex = Math.max(0, NAV_ITEMS.findIndex((item) => item.id === activeTab));
@@ -110,7 +110,7 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
                   />
                 ) : (
                   <IconComponent
-                    size={20}
+                    size={22}
                     color={
                       isItemLocked
                         ? isDark
@@ -217,14 +217,14 @@ const styles = StyleSheet.create({
   },
   glassBarPhone: {
     width: '100%',
-    maxWidth: 400,
-    height: 64,
-    paddingHorizontal: 4,
+    maxWidth: 420,
+    height: 70,
+    paddingHorizontal: 6,
   },
   glassBarTablet: {
-    width: 440,
+    width: 468,
     maxWidth: '90%',
-    height: 66,
+    height: 72,
     paddingHorizontal: 12,
   },
   glassBarLight: {
@@ -269,26 +269,26 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   iconCapsule: {
-    width: 48,
-    height: 32,
-    borderRadius: 16,
+    width: 52,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   iconCapsulePhone: {
-    width: 44,
-    height: 30,
+    width: 48,
+    height: 34,
   },
   navLabel: {
     color: 'rgba(255, 255, 255, 0.56)',
-    fontSize: 9.5,
+    fontSize: 10.2,
     fontWeight: '700',
-    marginTop: 2,
+    marginTop: 2.5,
     letterSpacing: 0.1,
   },
   navLabelSmallPhone: {
-    fontSize: 8.8,
+    fontSize: 9.4,
     letterSpacing: 0,
   },
   navLabelLight: {
@@ -337,9 +337,9 @@ const styles = StyleSheet.create({
     }),
   },
   activeTabLogo: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 31,
+    height: 31,
+    borderRadius: 15.5,
     ...Platform.select({
       web: {
         filter: 'drop-shadow(0 2px 8px rgba(0, 179, 104, 0.45))',

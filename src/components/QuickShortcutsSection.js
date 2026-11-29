@@ -41,7 +41,7 @@ function QuickShortcutsSection({
             accessibilityHint="Mostra os jogadores e equipa técnica da época 26/27"
           >
             <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-              <RioAveJerseyIcon size={28} />
+              <RioAveJerseyIcon size={32} />
             </View>
             <View style={styles.textCol}>
               <Text
@@ -77,7 +77,7 @@ function QuickShortcutsSection({
             accessibilityHint="Mostra a classificação atualizada da Liga"
           >
             <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-              <RioAveTrophyIcon size={28} />
+              <RioAveTrophyIcon size={32} />
             </View>
             <View style={styles.textCol}>
               <Text
@@ -115,7 +115,7 @@ function QuickShortcutsSection({
               accessibilityLabel="Abrir Galeria Grupo 39"
             >
               <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-                <RioAveGalleryIcon size={28} />
+                <RioAveGalleryIcon size={32} />
               </View>
               <View style={styles.textCol}>
                 <Text
@@ -150,7 +150,7 @@ function QuickShortcutsSection({
               }
             >
               <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-                <RioAveGalleryIcon size={28} />
+                <RioAveGalleryIcon size={32} />
               </View>
               <View style={styles.textCol}>
                 <Text
@@ -194,7 +194,7 @@ function QuickShortcutsSection({
               accessibilityLabel="Abrir Eventos Grupo 39"
             >
               <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-                <RioAveEventsIcon size={28} />
+                <RioAveEventsIcon size={32} />
               </View>
               <View style={styles.textCol}>
                 <Text
@@ -229,7 +229,7 @@ function QuickShortcutsSection({
               }
             >
               <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-                <RioAveEventsIcon size={28} />
+                <RioAveEventsIcon size={32} />
               </View>
               <View style={styles.textCol}>
                 <Text
@@ -272,25 +272,25 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   grid: {
-    gap: 8,
+    gap: 10,
   },
   row: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
   },
   card: {
     flex: 1,
-    minHeight: 68,
+    minHeight: 82,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
-    gap: 11,
+    gap: 12,
     backgroundColor: '#162820',
     borderWidth: 1.5,
     borderColor: 'rgba(0, 230, 118, 0.42)',
-    borderRadius: 17,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
     opacity: 1,
     ...Platform.select({
       web: {
@@ -308,10 +308,10 @@ const styles = StyleSheet.create({
     }),
   },
   cardSmall: {
-    minHeight: 60,
-    paddingHorizontal: 10,
-    paddingVertical: 9,
-    gap: 9,
+    minHeight: 72,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    gap: 10,
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
@@ -338,9 +338,9 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   cardIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 46,
+    height: 46,
+    borderRadius: 14,
     backgroundColor: 'rgba(0, 179, 104, 0.24)',
     borderWidth: 1.4,
     borderColor: 'rgba(0, 230, 118, 0.58)',
@@ -375,8 +375,8 @@ const styles = StyleSheet.create({
       web: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
       default: 'System',
     }),
-    fontSize: 13.5,
-    lineHeight: 17,
+    fontSize: 15,
+    lineHeight: 19,
     fontWeight: '800',
     letterSpacing: 0.1,
   },
@@ -389,8 +389,8 @@ const styles = StyleSheet.create({
       web: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
       default: 'System',
     }),
-    fontSize: 10.5,
-    lineHeight: 14,
+    fontSize: 11.5,
+    lineHeight: 15,
     fontWeight: '600',
   },
   subLight: {
