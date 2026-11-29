@@ -1,14 +1,16 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { INITIAL_USER } from '../data/mockData';
+import { isSupabaseConfigured, loginSocioWithPhone } from '../config/supabase';
 
 const AUTH_STORAGE_KEY = '@grupo39_user_session';
 
-// Utilizador padrão pré-configurado
+// Utilizador padrão pré-configurado (usado apenas enquanto o Supabase não estiver ligado)
 export const DEFAULT_DEMO_USER = {
   ...INITIAL_USER,
-  email: 'exemplo@gmail.com',
+  phone: '912 345 678',
   password: '1234567',
+  validade: '30/06/2027',
 };
 
 const AuthContext = createContext({
@@ -72,12 +74,59 @@ export function AuthProvider({ children }) {
     setAuthModalOptions({});
   }, []);
 
-  const login = useCallback(async (email, password) => {
-    const cleanEmail = (email || '').trim().toLowerCase();
+  const login = useCallback(async (phone, password) => {
+    const rawPhone = (phone || '').trim();
+    const digitsPhone = rawPhone.replace(/\D/g, '');
     const cleanPass = (password || '').trim();
 
-    // Verificação de conta demo ou credenciais
-    if (cleanEmail === 'exemplo@gmail.com' && cleanPass === '1234567') {
+    if (digitsPhone.length < 9 || !cleanPass) {
+      return {
+        success: false,
+        error: 'Introduz um número de telemóvel válido e a palavra-passe.',
+      };
+    }
+
+    // 1. Autenticação real via Supabase (tabela `socios`: telefone + password)
+    if (isSupabaseConfigured()) {
+      try {
+        const result = await loginSocioWithPhone(digitsPhone, cleanPass);
+        if (!result.user) {
+          return {
+            success: false,
+            error: 'Número de telemóvel ou palavra-passe incorretos.',
+          };
+        }
+
+        const pagamentoVal = result.user.pagamento || 'Pendente';
+        const isPaid = /pago|em_dia|ativo|válid|202\d/i.test(String(pagamentoVal));
+        const loggedUser = {
+          ...INITIAL_USER,
+          id: result.user.id,
+          name: result.user.nome,
+          memberNumber: result.user.num_socio_39 || '039',
+          pagamento: pagamentoVal,
+          validade: pagamentoVal,
+          quotaStatus: isPaid ? 'em_dia' : 'pendente',
+          phone: rawPhone,
+        };
+
+        setUser(loggedUser);
+        setIsLoggedIn(true);
+        setAuthModalVisible(false);
+        try {
+          await AsyncStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(loggedUser));
+        } catch (e) {}
+        return { success: true };
+      } catch (err) {
+        return {
+          success: false,
+          error: 'Não foi possível ligar à base de dados. Tenta novamente.',
+        };
+      }
+    }
+
+    // 2. Fallback local (conta demo antes de configurar o Supabase)
+    if ((digitsPhone === '912345678' || rawPhone === '912 345 678') && cleanPass === '1234567') {
       const loggedUser = { ...DEFAULT_DEMO_USER };
       setUser(loggedUser);
       setIsLoggedIn(true);
@@ -88,26 +137,9 @@ export function AuthProvider({ children }) {
       return { success: true };
     }
 
-    // Permitir qualquer outro utilizador se tiver password válida (mínimo 4 caracteres)
-    if (cleanEmail.includes('@') && cleanPass.length >= 4) {
-      const newUser = {
-        ...INITIAL_USER,
-        name: cleanEmail.split('@')[0],
-        email: cleanEmail,
-        memberCategory: 'Sócio Convidado',
-      };
-      setUser(newUser);
-      setIsLoggedIn(true);
-      setAuthModalVisible(false);
-      try {
-        await AsyncStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(newUser));
-      } catch (e) {}
-      return { success: true };
-    }
-
     return {
       success: false,
-      error: 'Credenciais inválidas. Experimenta a conta demo: exemplo@gmail.com / 1234567',
+      error: 'Credenciais inválidas. Demo local: 912 345 678 / 1234567',
     };
   }, []);
 

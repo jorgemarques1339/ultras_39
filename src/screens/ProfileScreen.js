@@ -129,7 +129,9 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
 
           <View style={styles.cardDataCol}>
             <Text style={styles.dataLabel}>VALIDADE</Text>
-            <Text style={styles.dataVal}>30/06/2027</Text>
+            <Text style={styles.dataVal}>
+              {user?.validade || user?.pagamento || '30/06/2027'}
+            </Text>
           </View>
         </View>
       </View>

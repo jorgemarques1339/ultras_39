@@ -15,7 +15,7 @@ import {
 import {
   X,
   LogIn,
-  Mail,
+  Phone,
   Lock,
   Eye,
   EyeOff,
@@ -26,6 +26,7 @@ import {
 } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
+import { isSupabaseConfigured } from '../config/supabase';
 
 function AuthModal({
   visible,
@@ -38,7 +39,7 @@ function AuthModal({
   const isTablet = width >= 650;
   const { login, authModalOptions } = useAuth();
 
-  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -53,19 +54,19 @@ function AuthModal({
   }, [visible]);
 
   const handleFillDemo = () => {
-    setEmail('exemplo@gmail.com');
+    setPhone('912 345 678');
     setPassword('1234567');
     setErrorMsg('');
   };
 
   const handleLogin = async () => {
     setErrorMsg('');
-    if (!email || !password) {
-      setErrorMsg('Por favor preenche o email e a palavra-passe.');
+    if (!phone || !password) {
+      setErrorMsg('Por favor preenche o número de telemóvel e a palavra-passe.');
       return;
     }
     setLoading(true);
-    const res = await login(email, password);
+    const res = await login(phone, password);
     setLoading(false);
     if (!res.success) {
       setErrorMsg(res.error || 'Credenciais inválidas.');
@@ -145,43 +146,45 @@ function AuthModal({
                 <Text style={styles.errorText}>{errorMsg}</Text>
               </View>
             )}
-                {/* Banner de Demonstração Rápida */}
-                <TouchableOpacity
-                  style={[styles.demoBanner, !isDark && styles.demoBannerLight]}
-                  onPress={handleFillDemo}
-                  activeOpacity={0.85}
-                >
-                  <View style={styles.demoIconBox}>
-                    <Sparkles size={14} color="#F2B600" />
-                  </View>
-                  <View style={styles.demoTextCol}>
-                    <Text style={[styles.demoTitle, !isDark && styles.textDark]}>
-                      Conta Demo Pré-configurada
-                    </Text>
-                    <Text style={[styles.demoDesc, !isDark && styles.demoDescLight]}>
-                      exemplo@gmail.com · Palavra-passe: 1234567
-                    </Text>
-                  </View>
-                  <View style={styles.demoFillBadge}>
-                    <Text style={styles.demoFillBadgeText}>Preencher</Text>
-                  </View>
-                </TouchableOpacity>
+            {/* Banner de Demonstração Rápida (apenas em modo demo local) */}
+            {!isSupabaseConfigured() && (
+              <TouchableOpacity
+                style={[styles.demoBanner, !isDark && styles.demoBannerLight]}
+                onPress={handleFillDemo}
+                activeOpacity={0.85}
+              >
+                <View style={styles.demoIconBox}>
+                  <Sparkles size={14} color="#F2B600" />
+                </View>
+                <View style={styles.demoTextCol}>
+                  <Text style={[styles.demoTitle, !isDark && styles.textDark]}>
+                    Conta Demo Pré-configurada
+                  </Text>
+                  <Text style={[styles.demoDesc, !isDark && styles.demoDescLight]}>
+                    912 345 678 · Palavra-passe: 1234567
+                  </Text>
+                </View>
+                <View style={styles.demoFillBadge}>
+                  <Text style={styles.demoFillBadgeText}>Preencher</Text>
+                </View>
+              </TouchableOpacity>
+            )}
 
-                {/* Campo Email */}
+                {/* Campo Telemóvel */}
                 <View style={styles.inputGroup}>
                   <Text style={[styles.inputLabel, !isDark && styles.inputLabelLight]}>
-                    Email do Adepto / Sócio
+                    Número de Telemóvel
                   </Text>
                   <View style={[styles.inputWrapper, !isDark && styles.inputWrapperLight]}>
-                    <Mail size={16} color={isDark ? '#7E9187' : '#5A6E63'} />
+                    <Phone size={16} color={isDark ? '#7E9187' : '#5A6E63'} />
                     <TextInput
                       style={[styles.textInput, !isDark && styles.textInputLight]}
-                      placeholder="exemplo@gmail.com"
+                      placeholder="912 345 678"
                       placeholderTextColor={isDark ? '#55685F' : '#94A39B'}
-                      value={email}
-                      onChangeText={setEmail}
-                      autoCapitalize="none"
-                      keyboardType="email-address"
+                      value={phone}
+                      onChangeText={setPhone}
+                      keyboardType="phone-pad"
+                      autoComplete="tel"
                     />
                   </View>
                 </View>
