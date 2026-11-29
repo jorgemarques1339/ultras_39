@@ -20,7 +20,8 @@ import {
   ShieldCheck,
   Check,
 } from 'lucide-react-native';
-import { COLORS } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import { AppleLogoIcon } from './QuickShortcutsIcons';
 
 export default function WalletPassModal({
   visible,
@@ -237,7 +238,7 @@ export default function WalletPassModal({
           <View style={[styles.sheetHeader, !isDark && styles.sheetHeaderLight]}>
             <View style={styles.sheetHeaderLeft}>
               <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <Smartphone size={18} color={isDark ? COLORS.gold : '#00874E'} />
+                <Smartphone size={18} color="#FFFFFF" />
               </View>
               <Text style={[styles.sheetTitle, !isDark && styles.sheetTitleLight]}>
                 Passe Oficial de Carteira
@@ -271,7 +272,10 @@ export default function WalletPassModal({
                 }}
                 activeOpacity={0.8}
               >
-                <Text style={styles.walletToggleIcon}></Text>
+                <AppleLogoIcon
+                  size={13}
+                  color={walletType === 'apple' ? '#FFFFFF' : isDark ? '#E2E8F0' : '#1E293B'}
+                />
                 <Text
                   style={[
                     styles.walletToggleText,
@@ -515,12 +519,12 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: 'rgba(218, 165, 32, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...DARK_ICON_BOX,
   },
   headerIconBoxLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.1)',
+    ...LIGHT_ICON_BOX,
   },
   sheetTitle: {
     color: COLORS.white,

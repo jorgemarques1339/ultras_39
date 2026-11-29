@@ -23,7 +23,7 @@ import {
   Clock,
   Pin,
 } from 'lucide-react-native';
-import { COLORS } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 import { useAlerts } from '../context/AlertsContext';
 import {
   isNotificationSupported,
@@ -261,9 +261,9 @@ export default function AlertasModal({
                 <View style={styles.pushLeft}>
                   <View style={[styles.pushIconCircle, !isDark && styles.pushIconCircleLight]}>
                     {permStatus === 'granted' ? (
-                      <CircleCheckBig size={15} color="#00E676" />
+                      <CircleCheckBig size={15} color="#FFFFFF" />
                     ) : (
-                      <BellRing size={15} color={isDark ? '#00E676' : '#00874E'} />
+                      <BellRing size={15} color="#FFFFFF" />
                     )}
                   </View>
                   <View style={styles.pushTextCol}>
@@ -596,12 +596,13 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...DARK_ICON_BOX,
   },
   pushIconCircleLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.12)',
+    ...LIGHT_ICON_BOX,
+    borderRadius: 15,
   },
   pushTextCol: {
     flex: 1,

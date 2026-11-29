@@ -20,14 +20,12 @@ import {
   ChevronRight,
   Drum,
   Trophy,
-  Zap,
   Lock,
   ShieldCheck,
-  LogIn,
-  UserPlus,
 } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
-import { NEXT_MATCH, MATCHDAY_DATA, PAST_RESULTS, CHANT_OF_THE_WEEK } from '../data/mockData';
+import { triggerHaptic } from '../utils/haptics';
+import { NEXT_MATCH, MATCHDAY_DATA, PAST_RESULTS } from '../data/mockData';
 import {
   getNextMatchData,
   fetchLiveSchedule,
@@ -40,7 +38,9 @@ import ClubBadge from '../components/ClubBadge';
 import JogosModal from '../components/JogosModal';
 import ResultadoModal from '../components/ResultadoModal';
 import DeslocacaoModal from '../components/DeslocacaoModal';
-import PlantelModal, { RioAveJerseyIcon } from '../components/PlantelModal';
+import PlantelModal from '../components/PlantelModal';
+import QuickShortcutsSection from '../components/QuickShortcutsSection';
+import MemberPromptCard from '../components/MemberPromptCard';
 import TabelaModal from '../components/TabelaModal';
 import TicketsSuspendedModal from '../components/TicketsSuspendedModal';
 import HomeTicketModal from '../components/HomeTicketModal';
@@ -87,6 +87,7 @@ function HomeScreen({
   const [liveUpcoming, setLiveUpcoming] = useState([]);
   const [liveResults, setLiveResults] = useState(PAST_RESULTS);
   const mainScrollRef = useRef(null);
+  const hasPrefetchedRef = useRef(false);
 
   // Carregar dados oficiais do próximo jogo, resultados e pré-carregar Plantel/Tabela em tempo real
   useEffect(() => {
@@ -119,19 +120,24 @@ function HomeScreen({
     };
 
     syncMatches(false);
-    const prefetchTimer = setTimeout(() => {
-      if (!isMounted) return;
-      fetchRioAveRoster(false).catch(() => {});
-      fetchLigaStandings(false).catch(() => {});
-      Object.values(OFFICIAL_PLAYER_PHOTOS).forEach((uri) => {
-        Image.prefetch(uri).catch(() => {});
-      });
-    }, 1200);
+    const prefetchTimer = !hasPrefetchedRef.current
+      ? setTimeout(() => {
+          if (!isMounted) return;
+          hasPrefetchedRef.current = true;
+          fetchRioAveRoster(false).catch(() => {});
+          fetchLigaStandings(false).catch(() => {});
+          if (Platform.OS !== 'web') {
+            Object.values(OFFICIAL_PLAYER_PHOTOS).forEach((uri) => {
+              Image.prefetch(uri).catch(() => {});
+            });
+          }
+        }, 1500)
+      : null;
     const interval = setInterval(() => syncMatches(true), 60000);
 
     return () => {
       isMounted = false;
-      clearTimeout(prefetchTimer);
+      if (prefetchTimer) clearTimeout(prefetchTimer);
       clearInterval(interval);
     };
   }, [isActive]);
@@ -139,6 +145,7 @@ function HomeScreen({
   const handleVoteMotm = useCallback((playerId) => {
     setVotedPlayerId((current) => {
       if (current === playerId) return current;
+      triggerHaptic('success');
       setMotmList((prev) =>
         prev.map((p) => {
           if (p.id === playerId) {
@@ -251,13 +258,33 @@ function HomeScreen({
           />
         </View>
 
-        {/* DESTAQUE PRINCIPAL: CÂNTICOS (COM LOGIN) OU CONVITE PARA SÓCIOS (SEM LOGIN) */}
-        {isLoggedIn ? (
+        {/* CONVITE PARA SÓCIOS (SEM LOGIN) */}
+        {!isLoggedIn && onOpenAuth && (
+          <MemberPromptCard
+            isDark={isDark}
+            isSmallScreen={isSmallScreen}
+            isCompactWidth={isCompactWidth}
+            onLoginPress={() => onOpenAuth({ initialTab: 'login' })}
+            onBecomeMemberPress={() => setBecomeMemberModalVisible(true)}
+          />
+        )}
+
+        {/* SECÇÃO: ATALHOS RÁPIDOS (PLANTEL, TABELA, GALERIA & EVENTOS) */}
+        <QuickShortcutsSection
+          isDark={isDark}
+          isSmallScreen={isSmallScreen}
+          isLoggedIn={isLoggedIn}
+          onOpenPlantel={() => setPlantelModalVisible(true)}
+          onOpenTabela={() => setTabelaModalVisible(true)}
+        />
+
+        {/* SECÇÃO COMPACTA: CÂNTICOS (COM LOGIN · EM DESENVOLVIMENTO) */}
+        {isLoggedIn && (
           <View style={[styles.chantsCenterWrapper, isSmallScreen && styles.chantsCenterWrapperSmall]}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionTitleWithIcon}>
-                <View style={[styles.sectionIconBoxGreen, !isDark && styles.newsHeaderIconBoxLight]}>
-                  <Drum size={15} strokeWidth={2.4} color={isDark ? '#00E676' : '#00874E'} />
+                <View style={[styles.sectionIconBoxGreen, !isDark && styles.sectionIconBoxGreenLight]}>
+                  <Drum size={16} strokeWidth={2.5} color="#FFFFFF" />
                 </View>
                 <Text style={[styles.sectionTitle, styles.newsSectionTitle, !isDark && styles.sectionTitleLight]}>
                   Cânticos
@@ -310,158 +337,7 @@ function HomeScreen({
               </LinearGradient>
             </View>
           </View>
-        ) : (
-          onOpenAuth && (
-            <LinearGradient
-              colors={
-                isDark
-                  ? ['#0D3B26', '#0B2418', '#0D1712']
-                  : ['#E3F6EC', '#F2FBF6', '#FFFFFF']
-              }
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[
-                styles.memberPromptCard,
-                isSmallScreen && styles.memberPromptCardSmall,
-                !isDark && styles.memberPromptCardLight,
-              ]}
-            >
-              <View style={styles.memberPromptGlowOrb} pointerEvents="none" />
-
-              <View style={[styles.memberPromptPill, !isDark && styles.memberPromptPillLight]}>
-                <View style={[styles.memberPromptPillDot, !isDark && styles.memberPromptPillDotLight]} />
-                <Text style={[styles.memberPromptPillText, !isDark && styles.memberPromptPillTextLight]}>
-                  ÁREA DE SÓCIO · GRUPO 39
-                </Text>
-              </View>
-
-              <View style={styles.memberPromptHeader}>
-                <View style={[styles.memberPromptIconBox, !isDark && styles.memberPromptIconBoxLight]}>
-                  <Image
-                    source={require('../../assets/logo_39.png')}
-                    style={styles.memberPromptLogo}
-                    resizeMode="contain"
-                  />
-                </View>
-                <View style={styles.memberPromptTextCol}>
-                  <Text style={[styles.memberPromptTitle, !isDark && styles.textDark]} numberOfLines={1}>
-                    És Sócio do Grupo 39?
-                  </Text>
-                  <Text
-                    style={[styles.memberPromptDesc, !isDark && styles.chantsDisabledDescLight]}
-                    numberOfLines={2}
-                  >
-                    Entra com a tua conta ou torna-te sócio para teres acesso aos dados de login e cartão digital.
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.memberPromptActions}>
-                <TouchableOpacity
-                  style={[styles.memberLoginBtn, isSmallScreen && styles.memberActionBtnSmall]}
-                  onPress={() => onOpenAuth({ initialTab: 'login' })}
-                  activeOpacity={0.85}
-                >
-                  <LogIn size={14} color="#FFFFFF" />
-                  <Text
-                    style={[styles.memberLoginBtnText, isCompactWidth && styles.memberActionTextCompact]}
-                    numberOfLines={1}
-                  >
-                    Sim, fazer Login
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[
-                    styles.memberRegisterBtn,
-                    isSmallScreen && styles.memberActionBtnSmall,
-                    !isDark && styles.memberRegisterBtnLight,
-                  ]}
-                  onPress={() => setBecomeMemberModalVisible(true)}
-                  activeOpacity={0.85}
-                >
-                  <UserPlus size={14} color={isDark ? '#00E676' : '#00874E'} />
-                  <Text
-                    style={[
-                      styles.memberRegisterBtnText,
-                      isCompactWidth && styles.memberActionTextCompact,
-                      !isDark && styles.memberRegisterBtnTextLight,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    Quero ser Sócio
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </LinearGradient>
-          )
         )}
-
-        {/* SECÇÃO: ATALHOS RÁPIDOS (PLANTEL & TABELA) */}
-        <View style={[styles.quickShortcutsSection, isSmallScreen && styles.quickShortcutsSectionSmall]}>
-          <View style={[styles.sectionHeader, styles.quickShortcutsHeaderCentered]}>
-            <View style={styles.sectionTitleWithIcon}>
-              <View style={[styles.sectionIconBoxGreen, !isDark && styles.newsHeaderIconBoxLight]}>
-                <Zap size={15} strokeWidth={2.4} color={isDark ? '#00E676' : '#00874E'} />
-              </View>
-              <Text style={[styles.sectionTitle, styles.newsSectionTitle, !isDark && styles.sectionTitleLight]}>
-                Atalhos Rápidos
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.quickShortcutsRow}>
-            {/* 1. Botão Plantel (Camisola Verde e Branca) */}
-            <Pressable
-              style={({ pressed }) => [
-                styles.quickShortcutCard,
-                isSmallScreen && styles.quickShortcutCardSmall,
-                !isDark && styles.quickShortcutCardLight,
-                pressed && styles.quickShortcutCardPressed,
-              ]}
-              onPress={() => setPlantelModalVisible(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Abrir Plantel do Rio Ave FC"
-            >
-              <View style={[styles.quickShortcutIconBox, !isDark && styles.quickShortcutIconBoxLight]}>
-                <RioAveJerseyIcon size={30} />
-              </View>
-              <View style={styles.quickShortcutTextCol}>
-                <Text style={[styles.quickShortcutTitle, !isDark && styles.textDark]} numberOfLines={2}>
-                  Plantel
-                </Text>
-                <Text style={[styles.quickShortcutSub, !isDark && styles.chantsDisabledDescLight]} numberOfLines={2}>
-                  Equipa 26/27
-                </Text>
-              </View>
-            </Pressable>
-
-            {/* 2. Botão Tabela Classificativa */}
-            <Pressable
-              style={({ pressed }) => [
-                styles.quickShortcutCard,
-                isSmallScreen && styles.quickShortcutCardSmall,
-                !isDark && styles.quickShortcutCardLight,
-                pressed && styles.quickShortcutCardPressed,
-              ]}
-              onPress={() => setTabelaModalVisible(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Abrir Tabela Classificativa da Liga Portugal Betclic"
-            >
-              <View style={[styles.quickShortcutIconBox, !isDark && styles.quickShortcutIconBoxLight]}>
-                <Trophy size={26} strokeWidth={2.5} color={isDark ? '#00E676' : '#008751'} />
-              </View>
-              <View style={styles.quickShortcutTextCol}>
-                <Text style={[styles.quickShortcutTitle, !isDark && styles.textDark]} numberOfLines={2}>
-                  Tabela
-                </Text>
-                <Text style={[styles.quickShortcutSub, !isDark && styles.chantsDisabledDescLight]} numberOfLines={2}>
-                  Liga Betclic
-                </Text>
-              </View>
-            </Pressable>
-          </View>
-        </View>
 
       {/* 2. MODO DIA DE JOGO (ATIVO APENAS FALTANDO 1 HORA PARA O JOGO) */}
       {isMatchdayActive && (
@@ -645,317 +521,35 @@ const styles = StyleSheet.create({
     marginTop: -14,
   },
   sectionIconBoxGreen: {
-    width: 28,
-    height: 28,
-    borderRadius: 9,
-    backgroundColor: 'rgba(0, 230, 118, 0.20)',
-    borderWidth: 1.4,
-    borderColor: 'rgba(0, 230, 118, 0.55)',
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: '#00B368',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 255, 255, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
     ...Platform.select({
       web: {
-        boxShadow: '0 0 12px rgba(0, 230, 118, 0.25)',
-      },
-    }),
-  },
-  lastResultSection: {
-    width: '100%',
-    marginTop: 0,
-    marginBottom: 0,
-  },
-  quickShortcutsSection: {
-    width: '100%',
-    marginTop: 14,
-    marginBottom: 0,
-  },
-  quickShortcutsSectionSmall: {
-    marginTop: 8,
-  },
-  quickShortcutsHeaderCentered: {
-    justifyContent: 'center',
-  },
-  quickShortcutsRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  quickShortcutCard: {
-    flex: 1,
-    minHeight: 114,
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: 10,
-    backgroundColor: '#14201A',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.24)',
-    borderRadius: 20,
-    padding: 16,
-    opacity: 0.9,
-    ...Platform.select({
-      web: {
-        boxShadow: '0 10px 26px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 230, 118, 0.08)',
-        transition: 'transform 140ms ease, opacity 140ms ease',
-        cursor: 'pointer',
-      },
-      default: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.34,
-        shadowRadius: 14,
-        elevation: 6,
-      },
-    }),
-  },
-  quickShortcutCardSmall: {
-    minHeight: 102,
-    padding: 14,
-    gap: 8,
-  },
-  quickShortcutCardLight: {
-    backgroundColor: 'rgba(238, 244, 240, 0.85)',
-    borderColor: 'rgba(0, 135, 81, 0.16)',
-    opacity: 0.9,
-    ...Platform.select({
-      web: {
-        boxShadow: '0 10px 26px rgba(10, 45, 28, 0.10), 0 2px 8px rgba(0, 135, 81, 0.06)',
-      },
-      default: {
-        shadowColor: '#0A2D1C',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.12,
-        shadowRadius: 14,
-        elevation: 4,
-      },
-    }),
-  },
-  quickShortcutCardPressed: {
-    transform: [{ scale: 0.965 }],
-    opacity: 0.86,
-  },
-  quickShortcutIconBox: {
-    width: 48,
-    height: 48,
-    borderRadius: 15,
-    backgroundColor: 'rgba(0, 179, 104, 0.24)',
-    borderWidth: 1.6,
-    borderColor: 'rgba(0, 230, 118, 0.58)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...Platform.select({
-      web: {
-        boxShadow: '0 4px 14px rgba(0, 230, 118, 0.24)',
+        boxShadow: '0 2px 12px rgba(0, 230, 118, 0.45)',
       },
       default: {
         shadowColor: '#00E676',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.25,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.4,
         shadowRadius: 8,
         elevation: 4,
       },
     }),
   },
-  quickShortcutIconBoxLight: {
-    backgroundColor: '#DFF4E8',
-    borderColor: 'rgba(0, 135, 81, 0.42)',
-  },
-  quickShortcutTextCol: {
-    width: '100%',
-    alignItems: 'flex-start',
-  },
-  quickShortcutTitle: {
-    color: '#FFFFFF',
-    fontFamily: Platform.select({
-      web: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
-      default: 'System',
-    }),
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: '800',
-    letterSpacing: 0.1,
-  },
-  quickShortcutSub: {
-    color: '#8FA89B',
-    fontFamily: Platform.select({
-      web: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
-      default: 'System',
-    }),
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '600',
-    marginTop: 3,
-  },
-  memberPromptCard: {
-    width: '100%',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.6)',
-    borderRadius: 20,
-    padding: 16,
-    gap: 11,
-    overflow: 'hidden',
-    position: 'relative',
-    ...Platform.select({
-      web: {
-        boxShadow: '0 12px 30px rgba(0, 0, 0, 0.5), 0 0 24px rgba(0, 230, 118, 0.22)',
-      },
-      default: {
-        shadowColor: '#00E676',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.35,
-        shadowRadius: 14,
-        elevation: 8,
-      },
-    }),
-  },
-  memberPromptCardLight: {
-    borderColor: 'rgba(0, 135, 78, 0.45)',
-    ...Platform.select({
-      web: {
-        boxShadow: '0 12px 28px rgba(0, 135, 78, 0.16), 0 0 16px rgba(0, 135, 78, 0.12)',
-      },
-    }),
-  },
-  memberPromptGlowOrb: {
-    position: 'absolute',
-    top: -32,
-    right: -28,
-    width: 110,
-    height: 110,
-    borderRadius: 55,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-  },
-  memberPromptPill: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(0, 230, 118, 0.16)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.4)',
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  memberPromptPillLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.12)',
-    borderColor: 'rgba(0, 135, 78, 0.32)',
-  },
-  memberPromptPillDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#00E676',
-  },
-  memberPromptPillDotLight: {
+  sectionIconBoxGreenLight: {
     backgroundColor: '#00874E',
+    borderColor: 'rgba(0, 93, 53, 0.45)',
   },
-  memberPromptPillText: {
-    color: '#00E676',
-    fontSize: 9.5,
-    fontWeight: '900',
-    letterSpacing: 0.9,
-  },
-  memberPromptPillTextLight: {
-    color: '#00874E',
-  },
-  memberPromptCardSmall: {
-    padding: 13,
-    gap: 9,
-  },
-  memberActionBtnSmall: {
-    paddingVertical: 9,
-    paddingHorizontal: 8,
-  },
-  memberActionTextCompact: {
-    fontSize: 11.5,
-  },
-  memberPromptHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  memberPromptIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#00E676',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  memberPromptIconBoxLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#00874E',
-  },
-  memberPromptLogo: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
-  memberPromptTextCol: {
-    flex: 1,
-  },
-  memberPromptTitle: {
-    color: '#FFFFFF',
-    fontSize: 16.5,
-    fontWeight: '900',
-    letterSpacing: 0.1,
-  },
-  memberPromptDesc: {
-    color: '#B8C7BF',
-    fontSize: 12,
-    lineHeight: 16.5,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  memberPromptActions: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  memberLoginBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: '#00874E',
-    borderWidth: 1,
-    borderColor: '#00B368',
-    paddingVertical: 10,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-  },
-  memberLoginBtnText: {
-    color: '#FFFFFF',
-    fontSize: 12.5,
-    fontWeight: '800',
-  },
-  memberRegisterBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.35)',
-    paddingVertical: 10,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-  },
-  memberRegisterBtnLight: {
-    backgroundColor: '#E7F5ED',
-    borderColor: 'rgba(0, 135, 81, 0.3)',
-  },
-  memberRegisterBtnText: {
-    color: '#00E676',
-    fontSize: 12.5,
-    fontWeight: '800',
-  },
-  memberRegisterBtnTextLight: {
-    color: '#00874E',
+  lastResultSection: {
+    width: '100%',
+    marginTop: 0,
+    marginBottom: 0,
   },
   newsHeaderIconBox: {
     width: 24,
@@ -966,10 +560,6 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(242, 182, 0, 0.36)',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  newsHeaderIconBoxLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.12)',
-    borderColor: 'rgba(0, 135, 78, 0.28)',
   },
   newsSectionTitle: {
     fontSize: 15,
@@ -1285,7 +875,7 @@ const styles = StyleSheet.create({
     opacity: 0.52,
   },
   backgroundImageLight: {
-    opacity: 0.22,
+    opacity: 0.44,
   },
   backgroundOverlay: {
     ...StyleSheet.absoluteFillObject,
@@ -2141,10 +1731,12 @@ const styles = StyleSheet.create({
 
   chantsCenterWrapper: {
     alignItems: 'center',
+    marginTop: 28,
     marginBottom: 0,
     flexShrink: 0,
   },
   chantsCenterWrapperSmall: {
+    marginTop: 20,
     marginBottom: 0,
   },
   chantsTouchFull: {
@@ -2154,8 +1746,8 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 20,
-    paddingVertical: 13,
+    borderRadius: 16,
+    paddingVertical: 10,
     paddingHorizontal: 14,
     borderWidth: 1.2,
     borderColor: 'rgba(0, 230, 118, 0.42)',
@@ -2174,9 +1766,9 @@ const styles = StyleSheet.create({
     gap: 9,
   },
   chantsLogoWrapper: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
     alignItems: 'center',
@@ -2190,9 +1782,9 @@ const styles = StyleSheet.create({
     }),
   },
   chantsLogoImage: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
   },
   chantsTextBoxCentered: {
     flex: 1,

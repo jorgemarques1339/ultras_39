@@ -8,7 +8,6 @@ import {
   Switch,
   Platform,
   Image,
-  StatusBar,
   useWindowDimensions,
 } from 'react-native';
 import {
@@ -20,11 +19,10 @@ import {
   CheckCircle2,
   ShieldCheck,
   ChevronRight,
-  Settings,
   Sun,
   Moon,
 } from 'lucide-react-native';
-import { COLORS } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 import { useAppTheme } from '../context/ThemeContext';
 import { useAppSettings } from '../context/AppSettingsContext';
 
@@ -92,18 +90,6 @@ function SettingsScreen({
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Cabeçalho da Secção */}
-        <View style={[styles.headerBlock, isSmallScreen && styles.headerBlockSmall]}>
-          <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-            <Settings size={20} color={isDark ? '#00E676' : '#00874E'} />
-          </View>
-          <View style={styles.headerTextCol}>
-            <Text style={[styles.pageTitle, !isDark && styles.textDark]}>
-              Definições
-            </Text>
-          </View>
-        </View>
-
         {/* ALERTAS & COMUNICADOS */}
         {onOpenNotifications && (
           <View style={styles.settingsSection}>
@@ -119,7 +105,7 @@ function SettingsScreen({
                     !isDark && styles.settingsIconBoxLight,
                   ]}
                 >
-                  <Bell size={17} color={isDark ? '#00E676' : '#00874E'} />
+                  <Bell size={17} color="#FFFFFF" />
                 </View>
                 <View style={styles.settingsTextWrap}>
                   <View style={styles.settingsTitleRow}>
@@ -168,11 +154,18 @@ function SettingsScreen({
             ]}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
-              <View style={[styles.settingIconBox, styles.settingIconBoxCompact, styles.settingIconBoxActive]}>
+              <View
+                style={[
+                  styles.settingIconBox,
+                  styles.settingIconBoxCompact,
+                  styles.settingIconBoxActive,
+                  !isDark && styles.settingIconBoxLightActive,
+                ]}
+              >
                 {isDark ? (
-                  <Moon size={18} color="#00E676" />
+                  <Moon size={18} color="#FFFFFF" />
                 ) : (
-                  <Sun size={18} color="#00874E" />
+                  <Sun size={18} color="#FFFFFF" />
                 )}
               </View>
               <View style={styles.settingTextCol}>
@@ -250,14 +243,14 @@ function SettingsScreen({
                   styles.settingIconBox,
                   styles.settingIconBoxCompact,
                   settings.notifications
-                    ? styles.settingIconBoxActive
-                    : styles.settingIconBoxInactive,
+                    ? [styles.settingIconBoxActive, !isDark && styles.settingIconBoxLightActive]
+                    : [styles.settingIconBoxInactive, !isDark && styles.settingIconBoxLightInactive],
                 ]}
               >
                 {settings.notifications ? (
-                  <Bell size={18} color="#00E676" />
+                  <Bell size={18} color="#FFFFFF" />
                 ) : (
-                  <BellOff size={18} color={isDark ? '#7E9187' : '#94A3B8'} />
+                  <BellOff size={18} color={isDark ? '#7E9187' : '#4A5D53'} />
                 )}
               </View>
               <View style={styles.settingTextCol}>
@@ -314,13 +307,13 @@ function SettingsScreen({
                   styles.settingIconBox,
                   styles.settingIconBoxCompact,
                   settings.nfc
-                    ? styles.settingIconBoxActive
-                    : styles.settingIconBoxInactive,
+                    ? [styles.settingIconBoxActive, !isDark && styles.settingIconBoxLightActive]
+                    : [styles.settingIconBoxInactive, !isDark && styles.settingIconBoxLightInactive],
                 ]}
               >
                 <Nfc
                   size={18}
-                  color={settings.nfc ? '#00E676' : isDark ? '#7E9187' : '#94A3B8'}
+                  color={settings.nfc ? '#FFFFFF' : isDark ? '#7E9187' : '#4A5D53'}
                 />
               </View>
               <View style={styles.settingTextCol}>
@@ -377,14 +370,14 @@ function SettingsScreen({
                   styles.settingIconBox,
                   styles.settingIconBoxCompact,
                   settings.sound
-                    ? styles.settingIconBoxActive
-                    : styles.settingIconBoxInactive,
+                    ? [styles.settingIconBoxActive, !isDark && styles.settingIconBoxLightActive]
+                    : [styles.settingIconBoxInactive, !isDark && styles.settingIconBoxLightInactive],
                 ]}
               >
                 {settings.sound ? (
-                  <Volume2 size={18} color="#00E676" />
+                  <Volume2 size={18} color="#FFFFFF" />
                 ) : (
-                  <VolumeX size={18} color={isDark ? '#7E9187' : '#94A3B8'} />
+                  <VolumeX size={18} color={isDark ? '#7E9187' : '#4A5D53'} />
                 )}
               </View>
               <View style={styles.settingTextCol}>
@@ -477,7 +470,7 @@ const styles = StyleSheet.create({
     opacity: 0.52,
   },
   backgroundImageLight: {
-    opacity: 0.22,
+    opacity: 0.44,
   },
   backgroundOverlay: {
     ...StyleSheet.absoluteFillObject,
@@ -493,49 +486,12 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 14,
-    paddingTop: Platform.OS === 'android' ? Math.max(18, (StatusBar.currentHeight || 0) + 10) : 20,
+    paddingTop: 14,
     paddingBottom: 106,
-    ...Platform.select({
-      web: {
-        paddingTop: 'max(20px, env(safe-area-inset-top))',
-      },
-    }),
   },
   scrollContentSmall: {
-    paddingTop: Platform.OS === 'android' ? Math.max(14, (StatusBar.currentHeight || 0) + 6) : 14,
+    paddingTop: 10,
     paddingBottom: 96,
-  },
-  headerBlock: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 16,
-  },
-  headerBlockSmall: {
-    marginBottom: 12,
-  },
-  headerIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.32)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerIconBoxLight: {
-    backgroundColor: '#E9F6EF',
-    borderColor: 'rgba(0, 135, 78, 0.28)',
-  },
-  headerTextCol: {
-    flex: 1,
-  },
-  pageTitle: {
-    color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: '900',
-    letterSpacing: 0.2,
   },
   settingsSection: {
     marginBottom: 8,
@@ -573,9 +529,9 @@ const styles = StyleSheet.create({
     }),
   },
   settingsBtnLight: {
-    backgroundColor: 'rgba(238, 244, 240, 0.85)',
+    backgroundColor: '#F5F8F6',
     borderColor: 'rgba(0, 135, 78, 0.25)',
-    opacity: 0.9,
+    opacity: 0.96,
   },
   settingsBtnLeft: {
     flexDirection: 'row',
@@ -587,15 +543,12 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 11,
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...DARK_ICON_BOX,
   },
   settingsIconBoxLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.12)',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    ...LIGHT_ICON_BOX,
   },
   settingsTextWrap: {
     flex: 1,
@@ -623,7 +576,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   settingsBtnSubtitle: {
-    color: COLORS.textMuted,
+    color: '#C2D6CB',
     fontSize: 11.5,
     marginTop: 2,
   },
@@ -643,9 +596,9 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   settingCardLight: {
-    backgroundColor: 'rgba(238, 244, 240, 0.85)',
+    backgroundColor: '#F5F8F6',
     borderColor: 'rgba(0, 135, 78, 0.15)',
-    opacity: 0.9,
+    opacity: 0.96,
   },
   settingCardActive: {
     borderColor: 'rgba(0, 230, 118, 0.25)',
@@ -712,10 +665,18 @@ const styles = StyleSheet.create({
     marginTop: 0,
   },
   settingIconBoxActive: {
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
+    ...DARK_ICON_BOX,
+  },
+  settingIconBoxLightActive: {
+    ...LIGHT_ICON_BOX,
   },
   settingIconBoxInactive: {
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  settingIconBoxLightInactive: {
+    backgroundColor: '#E2EBE6',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 135, 78, 0.18)',
   },
   settingTextCol: {
     flex: 1,

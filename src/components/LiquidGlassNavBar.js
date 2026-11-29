@@ -1,7 +1,8 @@
-import React, { memo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform, useWindowDimensions, Image } from 'react-native';
+import React, { memo, useEffect, useRef, useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Platform, useWindowDimensions, Image, Animated } from 'react-native';
 import { Home, Bot, ShoppingBag, User, Settings, Lock } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
+import { triggerHaptic } from '../utils/haptics';
 
 const NAV_ITEMS = [
   { id: 'home', icon: Home, label: 'Início' },
@@ -15,6 +16,23 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
   const { width } = useWindowDimensions();
   const isTablet = width >= 650;
   const isSmallPhone = width < 360;
+  const [barWidth, setBarWidth] = useState(0);
+  const indicatorX = useRef(new Animated.Value(0)).current;
+
+  const horizontalPadding = isTablet ? 12 : 4;
+  const innerWidth = Math.max(0, barWidth - horizontalPadding * 2);
+  const slotWidth = innerWidth / NAV_ITEMS.length;
+  const activeIndex = Math.max(0, NAV_ITEMS.findIndex((item) => item.id === activeTab));
+
+  useEffect(() => {
+    if (slotWidth <= 0) return;
+    Animated.spring(indicatorX, {
+      toValue: horizontalPadding + activeIndex * slotWidth + 4,
+      useNativeDriver: true,
+      tension: 190,
+      friction: 22,
+    }).start();
+  }, [activeIndex, slotWidth, horizontalPadding, indicatorX]);
 
   return (
     <View
@@ -26,6 +44,7 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
       ]}
     >
       <View
+        onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
         style={[
           styles.glassBar,
           isTablet ? styles.glassBarTablet : styles.glassBarPhone,
@@ -34,6 +53,20 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
       >
         {/* Apple Specular Highlight Line (Reflexo de Vidro Líquido Superior) */}
         <View style={[styles.specularHighlight, !isDark && styles.specularHighlightLight]} />
+
+        {slotWidth > 0 && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.activeIndicator,
+              !isDark && styles.activeIndicatorLight,
+              {
+                width: Math.max(0, slotWidth - 8),
+                transform: [{ translateX: indicatorX }],
+              },
+            ]}
+          />
+        )}
 
         {NAV_ITEMS.map((item) => {
           const IconComponent = item.icon;
@@ -51,11 +84,14 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
             <TouchableOpacity
               key={item.id}
               activeOpacity={0.75}
-              onPress={() => onSelectTab(item.id)}
+              onPress={() => {
+                triggerHaptic('light');
+                onSelectTab(item.id);
+              }}
               style={styles.navItem}
               hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               accessibilityRole="tab"
-              accessibilityState={{ selected: isActive }}
+              accessibilityState={{ selected: isActive, disabled: isItemLocked }}
               accessibilityLabel={isItemLocked ? `${item.label} (Requer início de sessão)` : item.label}
             >
               <View
@@ -115,6 +151,7 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
                   isItemLocked && styles.navLabelLocked,
                 ]}
                 numberOfLines={1}
+                maxFontSizeMultiplier={1.25}
               >
                 {item.label}
               </Text>
@@ -210,6 +247,20 @@ const styles = StyleSheet.create({
   },
   specularHighlightLight: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
+  },
+  activeIndicator: {
+    position: 'absolute',
+    top: 6,
+    bottom: 6,
+    left: 0,
+    borderRadius: 24,
+    backgroundColor: 'rgba(0, 230, 118, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.24)',
+  },
+  activeIndicatorLight: {
+    backgroundColor: 'rgba(0, 135, 78, 0.10)',
+    borderColor: 'rgba(0, 135, 78, 0.20)',
   },
   navItem: {
     flex: 1,

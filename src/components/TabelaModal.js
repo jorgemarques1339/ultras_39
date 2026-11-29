@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { X, Trophy, RefreshCw, WifiOff } from 'lucide-react-native';
 import ClubBadge from './ClubBadge';
-import { COLORS } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 import { fetchLigaStandings } from '../services/matchesService';
 
 const FALLBACK_STANDINGS = [
@@ -87,7 +87,7 @@ function TabelaModal({ visible, onClose, isDark = true }) {
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
               <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <Trophy size={19} color={isDark ? '#00E676' : '#008751'} />
+                <Trophy size={19} color="#FFFFFF" />
               </View>
               <View>
                 <Text style={[styles.title, !isDark && styles.textDark]}>
@@ -289,15 +289,12 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...DARK_ICON_BOX,
   },
   headerIconBoxLight: {
-    backgroundColor: '#EBF7F0',
-    borderColor: 'rgba(0, 135, 81, 0.25)',
+    ...LIGHT_ICON_BOX,
   },
   title: {
     color: '#FFFFFF',

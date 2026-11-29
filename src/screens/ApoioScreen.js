@@ -12,6 +12,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { RefreshCw, ExternalLink, WifiOff } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
+import SkeletonLoader from '../components/SkeletonLoader';
 
 const TYPEBOT_BASE_URL = 'https://typebot.co/faq-13ru6o5';
 
@@ -161,6 +162,7 @@ function ApoioScreen({ user, isDark = true, isActive = false }) {
                 border: 'none',
                 display: 'block',
                 backgroundColor: 'transparent',
+                colorScheme: 'normal',
               }}
               allow="microphone; clipboard-write"
               onLoad={handleLoadFinished}
@@ -237,8 +239,8 @@ function ApoioScreen({ user, isDark = true, isActive = false }) {
                 resizeMode="contain"
               />
             </View>
-            <ActivityIndicator size="small" color={COLORS.primaryLight} style={{ marginTop: 6 }} />
-            <Text style={[styles.loadingText, !isDark && styles.textMutedDark]}>
+            <SkeletonLoader isDark={isDark} variant="chat" />
+            <Text style={[styles.loadingText, !isDark && styles.textMutedDark]} maxFontSizeMultiplier={1.3}>
               A ligar ao Apoio Grupo 39...
             </Text>
           </View>
@@ -276,7 +278,7 @@ const styles = StyleSheet.create({
     opacity: 0.52,
   },
   backgroundImageLight: {
-    opacity: 0.22,
+    opacity: 0.44,
   },
   webViewWrapper: {
     flex: 1,

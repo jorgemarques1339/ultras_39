@@ -8,6 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import { Store, AlertCircle, MapPin, X } from 'lucide-react-native';
+import { DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 
 function TicketsSuspendedModal({ visible, onClose, isDark = true, mode = 'deslocacao' }) {
   if (!visible) return null;
@@ -31,7 +32,7 @@ function TicketsSuspendedModal({ visible, onClose, isDark = true, mode = 'desloc
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
               <View style={[styles.iconBox, !isDark && styles.iconBoxLight]}>
-                <Store size={19} color={isDark ? '#00E676' : '#00874E'} />
+                <Store size={19} color="#FFFFFF" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.title, !isDark && styles.textDark]}>
@@ -129,15 +130,12 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...DARK_ICON_BOX,
   },
   iconBoxLight: {
-    backgroundColor: '#EBF7F0',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    ...LIGHT_ICON_BOX,
   },
   title: {
     color: '#FFFFFF',

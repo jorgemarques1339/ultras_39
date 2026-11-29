@@ -24,7 +24,7 @@ import {
   AlertCircle,
   MessageSquare,
 } from 'lucide-react-native';
-import { COLORS } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
 import { isSupabaseConfigured } from '../config/supabase';
 
@@ -100,7 +100,7 @@ function AuthModal({
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerTitleRow}>
               <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <ShieldCheck size={18} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                <ShieldCheck size={18} color="#FFFFFF" />
               </View>
               <View>
                 <Text style={[styles.headerTitle, !isDark && styles.textDark]}>
@@ -309,15 +309,12 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: 'rgba(0, 179, 104, 0.18)',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.35)',
+    ...DARK_ICON_BOX,
   },
   headerIconBoxLight: {
-    backgroundColor: '#EDF6F1',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    ...LIGHT_ICON_BOX,
   },
   headerTitle: {
     fontSize: 16,

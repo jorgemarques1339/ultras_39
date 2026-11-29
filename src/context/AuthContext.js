@@ -22,7 +22,6 @@ const AuthContext = createContext({
   openAuthModal: () => {},
   closeAuthModal: () => {},
   login: async () => ({ success: true }),
-  register: async () => ({ success: true }),
   logout: async () => {},
   updateUser: () => {},
 });
@@ -143,41 +142,6 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const register = useCallback(async (name, email, password, phone = '912 000 000') => {
-    const cleanEmail = (email || '').trim().toLowerCase();
-    const cleanPass = (password || '').trim();
-    const cleanName = (name || '').trim();
-
-    if (!cleanName) {
-      return { success: false, error: 'Por favor introduz o teu nome.' };
-    }
-    if (!cleanEmail.includes('@')) {
-      return { success: false, error: 'Por favor introduz um email válido.' };
-    }
-    if (cleanPass.length < 4) {
-      return { success: false, error: 'A palavra-passe deve ter pelo menos 4 caracteres.' };
-    }
-
-    const newUser = {
-      ...INITIAL_USER,
-      name: cleanName,
-      email: cleanEmail,
-      phone,
-      memberCategory: 'Novo Sócio Grupo 39',
-      quotaStatus: 'pendente',
-      quotaAmount: 12.00,
-    };
-
-    setUser(newUser);
-    setIsLoggedIn(true);
-    setAuthModalVisible(false);
-    try {
-      await AsyncStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(newUser));
-    } catch (e) {}
-
-    return { success: true };
-  }, []);
-
   const logout = useCallback(async () => {
     try {
       await AsyncStorage.removeItem(AUTH_STORAGE_KEY);
@@ -204,7 +168,6 @@ export function AuthProvider({ children }) {
       openAuthModal,
       closeAuthModal,
       login,
-      register,
       logout,
       updateUser,
     }),
@@ -217,7 +180,6 @@ export function AuthProvider({ children }) {
       openAuthModal,
       closeAuthModal,
       login,
-      register,
       logout,
       updateUser,
     ]

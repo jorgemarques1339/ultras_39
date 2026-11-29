@@ -4,8 +4,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 const HEADER_TITLES = {
   home: { prefix: 'GRUPO', accent: '39' },
+  store: { prefix: 'LOJA', accent: 'OFICIAL' },
   apoio: { prefix: 'APOIO AO', accent: 'SÓCIO' },
   profile: { prefix: 'PERFIL DO', accent: 'SÓCIO' },
+  settings: { prefix: 'DEFIN', accent: 'IÇÕES', noSpace: true },
 };
 
 const MATCH_CENTER_HEADER_DARK = [
@@ -21,7 +23,7 @@ const MATCH_CENTER_HEADER_LIGHT = [
 ];
 
 function AppTopHeader({ activeTab, isDark = true }) {
-  const { prefix, accent } = HEADER_TITLES[activeTab] || HEADER_TITLES.home;
+  const { prefix, accent, noSpace } = HEADER_TITLES[activeTab] || HEADER_TITLES.home;
   const isHome = activeTab === 'home';
 
   const content = (
@@ -33,8 +35,10 @@ function AppTopHeader({ activeTab, isDark = true }) {
           resizeMode="contain"
         />
       </View>
-      <Text style={[styles.brandName, !isDark && styles.brandNameLight]}>
-        {prefix} <Text style={[styles.greenText, !isDark && styles.greenTextLight]}>{accent}</Text>
+      <Text style={[styles.brandName, !isDark && styles.brandNameLight]} maxFontSizeMultiplier={1.25}>
+        {prefix}
+        {noSpace ? '' : ' '}
+        <Text style={[styles.greenText, !isDark && styles.greenTextLight]}>{accent}</Text>
       </Text>
     </View>
   );
@@ -75,7 +79,7 @@ const styles = StyleSheet.create({
     zIndex: 40,
   },
   headerLight: {
-    backgroundColor: '#F5F8F6',
+    backgroundColor: '#FFFFFF',
   },
   headerHomeBorder: {
     borderBottomWidth: 1,
@@ -103,7 +107,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   logoCircleLight: {
-    backgroundColor: '#F5F8F6',
+    backgroundColor: '#FFFFFF',
     borderColor: 'rgba(0, 135, 78, 0.35)',
   },
   logoImg: {

@@ -28,7 +28,7 @@ import {
   Receipt,
 } from 'lucide-react-native';
 import confetti from 'canvas-confetti';
-import { COLORS } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 
 const IBAN_CLUBE = 'PT50 0018 0003 4730 0587 0202 9';
 const IBAN_RAW = 'PT50001800034730058702029';
@@ -201,9 +201,9 @@ function QuotaCheckoutModal({
               ) : (
                 <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
                   {method === 'cash' ? (
-                    <Banknote size={18} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                    <Banknote size={18} color="#FFFFFF" />
                   ) : (
-                    <Landmark size={18} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                    <Landmark size={18} color="#FFFFFF" />
                   )}
                 </View>
               )}
@@ -656,15 +656,12 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: 'rgba(0, 179, 104, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...DARK_ICON_BOX,
   },
   headerIconBoxLight: {
-    backgroundColor: '#EDF5F0',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    ...LIGHT_ICON_BOX,
   },
   backBtn: {
     width: 34,

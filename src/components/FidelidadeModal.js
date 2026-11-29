@@ -21,7 +21,7 @@ import {
   MapPin,
   Calendar,
 } from 'lucide-react-native';
-import { COLORS } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 
 export default function FidelidadeModal({
   visible,
@@ -65,7 +65,7 @@ export default function FidelidadeModal({
           <View style={[styles.headerRow, !isDark && styles.headerRowLight]}>
             <View style={styles.headerLeft}>
               <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <Award size={20} color={isDark ? COLORS.gold : '#00874E'} />
+                <Award size={20} color="#FFFFFF" />
               </View>
               <View>
                 <Text style={[styles.modalTitle, !isDark && styles.textDark]}>
@@ -376,15 +376,12 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: 'rgba(242, 182, 0, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(242, 182, 0, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...DARK_ICON_BOX,
   },
   headerIconBoxLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.12)',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    ...LIGHT_ICON_BOX,
   },
   modalTitle: {
     color: '#FFF',

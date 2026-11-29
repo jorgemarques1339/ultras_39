@@ -1,8 +1,9 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
   View,
+  Animated,
   StatusBar,
   Platform,
   Linking,
@@ -33,6 +34,33 @@ import { ThemeProvider, useAppTheme } from './src/context/ThemeContext';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { AlertsProvider, useAlerts } from './src/context/AlertsContext';
 import { AppSettingsProvider, useAppSettings } from './src/context/AppSettingsContext';
+
+function AnimatedTabPane({ isActive, children }) {
+  const opacity = useRef(new Animated.Value(isActive ? 1 : 0.85)).current;
+
+  useEffect(() => {
+    if (isActive) {
+      opacity.setValue(0.84);
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 130,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [isActive, opacity]);
+
+  return (
+    <Animated.View
+      style={[
+        styles.tabContentPane,
+        !isActive && styles.hiddenPane,
+        isActive && { opacity },
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
 
 function MainApp() {
   const { width } = useWindowDimensions();
@@ -234,7 +262,7 @@ function MainApp() {
   }, []);
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.bgDark }]}>
+    <SafeAreaView style={[styles.safeArea, !isDark && styles.safeAreaLight, { backgroundColor: theme.bgDark }]}>
       <StatusBar
         barStyle={isDark ? 'light-content' : 'dark-content'}
         backgroundColor={theme.bgDark}
@@ -249,14 +277,14 @@ function MainApp() {
           !isDark && !isTablet && styles.appContainerMobileLight,
         ]}
       >
-        {/* Header Superior Unificado nas abas Apoio e Perfil (no Início está integrado no Match Center) */}
-        {(activeTab === 'apoio' || activeTab === 'profile') && (
+        {/* Header Superior Unificado nas abas Loja, Apoio, Perfil e Definições (no Início está integrado no Match Center) */}
+        {activeTab !== 'home' && (
           <AppTopHeader activeTab={activeTab} isDark={isDark} />
         )}
 
-        {/* Ecrãs Conforme a Aba Ativa com Lazy-Mount & Keep-Alive para Arranque Rápido */}
+        {/* Ecrãs Conforme a Aba Ativa com Lazy-Mount, Keep-Alive e Transição Suave */}
         <View style={[styles.screenArea, !isDark && styles.screenAreaLight]}>
-          <View style={[styles.tabContentPane, activeTab !== 'home' && styles.hiddenPane]}>
+          <AnimatedTabPane isActive={activeTab === 'home'}>
             <HomeScreen
               user={user}
               onOpenChants={handleOpenChants}
@@ -265,29 +293,29 @@ function MainApp() {
               isLoggedIn={isLoggedIn}
               onOpenAuth={openAuthModal}
             />
-          </View>
+          </AnimatedTabPane>
 
           {visitedTabs.apoio && (
-            <View style={[styles.tabContentPane, activeTab !== 'apoio' && styles.hiddenPane]}>
+            <AnimatedTabPane isActive={activeTab === 'apoio'}>
               <ApoioScreen
                 user={user}
                 isDark={isDark}
                 isActive={activeTab === 'apoio'}
               />
-            </View>
+            </AnimatedTabPane>
           )}
 
           {visitedTabs.store && (
-            <View style={[styles.tabContentPane, activeTab !== 'store' && styles.hiddenPane]}>
+            <AnimatedTabPane isActive={activeTab === 'store'}>
               <StoreScreen
                 isDark={isDark}
                 isActive={activeTab === 'store'}
               />
-            </View>
+            </AnimatedTabPane>
           )}
 
           {visitedTabs.profile && (
-            <View style={[styles.tabContentPane, activeTab !== 'profile' && styles.hiddenPane]}>
+            <AnimatedTabPane isActive={activeTab === 'profile'}>
               <ProfileScreen
                 user={user}
                 transactions={transactions}
@@ -301,17 +329,17 @@ function MainApp() {
                 onLogout={handleLogout}
                 onUpdateUser={updateUser}
               />
-            </View>
+            </AnimatedTabPane>
           )}
 
           {visitedTabs.settings && (
-            <View style={[styles.tabContentPane, activeTab !== 'settings' && styles.hiddenPane]}>
+            <AnimatedTabPane isActive={activeTab === 'settings'}>
               <SettingsScreen
                 isDark={isDark}
                 onOpenNotifications={handleOpenNotifications}
                 unreadCount={effectiveUnreadCount}
               />
-            </View>
+            </AnimatedTabPane>
           )}
         </View>
 

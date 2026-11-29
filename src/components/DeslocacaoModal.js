@@ -27,7 +27,9 @@ import {
   ArrowLeft,
   Info,
 } from 'lucide-react-native';
-import { COLORS } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import SwipeDownSheet from './SwipeDownSheet';
+import { triggerHaptic } from '../utils/haptics';
 
 const IBAN_CLUBE = 'PT50 0018 0003 4730 0587 0202 9';
 const IBAN_RAW = 'PT50001800034730058702029';
@@ -98,6 +100,7 @@ function DeslocacaoModal({
       } else {
         await Share.share({ message: text });
       }
+      triggerHaptic('success');
       if (type === 'iban') {
         setCopiedIban(true);
         setTimeout(() => setCopiedIban(false), 2500);
@@ -139,7 +142,11 @@ function DeslocacaoModal({
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.overlay}
       >
-        <View style={[styles.container, !isDark && styles.containerLight]}>
+        <SwipeDownSheet
+          onDismiss={onClose}
+          isDark={isDark}
+          style={[styles.container, !isDark && styles.containerLight]}
+        >
           {/* Header */}
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
@@ -153,7 +160,7 @@ function DeslocacaoModal({
                 </TouchableOpacity>
               ) : (
                 <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                  <Bus size={18} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                  <Bus size={18} color="#FFFFFF" />
                 </View>
               )}
               <View style={styles.headerTitleCol}>
@@ -468,7 +475,7 @@ function DeslocacaoModal({
 
             <View style={{ height: 20 }} />
           </ScrollView>
-        </View>
+        </SwipeDownSheet>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -519,15 +526,12 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: 'rgba(0, 179, 104, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...DARK_ICON_BOX,
   },
   headerIconBoxLight: {
-    backgroundColor: '#EDF5F0',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    ...LIGHT_ICON_BOX,
   },
   backBtn: {
     width: 34,

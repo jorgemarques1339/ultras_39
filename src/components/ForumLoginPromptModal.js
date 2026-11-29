@@ -20,7 +20,7 @@ import {
   CreditCard,
   Receipt,
 } from 'lucide-react-native';
-import { COLORS } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 
 function ForumLoginPromptModal({
   visible,
@@ -66,7 +66,7 @@ function ForumLoginPromptModal({
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
               <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <IconComponent size={20} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                <IconComponent size={20} color="#FFFFFF" />
               </View>
               <View style={styles.headerTitleCol}>
                 <Text style={[styles.headerTitle, !isDark && styles.headerTitleLight]} numberOfLines={1}>
@@ -330,15 +330,12 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: 'rgba(0, 179, 104, 0.18)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...DARK_ICON_BOX,
   },
   headerIconBoxLight: {
-    backgroundColor: '#EDF5F0',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    ...LIGHT_ICON_BOX,
   },
   headerTitleCol: {
     flex: 1,

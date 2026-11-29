@@ -1,0 +1,424 @@
+import React, { memo } from 'react';
+import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
+import { Lock } from 'lucide-react-native';
+import { RioAveJerseyIcon } from './PlantelModal';
+import {
+  RioAveTrophyIcon,
+  RioAveGalleryIcon,
+  RioAveEventsIcon,
+} from './QuickShortcutsIcons';
+import { triggerHaptic } from '../utils/haptics';
+
+function QuickShortcutsSection({
+  isDark = true,
+  isSmallScreen = false,
+  isLoggedIn = false,
+  onOpenPlantel,
+  onOpenTabela,
+  onOpenGaleria,
+  onOpenEventos,
+}) {
+  const isGaleriaUnlocked = Boolean(isLoggedIn && onOpenGaleria);
+  const isEventosUnlocked = Boolean(isLoggedIn && onOpenEventos);
+  const lockedSubtext = isLoggedIn ? 'Em breve' : 'Requer Login';
+  return (
+    <View style={[styles.section, isSmallScreen && styles.sectionSmall]}>
+      <View style={styles.grid}>
+        <View style={styles.row}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.card,
+              isSmallScreen && styles.cardSmall,
+              !isDark && styles.cardLight,
+              pressed && styles.cardPressed,
+            ]}
+            onPress={() => {
+              triggerHaptic('light');
+              onOpenPlantel && onOpenPlantel();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Abrir Plantel do Rio Ave FC"
+            accessibilityHint="Mostra os jogadores e equipa técnica da época 26/27"
+          >
+            <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
+              <RioAveJerseyIcon size={28} />
+            </View>
+            <View style={styles.textCol}>
+              <Text
+                style={[styles.title, !isDark && styles.textDark]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.25}
+              >
+                Plantel
+              </Text>
+              <Text
+                style={[styles.sub, !isDark && styles.subLight]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.2}
+              >
+                Equipa 26/27
+              </Text>
+            </View>
+          </Pressable>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.card,
+              isSmallScreen && styles.cardSmall,
+              !isDark && styles.cardLight,
+              pressed && styles.cardPressed,
+            ]}
+            onPress={() => {
+              triggerHaptic('light');
+              onOpenTabela && onOpenTabela();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Abrir Tabela Classificativa da Liga Portugal Betclic"
+            accessibilityHint="Mostra a classificação atualizada da Liga"
+          >
+            <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
+              <RioAveTrophyIcon size={28} />
+            </View>
+            <View style={styles.textCol}>
+              <Text
+                style={[styles.title, !isDark && styles.textDark]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.25}
+              >
+                Tabela
+              </Text>
+              <Text
+                style={[styles.sub, !isDark && styles.subLight]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.2}
+              >
+                Liga Betclic
+              </Text>
+            </View>
+          </Pressable>
+        </View>
+
+        <View style={styles.row}>
+          {isGaleriaUnlocked ? (
+            <Pressable
+              style={({ pressed }) => [
+                styles.card,
+                isSmallScreen && styles.cardSmall,
+                !isDark && styles.cardLight,
+                pressed && styles.cardPressed,
+              ]}
+              onPress={() => {
+                triggerHaptic('light');
+                onOpenGaleria();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Abrir Galeria Grupo 39"
+            >
+              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
+                <RioAveGalleryIcon size={28} />
+              </View>
+              <View style={styles.textCol}>
+                <Text
+                  style={[styles.title, !isDark && styles.textDark]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.25}
+                >
+                  Galeria
+                </Text>
+                <Text
+                  style={[styles.sub, !isDark && styles.subLight]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.2}
+                >
+                  Fotos & Bancada
+                </Text>
+              </View>
+            </Pressable>
+          ) : (
+            <View
+              style={[
+                styles.card,
+                styles.cardLocked,
+                isSmallScreen && styles.cardSmall,
+                !isDark && styles.cardLight,
+              ]}
+              accessibilityState={{ disabled: true }}
+              accessibilityLabel={
+                isLoggedIn
+                  ? 'Galeria Grupo 39 (Em desenvolvimento)'
+                  : 'Galeria Grupo 39 (Requer Login)'
+              }
+            >
+              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
+                <RioAveGalleryIcon size={28} />
+              </View>
+              <View style={styles.textCol}>
+                <Text
+                  style={[styles.title, !isDark && styles.textDark]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.25}
+                >
+                  Galeria
+                </Text>
+                <Text
+                  style={[
+                    styles.sub,
+                    !isDark && styles.subLight,
+                    !isLoggedIn && (isDark ? styles.subRequireLogin : styles.subRequireLoginLight),
+                  ]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.2}
+                >
+                  {lockedSubtext}
+                </Text>
+              </View>
+              <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
+                <Lock size={10} color={isDark ? '#8DA397' : '#5A6E63'} />
+              </View>
+            </View>
+          )}
+
+          {isEventosUnlocked ? (
+            <Pressable
+              style={({ pressed }) => [
+                styles.card,
+                isSmallScreen && styles.cardSmall,
+                !isDark && styles.cardLight,
+                pressed && styles.cardPressed,
+              ]}
+              onPress={() => {
+                triggerHaptic('light');
+                onOpenEventos();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Abrir Eventos Grupo 39"
+            >
+              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
+                <RioAveEventsIcon size={28} />
+              </View>
+              <View style={styles.textCol}>
+                <Text
+                  style={[styles.title, !isDark && styles.textDark]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.25}
+                >
+                  Eventos
+                </Text>
+                <Text
+                  style={[styles.sub, !isDark && styles.subLight]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.2}
+                >
+                  Agenda G39
+                </Text>
+              </View>
+            </Pressable>
+          ) : (
+            <View
+              style={[
+                styles.card,
+                styles.cardLocked,
+                isSmallScreen && styles.cardSmall,
+                !isDark && styles.cardLight,
+              ]}
+              accessibilityState={{ disabled: true }}
+              accessibilityLabel={
+                isLoggedIn
+                  ? 'Eventos Grupo 39 (Em desenvolvimento)'
+                  : 'Eventos Grupo 39 (Requer Login)'
+              }
+            >
+              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
+                <RioAveEventsIcon size={28} />
+              </View>
+              <View style={styles.textCol}>
+                <Text
+                  style={[styles.title, !isDark && styles.textDark]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.25}
+                >
+                  Eventos
+                </Text>
+                <Text
+                  style={[
+                    styles.sub,
+                    !isDark && styles.subLight,
+                    !isLoggedIn && (isDark ? styles.subRequireLogin : styles.subRequireLoginLight),
+                  ]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.2}
+                >
+                  {lockedSubtext}
+                </Text>
+              </View>
+              <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
+                <Lock size={10} color={isDark ? '#8DA397' : '#5A6E63'} />
+              </View>
+            </View>
+          )}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: {
+    width: '100%',
+    marginTop: 26,
+    marginBottom: 0,
+  },
+  sectionSmall: {
+    marginTop: 18,
+  },
+  grid: {
+    gap: 8,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  card: {
+    flex: 1,
+    minHeight: 68,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: 11,
+    backgroundColor: '#162820',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.42)',
+    borderRadius: 17,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    opacity: 1,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 12px 28px rgba(0, 0, 0, 0.48), 0 0 16px rgba(0, 230, 118, 0.16)',
+        transition: 'transform 140ms ease, opacity 140ms ease',
+        cursor: 'pointer',
+      },
+      default: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.42,
+        shadowRadius: 14,
+        elevation: 8,
+      },
+    }),
+  },
+  cardSmall: {
+    minHeight: 60,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+    gap: 9,
+  },
+  cardLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 135, 78, 0.30)',
+    opacity: 1,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 10px 26px rgba(10, 45, 28, 0.14), 0 2px 10px rgba(0, 135, 78, 0.12)',
+      },
+      default: {
+        shadowColor: '#0A2D1C',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.16,
+        shadowRadius: 14,
+        elevation: 6,
+      },
+    }),
+  },
+  cardPressed: {
+    transform: [{ scale: 0.965 }],
+    opacity: 0.86,
+  },
+  cardLocked: {
+    opacity: 0.9,
+  },
+  cardIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: 'rgba(0, 179, 104, 0.24)',
+    borderWidth: 1.4,
+    borderColor: 'rgba(0, 230, 118, 0.58)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 4px 14px rgba(0, 230, 118, 0.24)',
+      },
+      default: {
+        shadowColor: '#00E676',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+        elevation: 4,
+      },
+    }),
+  },
+  cardIconBoxLight: {
+    backgroundColor: '#DFF4E8',
+    borderColor: 'rgba(0, 135, 81, 0.42)',
+  },
+  textCol: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'flex-start',
+  },
+  title: {
+    color: '#FFFFFF',
+    fontFamily: Platform.select({
+      web: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
+      default: 'System',
+    }),
+    fontSize: 13.5,
+    lineHeight: 17,
+    fontWeight: '800',
+    letterSpacing: 0.1,
+  },
+  textDark: {
+    color: '#0E1712',
+  },
+  sub: {
+    color: '#C2D6CB',
+    fontFamily: Platform.select({
+      web: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
+      default: 'System',
+    }),
+    fontSize: 10.5,
+    lineHeight: 14,
+    fontWeight: '600',
+  },
+  subLight: {
+    color: '#5A6E63',
+  },
+  subRequireLogin: {
+    color: '#FACC15',
+    fontWeight: '800',
+  },
+  subRequireLoginLight: {
+    color: '#CA8A04',
+    fontWeight: '800',
+  },
+  lockBadge: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  lockBadgeLight: {
+    backgroundColor: 'rgba(0, 135, 78, 0.08)',
+    borderColor: 'rgba(0, 135, 78, 0.2)',
+  },
+});
+
+export default memo(QuickShortcutsSection);

@@ -21,7 +21,7 @@ import {
   Edit3,
   CreditCard,
 } from 'lucide-react-native';
-import { COLORS } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 import { FAN_ACHIEVEMENTS } from '../data/mockData';
 import NfcCheckInModal from '../components/NfcCheckInModal';
 import EditProfileModal from '../components/EditProfileModal';
@@ -29,6 +29,7 @@ import FidelidadeModal from '../components/FidelidadeModal';
 import PagamentosModal from '../components/PagamentosModal';
 import { useAuth } from '../context/AuthContext';
 import { useAppSettings } from '../context/AppSettingsContext';
+import { AppleLogoIcon } from '../components/QuickShortcutsIcons';
 
 // Componente isolado para o Cartão Holográfico Compacto de Sócio
 const HolographicMemberCard = memo(function HolographicMemberCard({
@@ -60,6 +61,7 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
     <View
       style={[
         styles.holographicCard,
+        isDark && styles.holographicCardWhite,
         Platform.OS === 'web' && {
           transform: `perspective(1000px) rotateX(${tiltAngle.y}deg) rotateY(${tiltAngle.x}deg)`,
           transition: 'transform 0.15s ease-out',
@@ -69,7 +71,7 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
       onMouseLeave={handleCardLeave}
     >
       {/* Brilho metálico holográfico */}
-      <View style={styles.holoSheenOverlay} />
+      <View style={[styles.holoSheenOverlay, isDark && styles.holoSheenOverlayWhite]} />
 
       {/* Miolo do Cartão: Foto, Identificação & Ação de Editar */}
       <View style={styles.cardBody}>
@@ -91,7 +93,7 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
         </View>
 
         <View style={styles.memberInfoCol}>
-          <Text style={styles.memberName}>
+          <Text style={[styles.memberName, isDark && styles.memberNameWhiteCard]}>
             {user?.name || 'Sócio Grupo 39'}
           </Text>
         </View>
@@ -99,37 +101,39 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
         {/* Botão Compacto Editar Perfil (Nome e Avatar) */}
         {onEditProfile && (
           <TouchableOpacity
-            style={styles.cardEditBtn}
+            style={[styles.cardEditBtn, isDark && styles.cardEditBtnWhiteCard]}
             onPress={onEditProfile}
             activeOpacity={0.8}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Edit3 size={11} color="#00E676" />
-            <Text style={styles.cardEditBtnText}>Editar</Text>
+            <Edit3 size={11} color={isDark ? '#FFFFFF' : '#00E676'} />
+            <Text style={[styles.cardEditBtnText, isDark && styles.cardEditBtnTextWhiteCard]}>
+              Editar
+            </Text>
           </TouchableOpacity>
         )}
       </View>
 
       {/* Dados Oficiais do Sócio (Formato Ultracompacto em Grelha Limpa) */}
-      <View style={styles.cardDataContainer}>
+      <View style={[styles.cardDataContainer, isDark && styles.cardDataContainerWhiteCard]}>
         <View style={styles.cardDataRow}>
           <View style={styles.cardDataCol}>
-            <Text style={styles.dataLabel}>N.º SÓCIO</Text>
-            <Text style={styles.dataVal}>#{user?.memberNumber || '039'}</Text>
+            <Text style={[styles.dataLabel, isDark && styles.dataLabelWhiteCard]}>N.º SÓCIO</Text>
+            <Text style={[styles.dataVal, isDark && styles.dataValWhiteCard]}>#{user?.memberNumber || '039'}</Text>
           </View>
 
-          <View style={styles.cardDataDivider} />
+          <View style={[styles.cardDataDivider, isDark && styles.cardDataDividerWhiteCard]} />
 
           <View style={styles.cardDataCol}>
-            <Text style={styles.dataLabel}>ÉPOCA</Text>
-            <Text style={styles.dataVal}>2026 / 2027</Text>
+            <Text style={[styles.dataLabel, isDark && styles.dataLabelWhiteCard]}>ÉPOCA</Text>
+            <Text style={[styles.dataVal, isDark && styles.dataValWhiteCard]}>2026 / 2027</Text>
           </View>
 
-          <View style={styles.cardDataDivider} />
+          <View style={[styles.cardDataDivider, isDark && styles.cardDataDividerWhiteCard]} />
 
           <View style={styles.cardDataCol}>
-            <Text style={styles.dataLabel}>VALIDADE</Text>
-            <Text style={styles.dataVal}>
+            <Text style={[styles.dataLabel, isDark && styles.dataLabelWhiteCard]}>VALIDADE</Text>
+            <Text style={[styles.dataVal, isDark && styles.dataValWhiteCard]}>
               {user?.validade || user?.pagamento || '30/06/2027'}
             </Text>
           </View>
@@ -140,7 +144,8 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
       <View
         style={[
           styles.cardFooterData,
-          !isQuotaPending && !isQuotaAwaitingValidation && styles.cardFooterDataPaid,
+          isDark && styles.cardFooterDataWhiteCard,
+          !isQuotaPending && !isQuotaAwaitingValidation && (isDark ? styles.cardFooterDataPaidWhiteCard : styles.cardFooterDataPaid),
         ]}
       >
         <View style={styles.cardQuotaSimpleRow}>
@@ -151,7 +156,9 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
                 !isQuotaPending && !isQuotaAwaitingValidation && styles.cardQuotaDotPaid,
               ]}
             />
-            <Text style={styles.cardQuotaSimpleLabel}>QUOTA ANUAL</Text>
+            <Text style={[styles.cardQuotaSimpleLabel, isDark && styles.cardQuotaSimpleLabelWhiteCard]}>
+              QUOTA ANUAL
+            </Text>
           </View>
 
           {isQuotaPending ? (
@@ -170,13 +177,17 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
               <Text style={styles.cardPayBtnText}>Pagar Quota</Text>
             </TouchableOpacity>
           ) : isQuotaAwaitingValidation ? (
-            <View style={styles.cardAwaitingBtn}>
-              <Text style={styles.cardAwaitingText}>AGUARDA VALIDAÇÃO</Text>
+            <View style={[styles.cardAwaitingBtn, isDark && styles.cardAwaitingBtnWhiteCard]}>
+              <Text style={[styles.cardAwaitingText, isDark && styles.cardAwaitingTextWhiteCard]}>
+                AGUARDA VALIDAÇÃO
+              </Text>
             </View>
           ) : (
-            <View style={styles.cardPaidSuccessBtn}>
-              <Check size={10} color="#00E676" strokeWidth={3} />
-              <Text style={styles.cardPaidSuccessText}>EM DIA</Text>
+            <View style={[styles.cardPaidSuccessBtn, isDark && styles.cardPaidSuccessBtnWhiteCard]}>
+              <Check size={10} color={isDark ? '#FFFFFF' : '#00E676'} strokeWidth={3} />
+              <Text style={[styles.cardPaidSuccessText, isDark && styles.cardPaidSuccessTextWhiteCard]}>
+                EM DIA
+              </Text>
             </View>
           )}
         </View>
@@ -189,17 +200,17 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
             style={[
               styles.cardWalletBtn,
               styles.cardWalletBtnHalf,
-              !isDark && styles.cardWalletBtnLight,
+              styles.cardWalletBtnLight,
             ]}
             onPress={() => onOpenWalletPass('apple')}
             activeOpacity={0.82}
           >
             <View style={styles.cardWalletLeft}>
               <View style={styles.cardWalletIconBlack}>
-                <Text style={styles.cardAppleGlyph}></Text>
+                <AppleLogoIcon size={11} color="#FFFFFF" />
               </View>
               <Text
-                style={[styles.cardWalletText, !isDark && styles.cardWalletTextLight]}
+                style={[styles.cardWalletText, isDark ? styles.cardWalletTextWhiteCard : styles.cardWalletTextLight]}
                 numberOfLines={1}
               >
                 Apple Wallet
@@ -211,7 +222,7 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
             style={[
               styles.cardWalletBtn,
               styles.cardWalletBtnHalf,
-              !isDark && styles.cardWalletBtnLight,
+              styles.cardWalletBtnLight,
             ]}
             onPress={() => onOpenWalletPass('google')}
             activeOpacity={0.82}
@@ -221,7 +232,7 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
                 <Text style={styles.cardGoogleGlyph}>G</Text>
               </View>
               <Text
-                style={[styles.cardWalletText, !isDark && styles.cardWalletTextLight]}
+                style={[styles.cardWalletText, isDark ? styles.cardWalletTextWhiteCard : styles.cardWalletTextLight]}
                 numberOfLines={1}
               >
                 Google Wallet
@@ -379,7 +390,7 @@ function ProfileScreen({
                 >
                   <CreditCard
                     size={17}
-                    color={isDark ? '#00E676' : '#00874E'}
+                    color="#FFFFFF"
                   />
                 </View>
                 <View>
@@ -562,7 +573,7 @@ const styles = StyleSheet.create({
     opacity: 0.52,
   },
   backgroundImageLight: {
-    opacity: 0.22,
+    opacity: 0.44,
   },
   backgroundOverlay: {
     ...StyleSheet.absoluteFillObject,
@@ -633,6 +644,16 @@ const styles = StyleSheet.create({
       },
     }),
   },
+  holographicCardWhite: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 135, 78, 0.45)',
+    ...Platform.select({
+      web: {
+        boxShadow:
+          '0 14px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(0, 230, 118, 0.18)',
+      },
+    }),
+  },
   holoSheenOverlay: {
     position: 'absolute',
     top: -20,
@@ -641,6 +662,9 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 60,
     backgroundColor: 'rgba(242, 182, 0, 0.08)',
+  },
+  holoSheenOverlayWhite: {
+    backgroundColor: 'rgba(0, 179, 104, 0.09)',
   },
   cardBody: {
     flexDirection: 'row',
@@ -692,6 +716,9 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: '800',
   },
+  memberNameWhiteCard: {
+    color: '#101C16',
+  },
   cardEditBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -703,10 +730,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(0, 230, 118, 0.3)',
   },
+  cardEditBtnWhiteCard: {
+    backgroundColor: '#00874E',
+    borderColor: 'rgba(0, 93, 53, 0.45)',
+  },
   cardEditBtnText: {
     color: '#00E676',
     fontSize: 11.5,
     fontWeight: '800',
+  },
+  cardEditBtnTextWhiteCard: {
+    color: '#FFFFFF',
   },
 
   // Grelha de Dados Oficiais
@@ -718,6 +752,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
     marginBottom: 10,
+  },
+  cardDataContainerWhiteCard: {
+    backgroundColor: '#F3F8F5',
+    borderColor: 'rgba(0, 135, 78, 0.16)',
   },
   cardDataRow: {
     flexDirection: 'row',
@@ -733,6 +771,9 @@ const styles = StyleSheet.create({
     height: 22,
     backgroundColor: 'rgba(255, 255, 255, 0.12)',
   },
+  cardDataDividerWhiteCard: {
+    backgroundColor: 'rgba(0, 135, 78, 0.18)',
+  },
   dataLabel: {
     color: COLORS.textMuted,
     fontSize: 9.5,
@@ -740,10 +781,16 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     marginBottom: 3,
   },
+  dataLabelWhiteCard: {
+    color: '#5A6E63',
+  },
   dataVal: {
     color: COLORS.white,
     fontSize: 12.5,
     fontWeight: '800',
+  },
+  dataValWhiteCard: {
+    color: '#101C16',
   },
 
   // Rodapé Quota Anual
@@ -755,9 +802,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(218, 165, 32, 0.35)',
   },
+  cardFooterDataWhiteCard: {
+    backgroundColor: '#FFFBEB',
+    borderColor: 'rgba(217, 119, 6, 0.35)',
+  },
   cardFooterDataPaid: {
     backgroundColor: 'rgba(0, 40, 22, 0.85)',
     borderColor: 'rgba(0, 230, 118, 0.35)',
+  },
+  cardFooterDataPaidWhiteCard: {
+    backgroundColor: '#ECFDF5',
+    borderColor: 'rgba(0, 135, 78, 0.32)',
   },
   cardQuotaSimpleRow: {
     flexDirection: 'row',
@@ -784,6 +839,9 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.6,
   },
+  cardQuotaSimpleLabelWhiteCard: {
+    color: '#101C16',
+  },
   cardPayBtn: {
     backgroundColor: '#00874E',
     paddingVertical: 5,
@@ -809,11 +867,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(0, 230, 118, 0.5)',
   },
+  cardPaidSuccessBtnWhiteCard: {
+    backgroundColor: '#00874E',
+    borderColor: 'rgba(0, 93, 53, 0.45)',
+  },
   cardPaidSuccessText: {
     color: '#00E676',
     fontSize: 9.5,
     fontWeight: '900',
     letterSpacing: 0.5,
+  },
+  cardPaidSuccessTextWhiteCard: {
+    color: '#FFFFFF',
   },
   cardAwaitingBtn: {
     backgroundColor: 'rgba(255, 183, 77, 0.18)',
@@ -823,11 +888,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 183, 77, 0.5)',
   },
+  cardAwaitingBtnWhiteCard: {
+    backgroundColor: '#FEF3C7',
+    borderColor: 'rgba(217, 119, 6, 0.45)',
+  },
   cardAwaitingText: {
     color: '#FFB74D',
     fontSize: 9,
     fontWeight: '900',
     letterSpacing: 0.4,
+  },
+  cardAwaitingTextWhiteCard: {
+    color: '#B45309',
   },
 
   // Botões Carteira Digital Integrados no Cartão
@@ -898,6 +970,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '700',
+  },
+  cardWalletTextWhiteCard: {
+    color: '#101C16',
   },
   cardWalletTextLight: {
     color: '#0E1712',
@@ -1046,15 +1121,12 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...DARK_ICON_BOX,
   },
   settingsIconBoxLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.12)',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    ...LIGHT_ICON_BOX,
   },
   settingsTitleRow: {
     flexDirection: 'row',
@@ -1089,7 +1161,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   settingsBtnSubtitle: {
-    color: COLORS.textMuted,
+    color: '#C2D6CB',
     fontSize: 10.5,
     marginTop: 1,
   },

@@ -702,22 +702,6 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     gap: 8,
   },
-  badgeHalo: {
-    padding: 6,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-  },
-  badgeHaloNext: {
-    backgroundColor: 'rgba(0, 230, 118, 0.1)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.48)',
-  },
-  badgeHaloNextLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.1)',
-    borderColor: 'rgba(0, 135, 81, 0.4)',
-  },
   teamNameText: {
     color: '#FFFFFF',
     fontSize: 12,
@@ -853,10 +837,6 @@ const styles = StyleSheet.create({
   },
   competitionTextLight: {
     color: '#4F665B',
-  },
-  badgeHaloLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.06)',
-    borderColor: 'rgba(0, 135, 81, 0.14)',
   },
   actionBtnSecondaryLight: {
     backgroundColor: 'rgba(0, 135, 81, 0.1)',

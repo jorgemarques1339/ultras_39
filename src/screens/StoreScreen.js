@@ -12,6 +12,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { RefreshCw, ExternalLink, WifiOff } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
+import SkeletonLoader from '../components/SkeletonLoader';
 
 const STORE_URL = 'https://verdant-ember-d4vt.here.now/';
 
@@ -19,20 +20,27 @@ const NativeWebView =
   Platform.OS !== 'web' ? require('react-native-webview').WebView : null;
 
 // CSS/JS injetado em Android/iOS para dar sensação 100% nativa à loja embutida
-const NATIVE_EMBED_JS = `
-  (function() {
-    try {
-      var style = document.createElement('style');
-      style.innerHTML = [
-        'html, body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }',
-        'body { padding-bottom: 92px !important; }',
-        '::-webkit-scrollbar { display: none; }'
-      ].join(' ');
-      document.head.appendChild(style);
-    } catch (e) {}
-  })();
-  true;
-`;
+function buildNativeEmbedScript(isDark) {
+  const bg = isDark ? '#0D1310' : '#FFFFFF';
+  const scheme = isDark ? 'dark' : 'light';
+  return `
+    (function() {
+      try {
+        var existing = document.getElementById('g39-store-embed-style');
+        if (existing) existing.remove();
+        var style = document.createElement('style');
+        style.id = 'g39-store-embed-style';
+        style.innerHTML = [
+          'html, body { background-color: ${bg} !important; color-scheme: ${scheme}; overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }',
+          'body { padding-bottom: 92px !important; }',
+          '::-webkit-scrollbar { display: none; }'
+        ].join(' ');
+        document.head.appendChild(style);
+      } catch (e) {}
+    })();
+    true;
+  `;
+}
 
 function StoreScreen({ isDark = true, isActive = false }) {
   const [hasActivated, setHasActivated] = useState(isActive);
@@ -55,7 +63,7 @@ function StoreScreen({ isDark = true, isActive = false }) {
       } catch (_) {}
     } else if (webViewRef.current && hasActivated && !isLoading) {
       webViewRef.current.injectJavaScript(
-        `(function(){ if(typeof applyStoreTheme==='function'){ applyStoreTheme('${theme}'); } })(); true;`
+        `${buildNativeEmbedScript(isDark)}\n(function(){ if(typeof applyStoreTheme==='function'){ applyStoreTheme('${theme}'); } })(); true;`
       );
     }
   }, [isDark, hasActivated, isLoading]);
@@ -84,7 +92,7 @@ function StoreScreen({ isDark = true, isActive = false }) {
       } catch (_) {}
     } else if (webViewRef.current) {
       webViewRef.current.injectJavaScript(
-        `(function(){ if(typeof applyStoreTheme==='function'){ applyStoreTheme('${theme}'); } })(); true;`
+        `${buildNativeEmbedScript(isDark)}\n(function(){ if(typeof applyStoreTheme==='function'){ applyStoreTheme('${theme}'); } })(); true;`
       );
     }
   }, [isDark]);
@@ -110,7 +118,7 @@ function StoreScreen({ isDark = true, isActive = false }) {
   return (
     <View style={[styles.container, !isDark && styles.containerLight]}>
       {/* Área Edge-to-Edge Imersiva da Loja */}
-      <View style={styles.webViewWrapper}>
+      <View style={[styles.webViewWrapper, !isDark && styles.containerLight]}>
         {hasError ? (
           <View style={[styles.errorState, !isDark && styles.errorStateLight]}>
             <View style={styles.errorIconBox}>
@@ -161,6 +169,7 @@ function StoreScreen({ isDark = true, isActive = false }) {
                 border: 'none',
                 display: 'block',
                 backgroundColor: isDark ? '#0D1310' : '#FFFFFF',
+                colorScheme: isDark ? 'dark' : 'light',
               }}
               allow="payment; clipboard-write; fullscreen"
               onLoad={handleLoadFinished}
@@ -177,7 +186,7 @@ function StoreScreen({ isDark = true, isActive = false }) {
                 style={[styles.nativeWebView, !isDark && styles.nativeWebViewLight]}
                 javaScriptEnabled
                 domStorageEnabled
-                injectedJavaScript={NATIVE_EMBED_JS}
+                injectedJavaScript={buildNativeEmbedScript(isDark)}
                 showsVerticalScrollIndicator={false}
                 showsHorizontalScrollIndicator={false}
                 bounces={false}
@@ -226,8 +235,8 @@ function StoreScreen({ isDark = true, isActive = false }) {
                 resizeMode="contain"
               />
             </View>
-            <ActivityIndicator size="small" color={COLORS.primaryLight} style={{ marginTop: 6 }} />
-            <Text style={[styles.loadingText, !isDark && styles.textMutedDark]}>
+            <SkeletonLoader isDark={isDark} variant="card" />
+            <Text style={[styles.loadingText, !isDark && styles.textMutedDark]} maxFontSizeMultiplier={1.3}>
               A preparar Loja Oficial...
             </Text>
           </View>
