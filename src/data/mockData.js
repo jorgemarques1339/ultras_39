@@ -354,14 +354,13 @@ export const INITIAL_FORUM_POSTS = [
 
 export const INITIAL_TRANSACTIONS = [
   {
-    id: 'tx-mbw-9821',
-    title: 'Quota Anual Sócio - Época 2025/2026',
+    id: 'tx-num-2026-06',
+    title: 'Quota Anual Sócio - Ano 2026',
     category: 'Quota Anual Grupo 39',
     amount: 12.00,
-    date: '10 Ago 2025 · 11:24',
-    method: 'MB WAY',
-    phone: '912 345 678',
-    sibsRef: 'MBW-2026-RAFC-9821',
+    date: 'Junho 2026 (Mês 06)',
+    method: 'Numerário (Sede)',
+    sibsRef: 'NUM-2026-06-G39',
     status: 'Concluído',
     statusColor: '#00C853',
     type: 'quota',

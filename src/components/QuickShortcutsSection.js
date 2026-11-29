@@ -169,14 +169,14 @@ function QuickShortcutsSection({
                     !isDark && styles.subLight,
                     !isLoggedIn && (isDark ? styles.subRequireLogin : styles.subRequireLoginLight),
                   ]}
-                  numberOfLines={1}
+                  numberOfLines={2}
                   maxFontSizeMultiplier={1.2}
                 >
                   {lockedSubtext}
                 </Text>
               </View>
               <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
-                <Lock size={10} color={isDark ? '#8DA397' : '#5A6E63'} />
+                <Lock size={9} color={isDark ? '#8DA397' : '#5A6E63'} />
               </View>
             </View>
           )}
@@ -251,14 +251,14 @@ function QuickShortcutsSection({
                     !isDark && styles.subLight,
                     !isLoggedIn && (isDark ? styles.subRequireLogin : styles.subRequireLoginLight),
                   ]}
-                  numberOfLines={1}
+                  numberOfLines={2}
                   maxFontSizeMultiplier={1.2}
                 >
                   {lockedSubtext}
                 </Text>
               </View>
               <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
-                <Lock size={10} color={isDark ? '#8DA397' : '#5A6E63'} />
+                <Lock size={9} color={isDark ? '#8DA397' : '#5A6E63'} />
               </View>
             </View>
           )}
@@ -437,15 +437,17 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   lockBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
-    flexShrink: 0,
   },
   lockBadgeLight: {
     backgroundColor: 'rgba(0, 135, 78, 0.08)',

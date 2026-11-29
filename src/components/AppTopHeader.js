@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const HEADER_TITLES = {
@@ -77,6 +77,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 40,
+    ...Platform.select({
+      web: {
+        paddingTop: 'max(11px, env(safe-area-inset-top))',
+      },
+    }),
   },
   headerLight: {
     backgroundColor: '#FFFFFF',

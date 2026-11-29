@@ -14,6 +14,8 @@ import ClubBadge from './ClubBadge';
 import { RioAveTrophyIcon } from './QuickShortcutsIcons';
 import { COLORS } from '../theme/colors';
 import { fetchLigaStandings } from '../services/matchesService';
+import SwipeDownSheet from './SwipeDownSheet';
+import { triggerHaptic } from '../utils/haptics';
 
 const FALLBACK_STANDINGS = [
   { pos: 1, team: 'FC Porto', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/437.png', j: 11, v: 11, e: 0, d: 0, dg: '+22', pts: 33, zone: 'cl' },
@@ -41,6 +43,17 @@ function TabelaModal({ visible, onClose, isDark = true }) {
   const [isLoading, setIsLoading] = useState(false);
   const [fetchError, setFetchError] = useState(false);
   const spinAnim = useRef(new Animated.Value(0)).current;
+  const spinLoopRef = useRef(null);
+  const isMountedRef = useRef(true);
+  const lastFetchedRef = useRef(0);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      spinLoopRef.current?.stop();
+    };
+  }, []);
 
   const spin = spinAnim.interpolate({
     inputRange: [0, 1],
@@ -48,26 +61,38 @@ function TabelaModal({ visible, onClose, isDark = true }) {
   });
 
   const loadStandings = useCallback(async (force = false) => {
+    if (!force && lastFetchedRef.current > 0 && Date.now() - lastFetchedRef.current < 60000) {
+      return;
+    }
+    if (force) triggerHaptic('light');
     setIsLoading(true);
     setFetchError(false);
-    Animated.loop(
+    spinLoopRef.current?.stop();
+    spinLoopRef.current = Animated.loop(
       Animated.timing(spinAnim, {
         toValue: 1,
         duration: 800,
         useNativeDriver: Platform.OS !== 'web',
       })
-    ).start();
+    );
+    spinLoopRef.current.start();
 
     try {
       const data = await fetchLigaStandings(force);
+      if (!isMountedRef.current) return;
       if (Array.isArray(data) && data.length > 0) {
         setStandings(data);
+        lastFetchedRef.current = Date.now();
       }
     } catch (_) {
-      setFetchError(true);
+      if (isMountedRef.current) {
+        setFetchError(true);
+      }
     } finally {
-      setIsLoading(false);
-      spinAnim.stopAnimation();
+      if (isMountedRef.current) {
+        setIsLoading(false);
+      }
+      spinLoopRef.current?.stop();
       spinAnim.setValue(0);
     }
   }, [spinAnim]);
@@ -84,17 +109,17 @@ function TabelaModal({ visible, onClose, isDark = true }) {
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.overlay}>
         <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={onClose} />
-        <View style={[styles.card, !isDark && styles.cardLight]}>
+        <SwipeDownSheet onDismiss={onClose} isDark={isDark} style={[styles.card, !isDark && styles.cardLight]}>
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
               <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
                 <RioAveTrophyIcon size={26} />
               </View>
               <View>
-                <Text style={[styles.title, !isDark && styles.textDark]}>
+                <Text style={[styles.title, !isDark && styles.textDark]} maxFontSizeMultiplier={1.25}>
                   Tabela Classificativa
                 </Text>
-                <Text style={[styles.subtitle, !isDark && styles.textMutedDark]}>
+                <Text style={[styles.subtitle, !isDark && styles.textMutedDark]} maxFontSizeMultiplier={1.2}>
                   Liga Portugal Betclic · 2026/2027
                 </Text>
               </View>
@@ -105,6 +130,7 @@ function TabelaModal({ visible, onClose, isDark = true }) {
                 style={[styles.refreshBtn, !isDark && styles.refreshBtnLight]}
                 activeOpacity={0.7}
                 disabled={isLoading}
+                accessibilityRole="button"
                 accessibilityLabel="Atualizar classificação"
               >
                 <Animated.View style={[styles.spinIconWrap, { transform: [{ rotate: spin }] }]}>
@@ -115,6 +141,8 @@ function TabelaModal({ visible, onClose, isDark = true }) {
                 style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
                 onPress={onClose}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="button"
+                accessibilityLabel="Fechar tabela"
               >
                 <X size={18} color={isDark ? COLORS.textMuted : '#5A6E63'} />
               </TouchableOpacity>
@@ -139,11 +167,17 @@ function TabelaModal({ visible, onClose, isDark = true }) {
             <Text style={[styles.colTeam, styles.thText, !isDark && styles.textMutedDark]}>CLUBE</Text>
             <Text style={[styles.colStat, styles.thText, !isDark && styles.textMutedDark]}>J</Text>
             <Text style={[styles.colStat, styles.thText, !isDark && styles.textMutedDark]}>V</Text>
+            <Text style={[styles.colStat, styles.thText, !isDark && styles.textMutedDark]}>E</Text>
+            <Text style={[styles.colStat, styles.thText, !isDark && styles.textMutedDark]}>D</Text>
             <Text style={[styles.colStat, styles.thText, !isDark && styles.textMutedDark]}>DG</Text>
             <Text style={[styles.colPts, styles.thText, !isDark && styles.textMutedDark]}>PTS</Text>
           </View>
 
-          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            style={styles.body}
+            showsVerticalScrollIndicator={false}
+            removeClippedSubviews={Platform.OS !== 'web'}
+          >
             {standings.map((row) => {
               const zoneColor =
                 row.zone === 'cl'
@@ -160,7 +194,7 @@ function TabelaModal({ visible, onClose, isDark = true }) {
 
               return (
                 <View
-                  key={row.team}
+                  key={`${row.pos}-${row.team}`}
                   style={[
                     styles.tableRow,
                     !isDark && styles.tableRowLight,
@@ -196,6 +230,12 @@ function TabelaModal({ visible, onClose, isDark = true }) {
                   </Text>
                   <Text style={[styles.colStat, styles.statCellText, !isDark && styles.textMutedDark]}>
                     {row.v}
+                  </Text>
+                  <Text style={[styles.colStat, styles.statCellText, !isDark && styles.textMutedDark]}>
+                    {row.e ?? 0}
+                  </Text>
+                  <Text style={[styles.colStat, styles.statCellText, !isDark && styles.textMutedDark]}>
+                    {row.d ?? 0}
                   </Text>
                   <Text style={[styles.colStat, styles.statCellText, !isDark && styles.textMutedDark]}>
                     {row.dg}
@@ -234,7 +274,7 @@ function TabelaModal({ visible, onClose, isDark = true }) {
               <Text style={styles.doneBtnText}>Fechar</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </SwipeDownSheet>
       </View>
     </Modal>
   );

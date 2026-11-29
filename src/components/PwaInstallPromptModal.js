@@ -73,7 +73,6 @@ function PwaInstallPromptModal({ visible, onClose, isDark = true }) {
       promptEvent.prompt();
       const choiceResult = await promptEvent.userChoice;
       if (choiceResult.outcome === 'accepted') {
-        console.log('[PWA] Utilizador aceitou instalar');
         setCanInstallDirectly(false);
         onClose();
       }

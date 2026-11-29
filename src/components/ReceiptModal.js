@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -7,24 +7,69 @@ import {
   StyleSheet,
   Platform,
   ScrollView,
+  Share,
 } from 'react-native';
 import { X, CheckCircle2, ShieldCheck, Download, Share2, QrCode } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
 import { useAppTheme } from '../context/ThemeContext';
+import { triggerHaptic } from '../utils/haptics';
 
 export default function ReceiptModal({ visible, onClose, transaction, isDark }) {
   const themeContext = useAppTheme?.();
   const isEffectiveDark = isDark !== undefined ? isDark : (themeContext?.isDark ?? true);
+  const [feedbackMsg, setFeedbackMsg] = useState('');
 
   if (!visible || !transaction) return null;
 
-  const safeTx = transaction || {
-    amount: 0,
-    date: '',
-    phone: '',
-    sibsRef: '',
-    authCode: '',
-    title: '',
+  const receiptText = [
+    'GRUPO 39 · RIO AVE F.C.',
+    'COMPROVATIVO OFICIAL',
+    `Descrição: ${transaction.title || '-'}`,
+    `Valor: ${Number(transaction.amount || 0).toFixed(2)} €`,
+    `Data: ${transaction.date || '-'}`,
+    `Método: ${transaction.method || 'Numerário / Transferência'}`,
+    `Referência: ${transaction.sibsRef || transaction.id || 'G39-OFICIAL'}`,
+  ].join('\n');
+
+  const handleSaveReceipt = async () => {
+    triggerHaptic('success');
+    try {
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+        const blob = new Blob([receiptText], { type: 'text/plain;charset=utf-8' });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Comprovativo_Grupo39_${transaction.sibsRef || transaction.id || 'recibo'}.txt`;
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          window.URL.revokeObjectURL(url);
+          document.body.removeChild(link);
+        }, 1000);
+        setFeedbackMsg('Comprovativo transferido com sucesso!');
+      } else {
+        await Share.share({ message: receiptText });
+      }
+    } catch (_) {}
+  };
+
+  const handleShareReceipt = async () => {
+    triggerHaptic('light');
+    try {
+      if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.share) {
+        await navigator.share({
+          title: 'Comprovativo Oficial · Grupo 39',
+          text: receiptText,
+        });
+        return;
+      }
+      if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(receiptText);
+        setFeedbackMsg('Detalhes do comprovativo copiados!');
+        return;
+      }
+      await Share.share({ message: receiptText });
+    } catch (_) {}
   };
 
   return (
@@ -40,9 +85,7 @@ export default function ReceiptModal({ visible, onClose, transaction, isDark }) 
           <View style={[styles.header, !isEffectiveDark && styles.headerLight]}>
             <View style={styles.brandRow}>
               <View style={styles.mbwayLogoBadge}>
-                <Text style={styles.mbwayLogoText}>MB</Text>
-                <View style={styles.mbwayRedDot} />
-                <Text style={styles.mbwayLogoSub}>WAY</Text>
+                <Text style={styles.mbwayLogoText}>G39</Text>
               </View>
               <Text style={[styles.headerTitle, !isEffectiveDark && styles.headerTitleLight]}>Comprovativo Oficial</Text>
             </View>
@@ -62,14 +105,14 @@ export default function ReceiptModal({ visible, onClose, transaction, isDark }) 
             {/* Stamp Status */}
             <View style={styles.stampBox}>
               <CheckCircle2 size={32} color={isEffectiveDark ? COLORS.primaryLight : '#00874E'} />
-              <Text style={[styles.stampTitle, !isEffectiveDark && styles.textDark]}>Transação Autorizada</Text>
-              <Text style={[styles.stampSub, !isEffectiveDark && styles.textMutedDark]}>Rede SIBS Portugal · Grupo 39 RAFC</Text>
+              <Text style={[styles.stampTitle, !isEffectiveDark && styles.textDark]}>Pagamento Registado</Text>
+              <Text style={[styles.stampSub, !isEffectiveDark && styles.textMutedDark]}>Grupo 39 · Rio Ave F.C.</Text>
             </View>
 
             {/* Total Amount Box */}
             <View style={[styles.amountBox, !isEffectiveDark && styles.amountBoxLight]}>
               <Text style={[styles.amountLabel, !isEffectiveDark && styles.textMutedDark]}>Valor Liquidado</Text>
-              <Text style={[styles.amountText, !isEffectiveDark && styles.amountTextLight]}>{transaction.amount.toFixed(2)} €</Text>
+              <Text style={[styles.amountText, !isEffectiveDark && styles.amountTextLight]}>{Number(transaction.amount || 0).toFixed(2)} €</Text>
               <Text style={[styles.amountStatus, !isEffectiveDark && styles.amountStatusLight]}>Processado com Sucesso</Text>
             </View>
 
@@ -131,7 +174,7 @@ export default function ReceiptModal({ visible, onClose, transaction, isDark }) 
             <View style={styles.sealRow}>
               <ShieldCheck size={14} color={isEffectiveDark ? COLORS.primaryLight : '#00874E'} />
               <Text style={[styles.sealText, !isEffectiveDark && styles.textMutedDark]}>
-                Documento emitido eletronicamente conforme diretiva SIBS MB WAY.
+                {feedbackMsg || 'Documento emitido eletronicamente pelo Grupo 39 · Rio Ave FC.'}
               </Text>
             </View>
           </ScrollView>
@@ -140,16 +183,16 @@ export default function ReceiptModal({ visible, onClose, transaction, isDark }) 
           <View style={styles.footer}>
             <TouchableOpacity
               style={styles.actionBtn}
-              onPress={() => alert('Comprovativo descarregado em formato PDF com sucesso!')}
+              onPress={handleSaveReceipt}
               activeOpacity={0.8}
             >
               <Download size={16} color="#FFF" />
-              <Text style={styles.actionBtnText}>Guardar PDF</Text>
+              <Text style={styles.actionBtnText}>Guardar</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={[styles.actionBtn, styles.actionBtnOutline]}
-              onPress={() => alert('Link de partilha do comprovativo copiado!')}
+              onPress={handleShareReceipt}
               activeOpacity={0.8}
             >
               <Share2 size={16} color={COLORS.primaryLight} />

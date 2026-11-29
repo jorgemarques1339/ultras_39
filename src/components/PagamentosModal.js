@@ -65,7 +65,7 @@ function PagamentosModal({
                   Pagamentos de Quotas
                 </Text>
                 <Text style={[styles.headerSubtitle, !isDark && styles.headerSubtitleLight]} numberOfLines={1}>
-                  Histórico de Quotas & Comprovativos SIBS
+                  Histórico de Quotas & Comprovativos
                 </Text>
               </View>
             </View>
@@ -98,7 +98,7 @@ function PagamentosModal({
                 </View>
                 <View style={styles.verifiedBadge}>
                   <CheckCircle2 size={12} color="#00C853" />
-                  <Text style={styles.verifiedText}>SIBS Autenticado</Text>
+                  <Text style={styles.verifiedText}>Registo Oficial G39</Text>
                 </View>
               </View>
 
@@ -139,7 +139,9 @@ function PagamentosModal({
                 Quotas Regularizadas ({quotaTransactions.length})
               </Text>
               <Text style={[styles.listSubText, !isDark && styles.textMutedDark]}>
-                Toca para ver o recibo oficial
+                {quotaTransactions.some((t) => t.id !== 'tx-num-2026-06' && t.hasReceipt !== false)
+                  ? 'Toca para ver o comprovativo'
+                  : 'Numerário ou Transferência'}
               </Text>
             </View>
 
@@ -151,77 +153,87 @@ function PagamentosModal({
                   Nenhuma quota registada ainda
                 </Text>
                 <Text style={[styles.emptyDesc, !isDark && styles.textMutedDark]}>
-                  As quotas anuais de sócio que regularizares via MB WAY aparecerão detalhadas aqui.
+                  As quotas anuais de sócio que regularizares em numerário ou transferência aparecerão detalhadas aqui.
                 </Text>
               </View>
             ) : (
-              quotaTransactions.map((tx, index) => (
-                <TouchableOpacity
-                  key={tx.id || `tx-${index}`}
-                  style={[styles.txCard, !isDark && styles.txCardLight]}
-                  onPress={() => {
-                    if (onViewReceipt) onViewReceipt(tx);
-                  }}
-                  activeOpacity={0.75}
-                >
-                  <View style={styles.txTopRow}>
-                    {/* Badge do Método de Pagamento MB WAY */}
-                    <View style={styles.mbwayBadge}>
-                      <Text style={styles.mbwayText}>MB</Text>
-                      <View style={styles.mbwayDot} />
-                      <Text style={styles.mbwaySub}>WAY</Text>
+              quotaTransactions.map((tx, index) => {
+                const methodLabel = (tx.method || 'Numerário').toLowerCase().includes('transfer')
+                  ? 'TRANSFERÊNCIA'
+                  : 'NUMERÁRIO';
+                const hasReceipt = tx.id !== 'tx-num-2026-06' && tx.hasReceipt !== false;
+
+                return (
+                  <TouchableOpacity
+                    key={tx.id || `tx-${index}`}
+                    style={[styles.txCard, !isDark && styles.txCardLight]}
+                    onPress={() => {
+                      if (hasReceipt && onViewReceipt) onViewReceipt(tx);
+                    }}
+                    disabled={!hasReceipt}
+                    activeOpacity={hasReceipt ? 0.75 : 1}
+                  >
+                    <View style={styles.txTopRow}>
+                      {/* Badge do Método de Pagamento (Numerário / Transferência) */}
+                      <View style={styles.mbwayBadge}>
+                        <Text style={styles.mbwayText}>{methodLabel}</Text>
+                      </View>
+
+                      <Text style={[styles.txDate, !isDark && styles.textMutedDark]}>
+                        {tx.date}
+                      </Text>
+
+                      <View style={styles.txStatusBadge}>
+                        <Text style={styles.txStatusText}>
+                          {tx.status || 'Concluído'}
+                        </Text>
+                      </View>
                     </View>
 
-                    <Text style={[styles.txDate, !isDark && styles.textMutedDark]}>
-                      {tx.date}
-                    </Text>
+                    <View style={styles.txBodyRow}>
+                      <View style={styles.txInfoCol}>
+                        <Text style={[styles.txTitle, !isDark && styles.textDark]} numberOfLines={2}>
+                          {tx.title}
+                        </Text>
+                        <Text style={[styles.txCategory, !isDark && styles.textMutedDark]}>
+                          {tx.category}
+                        </Text>
+                        {tx.sibsRef ? (
+                          <Text style={styles.txRefText}>
+                            Ref: {tx.sibsRef}
+                          </Text>
+                        ) : null}
+                      </View>
 
-                    <View style={styles.txStatusBadge}>
-                      <Text style={styles.txStatusText}>
-                        {tx.status || 'Concluído'}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View style={styles.txBodyRow}>
-                    <View style={styles.txInfoCol}>
-                      <Text style={[styles.txTitle, !isDark && styles.textDark]} numberOfLines={2}>
-                        {tx.title}
-                      </Text>
-                      <Text style={[styles.txCategory, !isDark && styles.textMutedDark]}>
-                        {tx.category}
-                      </Text>
-                      <Text style={styles.txRefText}>
-                        Ref SIBS: {tx.sibsRef || `MBW-${tx.id}`}
-                      </Text>
+                      <View style={styles.txAmountCol}>
+                        <Text style={[styles.txAmountText, !isDark && styles.textDark]}>
+                          {Number(tx.amount || 0).toFixed(2)} €
+                        </Text>
+                      </View>
                     </View>
 
-                    <View style={styles.txAmountCol}>
-                      <Text style={[styles.txAmountText, !isDark && styles.textDark]}>
-                        {Number(tx.amount || 0).toFixed(2)} €
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Botão Ver Comprovativo */}
-                  <View style={[styles.receiptBtnRow, !isDark && styles.receiptBtnRowLight]}>
-                    <View style={styles.receiptLeftCol}>
-                      <Receipt size={13} color={isDark ? COLORS.primaryLight : '#00874E'} />
-                      <Text style={[styles.receiptBtnLabel, !isDark && styles.receiptBtnLabelLight]}>
-                        Comprovativo Oficial SIBS
-                      </Text>
-                    </View>
-                    <ArrowUpRight size={14} color={isDark ? COLORS.primaryLight : '#00874E'} />
-                  </View>
-                </TouchableOpacity>
-              ))
+                    {/* Botão Ver Comprovativo (apenas para pagamentos seguintes) */}
+                    {hasReceipt && (
+                      <View style={[styles.receiptBtnRow, !isDark && styles.receiptBtnRowLight]}>
+                        <View style={styles.receiptLeftCol}>
+                          <Receipt size={13} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                          <Text style={[styles.receiptBtnLabel, !isDark && styles.receiptBtnLabelLight]}>
+                            Comprovativo Oficial
+                          </Text>
+                        </View>
+                        <ArrowUpRight size={14} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                );
+              })
             )}
 
-            {/* Aviso de Segurança SIBS */}
+            {/* Aviso Informativo */}
             <View style={[styles.footerSecurity, !isDark && styles.footerSecurityLight]}>
               <ShieldCheck size={14} color={isDark ? COLORS.primaryLight : '#00874E'} />
               <Text style={[styles.footerSecurityText, !isDark && styles.textMutedDark]}>
-                Transações processadas pela Rede SIBS com encriptação bancária 256-bit SSL.
+                Pagamentos de quotas registados em numerário na Sede ou por transferência bancária.
               </Text>
             </View>
 

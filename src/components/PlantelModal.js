@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, memo } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo, memo } from 'react';
 import {
   View,
   Text,
@@ -14,6 +14,8 @@ import { X, Users, Shield, RefreshCw, WifiOff } from 'lucide-react-native';
 import Svg, { Path, Rect, Defs, ClipPath, G } from 'react-native-svg';
 import { COLORS } from '../theme/colors';
 import { fetchRioAveRoster, OFFICIAL_PLAYER_PHOTOS } from '../services/matchesService';
+import SwipeDownSheet from './SwipeDownSheet';
+import { triggerHaptic } from '../utils/haptics';
 
 const getOfficialPhoto = (name) => {
   const key = String(name || '')
@@ -145,11 +147,31 @@ const PlayerAvatar = memo(function PlayerAvatar({ name, photo, number, isDark })
   );
 });
 
+const POS_FILTERS = [
+  { id: 'all', label: 'Todos' },
+  { id: 'Guarda-Redes', label: 'GR' },
+  { id: 'Defesas', label: 'DEF' },
+  { id: 'Médios', label: 'MED' },
+  { id: 'Avançados', label: 'AVA' },
+];
+
 function PlantelModal({ visible, onClose, isDark = true }) {
   const [squad, setSquad] = useState(FALLBACK_SQUAD);
+  const [selectedGroup, setSelectedGroup] = useState('all');
   const [isLoading, setIsLoading] = useState(false);
   const [fetchError, setFetchError] = useState(false);
   const spinAnim = useRef(new Animated.Value(0)).current;
+  const spinLoopRef = useRef(null);
+  const isMountedRef = useRef(true);
+  const lastFetchedRef = useRef(0);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      spinLoopRef.current?.stop();
+    };
+  }, []);
 
   const spin = spinAnim.interpolate({
     inputRange: [0, 1],
@@ -157,26 +179,38 @@ function PlantelModal({ visible, onClose, isDark = true }) {
   });
 
   const loadRoster = useCallback(async (force = false) => {
+    if (!force && lastFetchedRef.current > 0 && Date.now() - lastFetchedRef.current < 60000) {
+      return;
+    }
+    if (force) triggerHaptic('light');
     setIsLoading(true);
     setFetchError(false);
-    Animated.loop(
+    spinLoopRef.current?.stop();
+    spinLoopRef.current = Animated.loop(
       Animated.timing(spinAnim, {
         toValue: 1,
         duration: 800,
         useNativeDriver: Platform.OS !== 'web',
       })
-    ).start();
+    );
+    spinLoopRef.current.start();
 
     try {
       const data = await fetchRioAveRoster(force);
+      if (!isMountedRef.current) return;
       if (Array.isArray(data) && data.length > 0) {
         setSquad(data);
+        lastFetchedRef.current = Date.now();
       }
     } catch (_) {
-      setFetchError(true);
+      if (isMountedRef.current) {
+        setFetchError(true);
+      }
     } finally {
-      setIsLoading(false);
-      spinAnim.stopAnimation();
+      if (isMountedRef.current) {
+        setIsLoading(false);
+      }
+      spinLoopRef.current?.stop();
       spinAnim.setValue(0);
     }
   }, [spinAnim]);
@@ -187,23 +221,33 @@ function PlantelModal({ visible, onClose, isDark = true }) {
     }
   }, [visible, loadRoster]);
 
-  if (!visible) return null;
+  const totalPlayers = useMemo(
+    () => squad.reduce((sum, s) => sum + s.players.length, 0),
+    [squad]
+  );
 
-  const totalPlayers = squad.reduce((sum, s) => sum + s.players.length, 0);
+  const filteredSquad = useMemo(() => {
+    if (selectedGroup === 'all') return squad;
+    return squad.filter((s) => s.group === selectedGroup);
+  }, [squad, selectedGroup]);
+
+  if (!visible) return null;
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.overlay}>
         <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={onClose} />
-        <View style={[styles.card, !isDark && styles.cardLight]}>
+        <SwipeDownSheet onDismiss={onClose} isDark={isDark} style={[styles.card, !isDark && styles.cardLight]}>
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
               <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
                 <RioAveJerseyIcon size={24} />
               </View>
               <View>
-                <Text style={[styles.title, !isDark && styles.textDark]}>Plantel Rio Ave FC</Text>
-                <Text style={[styles.subtitle, !isDark && styles.textMutedDark]}>
+                <Text style={[styles.title, !isDark && styles.textDark]} maxFontSizeMultiplier={1.25}>
+                  Plantel Rio Ave FC
+                </Text>
+                <Text style={[styles.subtitle, !isDark && styles.textMutedDark]} maxFontSizeMultiplier={1.2}>
                   Equipa Principal · 2026/2027
                 </Text>
               </View>
@@ -214,6 +258,7 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                 style={[styles.refreshBtn, !isDark && styles.refreshBtnLight]}
                 activeOpacity={0.7}
                 disabled={isLoading}
+                accessibilityRole="button"
                 accessibilityLabel="Atualizar plantel"
               >
                 <Animated.View style={[styles.spinIconWrap, { transform: [{ rotate: spin }] }]}>
@@ -224,10 +269,47 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                 style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
                 onPress={onClose}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="button"
+                accessibilityLabel="Fechar plantel"
               >
                 <X size={18} color={isDark ? COLORS.textMuted : '#5A6E63'} />
               </TouchableOpacity>
             </View>
+          </View>
+
+          {/* Filtro rápido por setor */}
+          <View style={[styles.filterBar, !isDark && styles.filterBarLight]}>
+            {POS_FILTERS.map((f) => {
+              const active = selectedGroup === f.id;
+              return (
+                <TouchableOpacity
+                  key={f.id}
+                  style={[
+                    styles.filterPill,
+                    !isDark && styles.filterPillLight,
+                    active && styles.filterPillActive,
+                  ]}
+                  onPress={() => {
+                    triggerHaptic('light');
+                    setSelectedGroup(f.id);
+                  }}
+                  activeOpacity={0.75}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text
+                    style={[
+                      styles.filterPillText,
+                      !isDark && styles.filterPillTextLight,
+                      active && styles.filterPillTextActive,
+                    ]}
+                    maxFontSizeMultiplier={1.2}
+                  >
+                    {f.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
 
           {fetchError && (
@@ -242,8 +324,13 @@ function PlantelModal({ visible, onClose, isDark = true }) {
             </View>
           )}
 
-          <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} showsVerticalScrollIndicator={false}>
-            {squad.map((section) => (
+          <ScrollView
+            style={styles.body}
+            contentContainerStyle={styles.bodyContent}
+            showsVerticalScrollIndicator={false}
+            removeClippedSubviews={Platform.OS !== 'web'}
+          >
+            {filteredSquad.map((section) => (
               <View key={section.group} style={styles.groupBlock}>
                 <View style={styles.groupHeader}>
                   <Shield size={13} color={isDark ? '#00E676' : '#008751'} />
@@ -290,7 +377,7 @@ function PlantelModal({ visible, onClose, isDark = true }) {
               <Text style={styles.doneBtnText}>Fechar</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </SwipeDownSheet>
       </View>
     </Modal>
   );
@@ -335,6 +422,48 @@ const styles = StyleSheet.create({
   },
   headerLight: {
     borderBottomColor: 'rgba(0, 135, 81, 0.12)',
+  },
+  filterBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  filterBarLight: {
+    borderBottomColor: 'rgba(0, 135, 81, 0.10)',
+  },
+  filterPill: {
+    flex: 1,
+    paddingVertical: 6,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  filterPillLight: {
+    backgroundColor: '#F3F8F5',
+    borderColor: 'rgba(0, 135, 78, 0.16)',
+  },
+  filterPillActive: {
+    backgroundColor: '#00874E',
+    borderColor: '#00E676',
+  },
+  filterPillText: {
+    color: '#9DB2A6',
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
+  filterPillTextLight: {
+    color: '#4A5D53',
+  },
+  filterPillTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '800',
   },
   headerLeft: {
     flexDirection: 'row',

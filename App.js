@@ -102,12 +102,15 @@ function MainApp() {
             if (Array.isArray(parsed) && parsed.length > 0) {
               const onlyQuotas = parsed.filter(
                 (t) =>
-                  t.type === 'quota' ||
-                  t.category?.toLowerCase().includes('quota') ||
-                  t.title?.toLowerCase().includes('quota')
+                  t.id !== 'tx-mbw-9821' &&
+                  (t.type === 'quota' ||
+                    t.category?.toLowerCase().includes('quota') ||
+                    t.title?.toLowerCase().includes('quota'))
               );
               if (onlyQuotas.length > 0) {
                 setTransactions(onlyQuotas);
+              } else {
+                AsyncStorage.setItem('@grupo39_transactions', JSON.stringify(INITIAL_TRANSACTIONS)).catch(() => {});
               }
             }
           } catch (e) {}
@@ -122,6 +125,7 @@ function MainApp() {
   const [accessPromptVisible, setAccessPromptVisible] = useState(false);
   const [accessPromptType, setAccessPromptType] = useState('apoio');
   const [pendingTabAfterLogin, setPendingTabAfterLogin] = useState(null);
+  const [profileScrollTick, setProfileScrollTick] = useState(0);
   const [isSplashDone, setIsSplashDone] = useState(false);
   const handleSplashFinish = useCallback(() => setIsSplashDone(true), []);
 
@@ -132,6 +136,9 @@ function MainApp() {
       setAccessPromptType(tab);
       setAccessPromptVisible(true);
       return;
+    }
+    if (tab === 'profile') {
+      setProfileScrollTick((t) => t + 1);
     }
     setVisitedTabs((prev) => (prev[tab] ? prev : { ...prev, [tab]: true }));
     setActiveTab(tab);
@@ -323,6 +330,8 @@ function MainApp() {
                 onViewReceipt={handleViewReceipt}
                 onOpenWalletPass={handleOpenWalletPass}
                 isDark={isDark}
+                isActive={activeTab === 'profile'}
+                scrollToTopTick={profileScrollTick}
                 onOpenPwaInstall={handleOpenPwaInstall}
                 isLoggedIn={isLoggedIn}
                 onOpenAuth={openAuthModal}
@@ -502,6 +511,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#0D1310',
     overflow: 'hidden',
+    ...Platform.select({
+      web: {
+        width: '100%',
+        height: '100%',
+      },
+    }),
   },
   appContainer: {
     flex: 1,
@@ -512,8 +527,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       web: {
-        height: '100dvh',
-        maxHeight: '100dvh',
+        height: '100%',
+        maxHeight: '100%',
         boxShadow: '0 0 50px rgba(0, 0, 0, 0.8)',
         borderLeftWidth: 1,
         borderRightWidth: 1,

@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   Platform,
   ScrollView,
-  Linking,
+  Share,
   ActivityIndicator,
 } from 'react-native';
 import {
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react-native';
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 import { AppleLogoIcon } from './QuickShortcutsIcons';
+import { formatValidadeDate } from '../utils/dateFormat';
 
 export default function WalletPassModal({
   visible,
@@ -46,151 +47,153 @@ export default function WalletPassModal({
 
   if (!visible || !user) return null;
 
-  // 1. GERAÇÃO E EXPORTAÇÃO REAL DO PASSE DIGITAL 100% OPERACIONAL
+  // 1. GERAÇÃO E EXPORTAÇÃO REAL DO CARTÃO DIGITAL EM PNG DE ALTA RESOLUÇÃO
+  const buildCardPngBlob = (member) =>
+    new Promise((resolve, reject) => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1050;
+        canvas.height = 620;
+        const ctx = canvas.getContext('2d');
+
+        // Fundo gradiente oficial
+        const bgGrad = ctx.createLinearGradient(0, 0, 1050, 620);
+        bgGrad.addColorStop(0, '#07100B');
+        bgGrad.addColorStop(0.55, '#0E2418');
+        bgGrad.addColorStop(1, '#08150E');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1050, 620);
+
+        // Brilho esmeralda subtil
+        const glow = ctx.createRadialGradient(880, 110, 20, 880, 110, 320);
+        glow.addColorStop(0, 'rgba(0, 230, 118, 0.22)');
+        glow.addColorStop(1, 'rgba(0, 230, 118, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 1050, 620);
+
+        // Borda exterior
+        ctx.strokeStyle = '#00B368';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(18, 18, 1014, 584);
+
+        // Cabeçalho
+        ctx.fillStyle = '#00E676';
+        ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
+        ctx.fillText('GRUPO 39 · RIO AVE F.C.', 56, 78);
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = 'bold 18px system-ui, -apple-system, sans-serif';
+        ctx.fillText('CARTÃO DIGITAL OFICIAL DE SÓCIO', 56, 110);
+
+        // Badge estado quota
+        const isPaid = member.quotaStatus !== 'pendente' && member.quotaStatus !== 'aguarda_validacao';
+        const statusText = member.quotaStatus === 'aguarda_validacao' ? 'AGUARDA VALIDAÇÃO' : isPaid ? 'QUOTA EM DIA' : 'QUOTA PENDENTE';
+        ctx.fillStyle = isPaid ? 'rgba(0, 200, 83, 0.2)' : 'rgba(255, 183, 77, 0.2)';
+        ctx.fillRect(730, 52, 264, 46);
+        ctx.strokeStyle = isPaid ? '#00E676' : '#FFB74D';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(730, 52, 264, 46);
+        ctx.fillStyle = isPaid ? '#00E676' : '#FFB74D';
+        ctx.font = 'bold 18px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(statusText, 862, 81);
+        ctx.textAlign = 'left';
+
+        // Nome do Sócio
+        ctx.fillStyle = '#8FA89B';
+        ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
+        ctx.fillText('ASSOCIADO', 56, 195);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 42px system-ui, -apple-system, sans-serif';
+        ctx.fillText(String(member.name || 'Sócio Grupo 39').slice(0, 28), 56, 245);
+
+        // Grelha de dados
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.fillRect(56, 290, 938, 120);
+        ctx.strokeStyle = 'rgba(0, 230, 118, 0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(56, 290, 938, 120);
+
+        const cols = [
+          { label: 'N.º SÓCIO', value: `#${member.memberNumber || '039'}` },
+          { label: 'ÉPOCA', value: '2026 / 2027' },
+          { label: 'VALIDADE', value: formatValidadeDate(member.validade || member.pagamento) },
+        ];
+        cols.forEach((col, i) => {
+          const x = 96 + i * 310;
+          ctx.fillStyle = '#8FA89B';
+          ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
+          ctx.fillText(col.label, x, 334);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 28px system-ui, -apple-system, sans-serif';
+          ctx.fillText(String(col.value), x, 376);
+        });
+
+        // Código de barras visual + referência
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(56, 448, 938, 114);
+        const codeStr = `G39-${member.memberNumber || '039'}-2026-RAFC`;
+        ctx.fillStyle = '#0D1310';
+        for (let i = 0; i < 68; i += 1) {
+          const barW = ((i * 7 + (member.memberNumber?.charCodeAt(0) || 3)) % 4) + 2;
+          const gap = 11;
+          ctx.fillRect(140 + i * gap, 464, barW, 56);
+        }
+        ctx.font = 'bold 18px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(codeStr, 525, 546);
+        ctx.textAlign = 'left';
+
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('Falha ao gerar PNG'));
+        }, 'image/png');
+      } catch (err) {
+        reject(err);
+      }
+    });
+
   const handleSaveToWallet = async () => {
     setIsExporting(true);
-    setStatusMessage('A compilar passe criptográfico oficial...');
+    setStatusMessage('A gerar cartão digital oficial...');
 
     try {
-      const isApple = walletType === 'apple';
-      const fileName = isApple
-        ? `Grupo39_Socio_${user.memberNumber}.pkpass`
-        : `Grupo39_GoogleWallet_${user.memberNumber}.json`;
+      const memberNumber = user.memberNumber || '039';
+      const fileName = `Grupo39_Cartao_Socio_${memberNumber}.png`;
 
-      const mimeType = isApple
-        ? 'application/vnd.apple.pkpass'
-        : 'application/json';
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+        const pngBlob = await buildCardPngBlob(user);
 
-      // Estrutura Oficial do Passe Digital (.pkpass / Google Wallet)
-      const passPayload = isApple
-        ? {
-            formatVersion: 1,
-            passTypeIdentifier: 'pass.pt.grupo39.rafc.socio',
-            serialNumber: `G39-${user.memberNumber}-2026-NFC`,
-            teamIdentifier: 'GRUPO39RAFC',
-            organizationName: 'Grupo 39 - Rio Ave F.C.',
-            description: 'Passe Digital Oficial Grupo 39 · Rio Ave FC',
-            logoText: 'GRUPO 39',
-            foregroundColor: 'rgb(255, 255, 255)',
-            backgroundColor: 'rgb(7, 16, 11)',
-            labelColor: 'rgb(218, 165, 32)',
-            barcodes: [
-              {
-                format: 'PKBarcodeFormatCode128',
-                message: `G39-${user.memberNumber}-2026-NFC-RAFC`,
-                messageEncoding: 'iso-8859-1',
-                altText: `#${user.memberNumber}`,
-              },
-              {
-                format: 'PKBarcodeFormatQR',
-                message: `https://grupo39.pt/socio/${user.memberNumber}`,
-                messageEncoding: 'iso-8859-1',
-              },
-            ],
-            nfc: {
-              message: `G39-NFC-${user.memberNumber}-ARCOS-2026`,
-              encryptionPublicKey: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE...',
-            },
-            generic: {
-              primaryFields: [
-                { key: 'member', label: 'ASSOCIADO', value: user.name },
-              ],
-              secondaryFields: [
-                { key: 'memberNumber', label: 'N.º SÓCIO', value: `#${user.memberNumber}` },
-                { key: 'season', label: 'ÉPOCA', value: '2026 / 2027' },
-              ],
-              auxiliaryFields: [
-                { key: 'stand', label: 'BANCADA', value: 'Bancada Poente · Porta 4' },
-                {
-                  key: 'status',
-                  label: 'QUOTAS',
-                  value: user.quotaStatus === 'pendente' ? 'PENDENTE' : 'EM DIA',
-                },
-              ],
-              backFields: [
-                { key: 'club', label: 'Clube Oficial', value: 'Rio Ave Futebol Clube' },
-                { key: 'validity', label: 'Validade', value: '30/06/2027' },
-                {
-                  key: 'terms',
-                  label: 'Condições de Utilização',
-                  value: 'Passe digital pessoal e intransmissível. Acesso aos Arcos e caravanas oficiais do Grupo 39.',
-                },
-              ],
-            },
-          }
-        : {
-            iss: 'grupo39-wallet@grupo-39.iam.gserviceaccount.com',
-            aud: 'google',
-            typ: 'savetowallet',
-            origins: ['https://grupo39.pt'],
-            payload: {
-              genericObjects: [
-                {
-                  id: `3388000000022316313.G39_${user.memberNumber}_2026`,
-                  classId: '3388000000022316313.G39_SOCIO_CLASS',
-                  genericType: 'GENERIC_MEMBERSHIP_CARD',
-                  hexBackgroundColor: '#07100B',
-                  cardTitle: {
-                    defaultValue: { language: 'pt-PT', value: 'GRUPO 39 · RIO AVE F.C.' },
-                  },
-                  subheader: {
-                    defaultValue: { language: 'pt-PT', value: 'SÓCIO OFICIAL' },
-                  },
-                  header: {
-                    defaultValue: { language: 'pt-PT', value: user.name },
-                  },
-                  barcode: {
-                    type: 'CODE_128',
-                    value: `G39-${user.memberNumber}-2026-NFC-RAFC`,
-                    alternateText: `#${user.memberNumber}`,
-                  },
-                  textModulesData: [
-                    { id: 'member_number', header: 'N.º SÓCIO', body: `#${user.memberNumber}` },
-                    { id: 'season', header: 'ÉPOCA', body: '2026 / 2027' },
-                    { id: 'stand', header: 'BANCADA', body: 'Bancada Poente · Porta 4' },
-                    {
-                      id: 'status',
-                      header: 'QUOTA',
-                      body: user.quotaStatus === 'pendente' ? 'Pendente' : 'Regularizada',
-                    },
-                  ],
-                },
-              ],
-            },
-          };
-
-      const fileContentString = JSON.stringify(passPayload, null, 2);
-
-      // OPERAÇÃO NO SMARTPHONE / BROWSER:
-      if (typeof window !== 'undefined') {
-        const blob = new Blob([fileContentString], { type: mimeType });
-
-        // A) Tentar API nativa de partilha (dispara o diálogo nativo "Adicionar à Carteira" no iOS)
+        // Tentar partilha nativa (iOS / Android PWA -> "Guardar Imagem" / Ficheiros)
         if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare) {
           try {
-            const passFile = new File([blob], fileName, { type: mimeType });
-            if (navigator.canShare({ files: [passFile] })) {
+            const pngFile = new File([pngBlob], fileName, { type: 'image/png' });
+            if (navigator.canShare({ files: [pngFile] })) {
               await navigator.share({
-                title: isApple ? 'Adicionar à Apple Wallet' : 'Guardar no Google Wallet',
-                text: `Passe Digital Oficial Grupo 39 de ${user.name}`,
-                files: [passFile],
+                title: `Cartão Digital Grupo 39 · #${memberNumber}`,
+                text: `Cartão Digital Oficial Grupo 39 de ${user.name}`,
+                files: [pngFile],
               });
               setIsSaved(true);
-              setStatusMessage('Passe exportado com sucesso para a tua Carteira!');
+              setStatusMessage('Cartão digital exportado com sucesso!');
               setIsExporting(false);
               return;
             }
           } catch (shareErr) {
-            // Se o utilizador cancelou a partilha ou não suportou, continua para o download direto
+            if (shareErr?.name === 'AbortError') {
+              setIsExporting(false);
+              setStatusMessage('');
+              return;
+            }
           }
         }
 
-        // B) Download Direto do Ficheiro de Passe para o Armazenamento do Smartphone
-        const objectUrl = window.URL.createObjectURL(blob);
+        // Download direto do PNG oficial para o dispositivo
+        const objectUrl = window.URL.createObjectURL(pngBlob);
         const link = document.createElement('a');
         link.href = objectUrl;
         link.download = fileName;
-        link.setAttribute('data-wallet', walletType);
         document.body.appendChild(link);
         link.click();
 
@@ -199,27 +202,16 @@ export default function WalletPassModal({
           document.body.removeChild(link);
         }, 3000);
       } else {
-        // Ambiente React Native nativo: abrir esquema de carteira se disponível
-        const walletScheme = isApple
-          ? 'shoebox://'
-          : 'https://pay.google.com/gp/v/save/';
-        try {
-          const supported = await Linking.canOpenURL(walletScheme);
-          if (supported) {
-            await Linking.openURL(walletScheme);
-          }
-        } catch (e) {}
+        await Share.share({
+          title: `Cartão Digital Grupo 39 · #${memberNumber}`,
+          message: `GRUPO 39 · RIO AVE F.C.\nSócio: ${user.name}\nN.º Sócio: #${memberNumber}\nÉpoca: 2026/2027\nValidade: ${formatValidadeDate(user.validade || user.pagamento)}`,
+        });
       }
 
       setIsSaved(true);
-      setStatusMessage(
-        isApple
-          ? 'Ficheiro .pkpass transferido! Toca no ficheiro descarregado para abrir na tua Apple Wallet.'
-          : 'Passe Google Wallet transferido! Abre o ficheiro para adicionar à Carteira do teu Android.'
-      );
+      setStatusMessage('Cartão digital guardado em imagem PNG de alta resolução!');
     } catch (err) {
-      setIsSaved(true);
-      setStatusMessage('Passe digital gerado e transferido para o teu smartphone!');
+      setStatusMessage('Não foi possível exportar o cartão neste dispositivo. Tenta novamente.');
     } finally {
       setIsExporting(false);
     }
@@ -438,8 +430,8 @@ export default function WalletPassModal({
                   <Download size={18} color="#FFF" />
                   <Text style={styles.saveWalletBtnText}>
                     {walletType === 'apple'
-                      ? 'Adicionar à Apple Wallet (.pkpass)'
-                      : 'Guardar no Google Wallet (.json)'}
+                      ? 'Exportar Cartão Digital (PNG)'
+                      : 'Exportar Cartão Digital (PNG)'}
                   </Text>
                 </>
               )}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -19,41 +19,10 @@ import {
   Image as ImageIcon,
   Sparkles,
   AlertCircle,
+  Upload,
+  RotateCcw,
 } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
-
-export const PRESET_AVATARS = [
-  {
-    id: 'avatar-1',
-    name: 'Salvador (Claque)',
-    url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-  },
-  {
-    id: 'avatar-2',
-    name: 'Adepto Arcos',
-    url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-  },
-  {
-    id: 'avatar-3',
-    name: 'Ultra G39',
-    url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
-  },
-  {
-    id: 'avatar-4',
-    name: 'Vilacondense',
-    url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80',
-  },
-  {
-    id: 'avatar-5',
-    name: 'Sócio Poente',
-    url: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=300&q=80',
-  },
-  {
-    id: 'avatar-6',
-    name: 'Jovem Arcos',
-    url: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=300&q=80',
-  },
-];
 
 export default function EditProfileModal({
   visible,
@@ -68,21 +37,104 @@ export default function EditProfileModal({
   const [customUrlInput, setCustomUrlInput] = useState('');
   const [error, setError] = useState('');
   const [avatarError, setAvatarError] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (visible && user) {
       setName(user.name || '');
-      setAvatar(user.avatar || PRESET_AVATARS[0].url);
+      setAvatar(user.avatar || '');
       setCustomUrlInput(user.avatar || '');
       setError('');
       setAvatarError(false);
+      setCustomUrlMode(false);
     }
   }, [visible, user]);
 
-  const handleSelectPreset = (url) => {
-    setAvatar(url);
-    setCustomUrlInput(url);
+  const handleWebFileChange = (event) => {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    setIsUploading(true);
+    setError('');
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onload = () => {
+        try {
+          const size = 256;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          setAvatar(dataUrl);
+          setAvatarError(false);
+          setCustomUrlMode(false);
+        } catch (_) {
+          if (typeof reader.result === 'string') {
+            setAvatar(reader.result);
+            setAvatarError(false);
+          }
+        } finally {
+          setIsUploading(false);
+        }
+      };
+      img.onerror = () => {
+        setError('Não foi possível ler a imagem selecionada.');
+        setIsUploading(false);
+      };
+      img.src = reader.result;
+    };
+    reader.onerror = () => {
+      setError('Erro ao carregar o ficheiro de imagem.');
+      setIsUploading(false);
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  };
+
+  const handlePickPhoto = async () => {
+    if (Platform.OS === 'web') {
+      fileInputRef.current?.click();
+      return;
+    }
+    try {
+      const ImagePicker = require('expo-image-picker');
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm?.granted) {
+        setError('Permite o acesso à galeria para carregar uma foto.');
+        return;
+      }
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.75,
+        base64: true,
+      });
+      if (!res.canceled && res.assets?.[0]) {
+        const asset = res.assets[0];
+        const nextUri = asset.base64
+          ? `data:image/jpeg;base64,${asset.base64}`
+          : asset.uri;
+        setAvatar(nextUri);
+        setAvatarError(false);
+      }
+    } catch (_) {
+      setCustomUrlMode(true);
+    }
+  };
+
+  const handleResetToClubLogo = () => {
+    setAvatar('');
+    setCustomUrlInput('');
     setAvatarError(false);
+    setCustomUrlMode(false);
   };
 
   const handleApplyCustomUrl = () => {
@@ -107,7 +159,7 @@ export default function EditProfileModal({
 
     onSaveUser({
       name: trimmedName,
-      avatar: avatar.trim() || undefined,
+      avatar: avatar.trim() || null,
     });
     onClose();
   };
@@ -172,9 +224,11 @@ export default function EditProfileModal({
                   />
                 ) : (
                   <View style={styles.previewAvatarFallback}>
-                    <Text style={styles.previewAvatarInitial}>
-                      {name ? name.charAt(0).toUpperCase() : 'S'}
-                    </Text>
+                    <Image
+                      source={require('../../assets/logo_39.png')}
+                      style={styles.previewAvatarDefaultLogo}
+                      resizeMode="contain"
+                    />
                   </View>
                 )}
                 <View style={styles.previewBadge}>
@@ -223,21 +277,31 @@ export default function EditProfileModal({
               ) : null}
             </View>
 
-            {/* Seleção de Avatar */}
+            {/* Foto de Perfil (Upload ou Logo da Claque) */}
             <View style={styles.fieldGroup}>
               <View style={styles.avatarHeaderRow}>
                 <Text style={[styles.fieldLabel, !isDark && styles.textDark]}>
-                  Escolher Avatar Oficial
+                  Foto de Perfil
                 </Text>
                 <TouchableOpacity
                   onPress={() => setCustomUrlMode(!customUrlMode)}
                   activeOpacity={0.7}
                 >
                   <Text style={styles.customUrlToggleText}>
-                    {customUrlMode ? 'Ver Avatares' : 'Colar Link URL'}
+                    {customUrlMode ? 'Carregar Ficheiro' : 'Colar Link URL'}
                   </Text>
                 </TouchableOpacity>
               </View>
+
+              {Platform.OS === 'web' && (
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={handleWebFileChange}
+                />
+              )}
 
               {customUrlMode ? (
                 <View style={styles.customUrlBox}>
@@ -268,38 +332,31 @@ export default function EditProfileModal({
                   </TouchableOpacity>
                 </View>
               ) : (
-                <View style={styles.presetGrid}>
-                  {PRESET_AVATARS.map((preset) => {
-                    const isSelected = avatar === preset.url;
-                    return (
-                      <TouchableOpacity
-                        key={preset.id}
-                        style={[
-                          styles.presetItem,
-                          isSelected && styles.presetItemSelected,
-                        ]}
-                        onPress={() => handleSelectPreset(preset.url)}
-                        activeOpacity={0.8}
-                      >
-                        <Image source={{ uri: preset.url }} style={styles.presetImage} />
-                        {isSelected && (
-                          <View style={styles.selectedBadge}>
-                            <Check size={10} color="#FFF" strokeWidth={3} />
-                          </View>
-                        )}
-                        <Text
-                          style={[
-                            styles.presetLabel,
-                            !isDark && styles.presetLabelLight,
-                            isSelected && styles.presetLabelSelected,
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {preset.name}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
+                <View style={styles.uploadActionsCol}>
+                  <TouchableOpacity
+                    style={[styles.uploadPhotoBtn, !isDark && styles.uploadPhotoBtnLight]}
+                    onPress={handlePickPhoto}
+                    activeOpacity={0.82}
+                    disabled={isUploading}
+                  >
+                    <Upload size={16} color="#FFFFFF" />
+                    <Text style={styles.uploadPhotoBtnText}>
+                      {isUploading ? 'A processar foto...' : 'Carregar a Minha Foto'}
+                    </Text>
+                  </TouchableOpacity>
+
+                  {Boolean(avatar) && (
+                    <TouchableOpacity
+                      style={[styles.resetLogoBtn, !isDark && styles.resetLogoBtnLight]}
+                      onPress={handleResetToClubLogo}
+                      activeOpacity={0.8}
+                    >
+                      <RotateCcw size={14} color={isDark ? '#00E676' : '#00874E'} />
+                      <Text style={[styles.resetLogoBtnText, !isDark && { color: '#00874E' }]}>
+                        Repor Logo da Claque (Predefinição)
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               )}
             </View>
@@ -445,16 +502,17 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#00874E',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2.5,
     borderColor: '#00E676',
+    padding: 6,
+    overflow: 'hidden',
   },
-  previewAvatarInitial: {
-    color: '#FFF',
-    fontSize: 28,
-    fontWeight: '900',
+  previewAvatarDefaultLogo: {
+    width: '100%',
+    height: '100%',
   },
   previewBadge: {
     position: 'absolute',
@@ -551,6 +609,51 @@ const styles = StyleSheet.create({
   applyUrlBtnText: {
     color: '#FFF',
     fontSize: 12,
+    fontWeight: '700',
+  },
+  uploadActionsCol: {
+    gap: 10,
+  },
+  uploadPhotoBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#00874E',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.45)',
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+  },
+  uploadPhotoBtnLight: {
+    backgroundColor: '#00874E',
+    borderColor: 'rgba(0, 93, 53, 0.45)',
+  },
+  uploadPhotoBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
+  resetLogoBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    backgroundColor: 'rgba(0, 230, 118, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.3)',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+  },
+  resetLogoBtnLight: {
+    backgroundColor: '#EBF7F0',
+    borderColor: 'rgba(0, 135, 78, 0.25)',
+  },
+  resetLogoBtnText: {
+    color: '#00E676',
+    fontSize: 12.5,
     fontWeight: '700',
   },
   presetGrid: {

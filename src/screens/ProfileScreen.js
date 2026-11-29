@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, memo } from 'react';
+import React, { useState, useCallback, useMemo, useRef, useEffect, memo } from 'react';
 import {
   View,
   Text,
@@ -30,6 +30,7 @@ import PagamentosModal from '../components/PagamentosModal';
 import { useAuth } from '../context/AuthContext';
 import { useAppSettings } from '../context/AppSettingsContext';
 import { AppleLogoIcon } from '../components/QuickShortcutsIcons';
+import { formatValidadeDate } from '../utils/dateFormat';
 
 // Componente isolado para o Cartão Holográfico Compacto de Sócio
 const HolographicMemberCard = memo(function HolographicMemberCard({
@@ -84,9 +85,11 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
             />
           ) : (
             <View style={styles.memberPhoto}>
-              <Text style={styles.memberPhotoInitial}>
-                {user?.name?.charAt(0) || 'S'}
-              </Text>
+              <Image
+                source={require('../../assets/logo_39.png')}
+                style={styles.memberPhotoDefaultLogo}
+                resizeMode="contain"
+              />
             </View>
           )}
           <View style={styles.memberPhotoRing} />
@@ -134,7 +137,7 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
           <View style={styles.cardDataCol}>
             <Text style={[styles.dataLabel, isDark && styles.dataLabelWhiteCard]}>VALIDADE</Text>
             <Text style={[styles.dataVal, isDark && styles.dataValWhiteCard]}>
-              {user?.validade || user?.pagamento || '30/06/2027'}
+              {formatValidadeDate(user?.validade || user?.pagamento)}
             </Text>
           </View>
         </View>
@@ -253,6 +256,8 @@ function ProfileScreen({
   onScroll,
   onOpenWalletPass,
   isDark = true,
+  isActive = false,
+  scrollToTopTick = 0,
   onOpenPwaInstall,
   isLoggedIn = true,
   onOpenAuth,
@@ -261,6 +266,13 @@ function ProfileScreen({
 }) {
   const { updateUser: authUpdateUser } = useAuth();
   const { appSettings } = useAppSettings();
+  const scrollViewRef = useRef(null);
+
+  useEffect(() => {
+    if (isActive && scrollViewRef.current) {
+      scrollViewRef.current.scrollTo({ y: 0, animated: false });
+    }
+  }, [isActive, scrollToTopTick]);
   const [hasCheckedIn, setHasCheckedIn] = useState(false);
   const [achievements, setAchievements] = useState(FAN_ACHIEVEMENTS);
   const [fidelidadeModalVisible, setFidelidadeModalVisible] = useState(false);
@@ -327,6 +339,7 @@ function ProfileScreen({
       </View>
 
       <ScrollView
+        ref={scrollViewRef}
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -412,7 +425,7 @@ function ProfileScreen({
                       !isDark && styles.textMutedDark,
                     ]}
                   >
-                    Histórico de quotas anuais e recibos SIBS
+                    Histórico de quotas anuais e comprovativos
                   </Text>
                 </View>
               </View>
@@ -679,11 +692,17 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 27,
-    backgroundColor: '#00874E',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: '#00B368',
+    overflow: 'hidden',
+    padding: 4,
+  },
+  memberPhotoDefaultLogo: {
+    width: '100%',
+    height: '100%',
   },
   memberPhotoImg: {
     width: 54,
