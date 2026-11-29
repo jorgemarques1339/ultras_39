@@ -299,7 +299,7 @@ function HomeScreen({
               <LinearGradient
                 colors={
                   isDark
-                    ? ['#14201A', '#0E1712']
+                    ? ['#000000', '#000000']
                     : ['#EEF4F0', '#F7FAF8']
                 }
                 start={{ x: 0, y: 0 }}

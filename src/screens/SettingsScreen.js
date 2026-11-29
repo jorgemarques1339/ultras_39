@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
   settingsBtnLight: {
     backgroundColor: '#F5F8F6',
     borderColor: 'rgba(0, 135, 78, 0.25)',
-    opacity: 0.96,
+    opacity: 0.9,
   },
   settingsBtnLeft: {
     flexDirection: 'row',
@@ -598,7 +598,7 @@ const styles = StyleSheet.create({
   settingCardLight: {
     backgroundColor: '#F5F8F6',
     borderColor: 'rgba(0, 135, 78, 0.15)',
-    opacity: 0.96,
+    opacity: 0.9,
   },
   settingCardActive: {
     borderColor: 'rgba(0, 230, 118, 0.25)',

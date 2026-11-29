@@ -9,9 +9,10 @@ import {
   Platform,
   Animated,
 } from 'react-native';
-import { X, Trophy, RefreshCw, WifiOff } from 'lucide-react-native';
+import { X, RefreshCw, WifiOff } from 'lucide-react-native';
 import ClubBadge from './ClubBadge';
-import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import { RioAveTrophyIcon } from './QuickShortcutsIcons';
+import { COLORS } from '../theme/colors';
 import { fetchLigaStandings } from '../services/matchesService';
 
 const FALLBACK_STANDINGS = [
@@ -87,7 +88,7 @@ function TabelaModal({ visible, onClose, isDark = true }) {
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
               <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <Trophy size={19} color="#FFFFFF" />
+                <RioAveTrophyIcon size={26} />
               </View>
               <View>
                 <Text style={[styles.title, !isDark && styles.textDark]}>
@@ -286,15 +287,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerIconBox: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: 12,
+    backgroundColor: 'rgba(0, 179, 104, 0.24)',
+    borderWidth: 1.4,
+    borderColor: 'rgba(0, 230, 118, 0.58)',
     alignItems: 'center',
     justifyContent: 'center',
-    ...DARK_ICON_BOX,
   },
   headerIconBoxLight: {
-    ...LIGHT_ICON_BOX,
+    backgroundColor: '#DFF4E8',
+    borderColor: 'rgba(0, 135, 81, 0.42)',
   },
   title: {
     color: '#FFFFFF',

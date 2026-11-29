@@ -103,7 +103,8 @@ function QuickShortcutsSection({
             <Pressable
               style={({ pressed }) => [
                 styles.card,
-                isSmallScreen && styles.cardSmall,
+                styles.cardCompact,
+                isSmallScreen && styles.cardCompactSmall,
                 !isDark && styles.cardLight,
                 pressed && styles.cardPressed,
               ]}
@@ -114,19 +115,19 @@ function QuickShortcutsSection({
               accessibilityRole="button"
               accessibilityLabel="Abrir Galeria Grupo 39"
             >
-              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-                <RioAveGalleryIcon size={32} />
+              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
+                <RioAveGalleryIcon size={28} />
               </View>
               <View style={styles.textCol}>
                 <Text
-                  style={[styles.title, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.25}
                 >
                   Galeria
                 </Text>
                 <Text
-                  style={[styles.sub, !isDark && styles.subLight]}
+                  style={[styles.sub, styles.subCompact, !isDark && styles.subLight]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.2}
                 >
@@ -138,8 +139,9 @@ function QuickShortcutsSection({
             <View
               style={[
                 styles.card,
+                styles.cardCompact,
                 styles.cardLocked,
-                isSmallScreen && styles.cardSmall,
+                isSmallScreen && styles.cardCompactSmall,
                 !isDark && styles.cardLight,
               ]}
               accessibilityState={{ disabled: true }}
@@ -149,12 +151,12 @@ function QuickShortcutsSection({
                   : 'Galeria Grupo 39 (Requer Login)'
               }
             >
-              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-                <RioAveGalleryIcon size={32} />
+              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
+                <RioAveGalleryIcon size={28} />
               </View>
               <View style={styles.textCol}>
                 <Text
-                  style={[styles.title, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.25}
                 >
@@ -163,6 +165,7 @@ function QuickShortcutsSection({
                 <Text
                   style={[
                     styles.sub,
+                    styles.subCompact,
                     !isDark && styles.subLight,
                     !isLoggedIn && (isDark ? styles.subRequireLogin : styles.subRequireLoginLight),
                   ]}
@@ -182,7 +185,8 @@ function QuickShortcutsSection({
             <Pressable
               style={({ pressed }) => [
                 styles.card,
-                isSmallScreen && styles.cardSmall,
+                styles.cardCompact,
+                isSmallScreen && styles.cardCompactSmall,
                 !isDark && styles.cardLight,
                 pressed && styles.cardPressed,
               ]}
@@ -193,19 +197,19 @@ function QuickShortcutsSection({
               accessibilityRole="button"
               accessibilityLabel="Abrir Eventos Grupo 39"
             >
-              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-                <RioAveEventsIcon size={32} />
+              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
+                <RioAveEventsIcon size={28} />
               </View>
               <View style={styles.textCol}>
                 <Text
-                  style={[styles.title, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.25}
                 >
                   Eventos
                 </Text>
                 <Text
-                  style={[styles.sub, !isDark && styles.subLight]}
+                  style={[styles.sub, styles.subCompact, !isDark && styles.subLight]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.2}
                 >
@@ -217,8 +221,9 @@ function QuickShortcutsSection({
             <View
               style={[
                 styles.card,
+                styles.cardCompact,
                 styles.cardLocked,
-                isSmallScreen && styles.cardSmall,
+                isSmallScreen && styles.cardCompactSmall,
                 !isDark && styles.cardLight,
               ]}
               accessibilityState={{ disabled: true }}
@@ -228,12 +233,12 @@ function QuickShortcutsSection({
                   : 'Eventos Grupo 39 (Requer Login)'
               }
             >
-              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-                <RioAveEventsIcon size={32} />
+              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
+                <RioAveEventsIcon size={28} />
               </View>
               <View style={styles.textCol}>
                 <Text
-                  style={[styles.title, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.25}
                 >
@@ -242,6 +247,7 @@ function QuickShortcutsSection({
                 <Text
                   style={[
                     styles.sub,
+                    styles.subCompact,
                     !isDark && styles.subLight,
                     !isLoggedIn && (isDark ? styles.subRequireLogin : styles.subRequireLoginLight),
                   ]}
@@ -285,7 +291,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
     gap: 12,
-    backgroundColor: '#162820',
+    backgroundColor: '#000000',
     borderWidth: 1.5,
     borderColor: 'rgba(0, 230, 118, 0.42)',
     borderRadius: 18,
@@ -313,6 +319,19 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     gap: 10,
   },
+  cardCompact: {
+    minHeight: 68,
+    borderRadius: 17,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    gap: 11,
+  },
+  cardCompactSmall: {
+    minHeight: 60,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+    gap: 9,
+  },
   cardLight: {
     backgroundColor: '#FFFFFF',
     borderColor: 'rgba(0, 135, 78, 0.30)',
@@ -335,7 +354,7 @@ const styles = StyleSheet.create({
     opacity: 0.86,
   },
   cardLocked: {
-    opacity: 0.9,
+    opacity: 1,
   },
   cardIconBox: {
     width: 46,
@@ -360,6 +379,11 @@ const styles = StyleSheet.create({
       },
     }),
   },
+  cardIconBoxCompact: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+  },
   cardIconBoxLight: {
     backgroundColor: '#DFF4E8',
     borderColor: 'rgba(0, 135, 81, 0.42)',
@@ -380,6 +404,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.1,
   },
+  titleCompact: {
+    fontSize: 13.5,
+    lineHeight: 17,
+  },
   textDark: {
     color: '#0E1712',
   },
@@ -392,6 +420,10 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     lineHeight: 15,
     fontWeight: '600',
+  },
+  subCompact: {
+    fontSize: 10.5,
+    lineHeight: 14,
   },
   subLight: {
     color: '#5A6E63',
