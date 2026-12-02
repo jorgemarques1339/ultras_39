@@ -1,5 +1,5 @@
 // Service Worker - Grupo 39 Rio Ave FC PWA
-const CACHE_NAME = 'grupo39-cache-v4';
+const CACHE_NAME = 'grupo39-cache-v5';
 
 const STATIC_ASSETS = [
   '/',
@@ -55,8 +55,14 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        // Se a resposta for válida, guarda cópia na cache para uso offline
-        if (networkResponse && networkResponse.status === 200) {
+        // Se a resposta for válida e não for HTML devolvido para um pedido JS/CSS, guarda cópia na cache
+        const contentType = networkResponse.headers.get('content-type') || '';
+        const isScriptOrStyle = /\.(js|css)(\?|$)/i.test(event.request.url);
+        if (
+          networkResponse &&
+          networkResponse.status === 200 &&
+          !(isScriptOrStyle && contentType.includes('text/html'))
+        ) {
           const responseClone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseClone);

@@ -123,7 +123,6 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
                     style={[
                       styles.badgeContainer,
                       !isDark && styles.badgeContainerLight,
-                      alertBadge && styles.badgeContainerAlert,
                       isItemLocked && (isDark ? styles.badgeContainerLockedDark : styles.badgeContainerLockedLight),
                     ]}
                   >

@@ -10,7 +10,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   BellRing,
-  AlertTriangle,
+  TriangleAlert,
   Megaphone,
   ChevronRight,
 } from 'lucide-react-native';
@@ -27,7 +27,7 @@ const PRIORITY_THEMES = {
     textDark: '#FF7B7B',
     textLight: '#DC2626',
     label: 'URGENTE',
-    Icon: AlertTriangle,
+    Icon: TriangleAlert,
   },
   high: {
     accent: '#F59E0B',

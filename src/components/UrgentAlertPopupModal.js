@@ -8,7 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { AlertTriangle, BellRing, X, ExternalLink } from 'lucide-react-native';
+import { TriangleAlert, BellRing, X, ExternalLink } from 'lucide-react-native';
 import { triggerHaptic } from '../utils/haptics';
 
 export default function UrgentAlertPopupModal({
@@ -21,7 +21,7 @@ export default function UrgentAlertPopupModal({
   if (!visible || !alert) return null;
 
   const isUrgent = alert.priority === 'urgent';
-  const Icon = isUrgent ? AlertTriangle : BellRing;
+  const Icon = isUrgent ? TriangleAlert : BellRing;
   const accent = isUrgent ? '#FF5252' : '#00A859';
 
   const handleClose = () => {
