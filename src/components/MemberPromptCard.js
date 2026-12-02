@@ -8,6 +8,7 @@ function MemberPromptCard({
   isDark = true,
   isSmallScreen = false,
   isCompactWidth = false,
+  noTopMargin = false,
   onLoginPress,
   onBecomeMemberPress,
 }) {
@@ -23,6 +24,7 @@ function MemberPromptCard({
       style={[
         styles.card,
         isSmallScreen && styles.cardSmall,
+        noTopMargin && { marginTop: 0 },
         !isDark && styles.cardLight,
       ]}
     >

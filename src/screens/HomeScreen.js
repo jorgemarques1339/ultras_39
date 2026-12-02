@@ -235,6 +235,7 @@ function HomeScreen({
         contentContainerStyle={[
           styles.scrollContent,
           isSmallScreen && styles.scrollContentSmall,
+          !isLoggedIn && { flexGrow: 1 },
           {
             paddingBottom: isTablet ? 115 : (isSmallScreen ? 100 : 112),
           },
@@ -271,34 +272,39 @@ function HomeScreen({
           />
         </View>
 
-        {/* CONVITE PARA SÓCIOS (SEM LOGIN) */}
-        {!isLoggedIn && onOpenAuth && (
-          <MemberPromptCard
-            isDark={isDark}
-            isSmallScreen={isSmallScreen}
-            isCompactWidth={isCompactWidth}
-            onLoginPress={() => onOpenAuth({ initialTab: 'login' })}
-            onBecomeMemberPress={() => setBecomeMemberModalVisible(true)}
-          />
-        )}
-
-        {/* BANNER DE ALERTAS IMPORTANTES (ENTRE MATCH CENTER E OS 5 BOTÕES) */}
+        {/* BANNER DE ALERTAS IMPORTANTES (VISÍVEL COM OU SEM LOGIN) */}
         <ImportantAlertsBanner
           isDark={isDark}
           isSmallScreen={isSmallScreen}
           isActive={isActive}
         />
 
-        {/* SECÇÃO: ATALHOS RÁPIDOS (PLANTEL, TABELA, GALERIA, EVENTOS & CÂNTICOS) */}
-        <QuickShortcutsSection
-          isDark={isDark}
-          isSmallScreen={isSmallScreen}
-          isLoggedIn={isLoggedIn}
-          onOpenPlantel={() => setPlantelModalVisible(true)}
-          onOpenTabela={() => setTabelaModalVisible(true)}
-          onOpenGaleria={() => setGaleriaModalVisible(true)}
-          onOpenEventos={() => setEventosModalVisible(true)}
-        />
+        {/* CONVITE PARA SÓCIOS (SEM LOGIN · NIVELADO ENTRE ALERTAS E NAVBAR) */}
+        {!isLoggedIn && onOpenAuth && (
+          <View style={{ flex: 1, justifyContent: 'center', paddingTop: 12, paddingBottom: 8 }}>
+            <MemberPromptCard
+              isDark={isDark}
+              isSmallScreen={isSmallScreen}
+              isCompactWidth={isCompactWidth}
+              noTopMargin
+              onLoginPress={() => onOpenAuth({ initialTab: 'login' })}
+              onBecomeMemberPress={() => setBecomeMemberModalVisible(true)}
+            />
+          </View>
+        )}
+
+        {/* 5 BOTÕES DE ATALHOS (APENAS COM LOGIN FEITO) */}
+        {isLoggedIn && (
+          <QuickShortcutsSection
+            isDark={isDark}
+            isSmallScreen={isSmallScreen}
+            isLoggedIn={isLoggedIn}
+            onOpenPlantel={() => setPlantelModalVisible(true)}
+            onOpenTabela={() => setTabelaModalVisible(true)}
+            onOpenGaleria={() => setGaleriaModalVisible(true)}
+            onOpenEventos={() => setEventosModalVisible(true)}
+          />
+        )}
 
       {/* 2. MODO DIA DE JOGO (ATIVO APENAS FALTANDO 1 HORA PARA O JOGO) */}
       {isMatchdayActive && (

@@ -488,7 +488,7 @@ function MainApp() {
           />
         )}
 
-        {isSplashDone && Boolean(popupAlert) && appSettings.notifications !== false && (
+        {isSplashDone && isLoggedIn && Boolean(popupAlert) && appSettings.notifications !== false && (
           <UrgentAlertPopupModal
             alert={popupAlert}
             visible={Boolean(popupAlert)}
