@@ -281,11 +281,11 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
 const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
-    marginTop: 18,
+    marginTop: 10,
     marginBottom: 0,
   },
   wrapperSmall: {
-    marginTop: 14,
+    marginTop: 8,
   },
   pressable: {
     width: '100%',

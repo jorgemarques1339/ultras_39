@@ -341,11 +341,11 @@ function QuickShortcutsSection({
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    marginTop: 16,
+    marginTop: 8,
     marginBottom: 0,
   },
   sectionSmall: {
-    marginTop: 14,
+    marginTop: 6,
   },
   panel: {
     width: '100%',
