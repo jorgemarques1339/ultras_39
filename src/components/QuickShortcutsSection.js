@@ -237,6 +237,45 @@ function QuickShortcutsSection({
             </View>
           )}
 
+          <View
+            style={[
+              styles.card,
+              styles.cardCompact,
+              styles.cardLocked,
+              styles.cardCanticosAsym,
+              isSmallScreen && styles.cardCompactSmall,
+              !isDark && styles.cardLight,
+            ]}
+            accessibilityState={{ disabled: true }}
+            accessibilityLabel={
+              isLoggedIn
+                ? 'Cânticos Grupo 39 (Em breve)'
+                : 'Cânticos Grupo 39 (Requer Login)'
+            }
+          >
+            <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
+              <Image
+                source={require('../../assets/logo_39.png')}
+                style={{ width: 28, height: 28 }}
+                resizeMode="contain"
+              />
+            </View>
+            <View style={styles.textCol}>
+              <Text
+                style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.25}
+              >
+                Cânticos
+              </Text>
+            </View>
+            <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
+              <Lock size={9} color={isDark ? '#8DA397' : '#5A6E63'} />
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.row}>
           {isEventosUnlocked ? (
             <Animated.View
               style={[
@@ -260,16 +299,16 @@ function QuickShortcutsSection({
                 accessibilityRole="button"
                 accessibilityLabel="Abrir Eventos Grupo 39"
               >
-                <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
+                <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight, { marginLeft: isNarrowPhone ? 10 : 20 }]}>
                   <RioAveEventsIcon size={28} />
                 </View>
-                <View style={styles.textCol}>
+                <View style={[styles.textCol, { alignItems: 'center', paddingRight: isNarrowPhone ? 24 : 36 }]}>
                   <Text
                     style={[
                       styles.title,
                       styles.titleCompact,
-                      hasActiveEvent && { paddingRight: 38 },
                       !isDark && styles.textDark,
+                      { textAlign: 'center' },
                     ]}
                     numberOfLines={1}
                     maxFontSizeMultiplier={1.25}
@@ -277,7 +316,7 @@ function QuickShortcutsSection({
                     Eventos
                   </Text>
                   <Text
-                    style={[styles.sub, styles.subCompact, !isDark && styles.subLight]}
+                    style={[styles.sub, styles.subCompact, !isDark && styles.subLight, { textAlign: 'center' }]}
                     numberOfLines={1}
                     maxFontSizeMultiplier={1.2}
                   >
@@ -339,56 +378,6 @@ function QuickShortcutsSection({
               </View>
             </View>
           )}
-        </View>
-
-        <View style={styles.row}>
-          <View
-            style={[
-              styles.card,
-              styles.cardCompact,
-              styles.cardLocked,
-              isSmallScreen && styles.cardCompactSmall,
-              !isDark && styles.cardLight,
-            ]}
-            accessibilityState={{ disabled: true }}
-            accessibilityLabel={
-              isLoggedIn
-                ? 'Cânticos Grupo 39 (Em breve)'
-                : 'Cânticos Grupo 39 (Requer Login)'
-            }
-          >
-            <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight, { marginLeft: isNarrowPhone ? 6 : 16 }]}>
-              <Image
-                source={require('../../assets/logo_39.png')}
-                style={{ width: 32, height: 32 }}
-                resizeMode="contain"
-              />
-            </View>
-            <View style={[styles.textCol, { alignItems: 'center', paddingRight: isNarrowPhone ? 18 : 22 }]}>
-              <Text
-                style={[styles.title, styles.titleCompact, !isDark && styles.textDark, { textAlign: 'center' }]}
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.25}
-              >
-                Cânticos Grupo 39
-              </Text>
-              <Text
-                style={[
-                  styles.sub,
-                  styles.subCompact,
-                  !isDark && styles.subLight,
-                  { textAlign: 'center' },
-                ]}
-                numberOfLines={2}
-                maxFontSizeMultiplier={1.2}
-              >
-                Letra e ritmos disponíveis em breve
-              </Text>
-            </View>
-            <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
-              <Lock size={9} color={isDark ? '#8DA397' : '#5A6E63'} />
-            </View>
-          </View>
         </View>
         {children}
         </View>
@@ -460,7 +449,11 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   cardGaleriaShrink: {
-    flex: 0.78,
+    flex: 1,
+    minWidth: 0,
+  },
+  cardCanticosAsym: {
+    flex: 1,
     minWidth: 0,
   },
   cardEventActiveDark: {

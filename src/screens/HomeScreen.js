@@ -39,8 +39,8 @@ import JogosModal from '../components/JogosModal';
 import ResultadoModal from '../components/ResultadoModal';
 import DeslocacaoModal from '../components/DeslocacaoModal';
 import PlantelModal from '../components/PlantelModal';
-import GaleriaModal from '../components/GaleriaModal';
-import EventosModal from '../components/EventosModal';
+import GaleriaModal, { prefetchGalleryPhotos } from '../components/GaleriaModal';
+import EventosModal, { prefetchEventImages } from '../components/EventosModal';
 import QuickShortcutsSection from '../components/QuickShortcutsSection';
 import ImportantAlertsBanner from '../components/ImportantAlertsBanner';
 import MemberPromptCard from '../components/MemberPromptCard';
@@ -86,6 +86,14 @@ function HomeScreen({
   const [tabelaModalVisible, setTabelaModalVisible] = useState(false);
   const [galeriaModalVisible, setGaleriaModalVisible] = useState(false);
   const [eventosModalVisible, setEventosModalVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      prefetchGalleryPhotos();
+      prefetchEventImages();
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
   const [votedPlayerId, setVotedPlayerId] = useState(null);
   const [motmList, setMotmList] = useState(MATCHDAY_DATA.motmCandidates);
   const [nextMatch, setNextMatch] = useState(NEXT_MATCH);

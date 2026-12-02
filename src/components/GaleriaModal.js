@@ -30,21 +30,38 @@ import { triggerHaptic } from '../utils/haptics';
 export const GALLERY_PHOTOS = [
   {
     id: 'g39-foto-1',
+    thumbUrl: 'https://i.imgur.com/alnjydbh.jpg',
     url: 'https://i.imgur.com/alnjydb.jpeg',
     date: 'Época 26/27',
     featured: true,
   },
   {
     id: 'g39-foto-2',
+    thumbUrl: 'https://i.imgur.com/ftfrN6Sl.jpg',
     url: 'https://i.imgur.com/ftfrN6S.jpeg',
     date: 'Época 26/27',
   },
   {
     id: 'g39-foto-3',
+    thumbUrl: 'https://i.imgur.com/NvEcmcHl.jpg',
     url: 'https://i.imgur.com/NvEcmcH.jpeg',
     date: 'Época 26/27',
   },
 ];
+
+export function prefetchGalleryPhotos() {
+  GALLERY_PHOTOS.forEach((p) => {
+    const src = p.thumbUrl || p.url;
+    if (!src) return;
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.Image) {
+      const img = new window.Image();
+      img.decoding = 'async';
+      img.src = src;
+    } else if (Image.prefetch) {
+      Image.prefetch(src).catch(() => {});
+    }
+  });
+}
 
 function GaleriaModal({ visible, onClose, isDark = true }) {
   const { width } = useWindowDimensions();
@@ -86,18 +103,11 @@ function GaleriaModal({ visible, onClose, isDark = true }) {
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={onClose}
     >
       <View style={[styles.backdrop, !isDark && styles.backdropLight]}>
-        <LinearGradient
-          colors={
-            isDark
-              ? ['rgba(14, 24, 18, 0.98)', 'rgba(8, 13, 10, 0.99)']
-              : ['#F4F8F5', '#FFFFFF']
-          }
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+        <View
           style={[
             styles.sheet,
             isDark ? styles.sheetDark : styles.sheetLight,
@@ -196,15 +206,12 @@ function GaleriaModal({ visible, onClose, isDark = true }) {
                     ]}
                   >
                     <Image
-                      source={{ uri: featuredPhoto.url }}
+                      source={{ uri: featuredPhoto.thumbUrl || featuredPhoto.url }}
                       style={styles.heroImage}
                       resizeMode="cover"
                     />
                     {(featuredPhoto.title || featuredPhoto.date) && (
-                      <LinearGradient
-                        colors={['transparent', 'rgba(6, 12, 9, 0.86)']}
-                        style={styles.heroScrim}
-                      >
+                      <View style={styles.heroScrim}>
                         {Boolean(featuredPhoto.date) && (
                           <View style={styles.datePill}>
                             <Calendar size={10} color="#D1FAE5" />
@@ -216,7 +223,7 @@ function GaleriaModal({ visible, onClose, isDark = true }) {
                             {featuredPhoto.title}
                           </Text>
                         )}
-                      </LinearGradient>
+                      </View>
                     )}
                   </Pressable>
                 )}
@@ -235,15 +242,12 @@ function GaleriaModal({ visible, onClose, isDark = true }) {
                         ]}
                       >
                         <Image
-                          source={{ uri: photo.url }}
+                          source={{ uri: photo.thumbUrl || photo.url }}
                           style={styles.gridImage}
                           resizeMode="cover"
                         />
                         {(photo.title || photo.date) && (
-                          <LinearGradient
-                            colors={['transparent', 'rgba(6, 12, 9, 0.82)']}
-                            style={styles.gridScrim}
-                          >
+                          <View style={styles.gridScrim}>
                             {Boolean(photo.title) && (
                               <Text style={styles.gridTitle} numberOfLines={1}>
                                 {photo.title}
@@ -254,7 +258,7 @@ function GaleriaModal({ visible, onClose, isDark = true }) {
                                 {photo.date}
                               </Text>
                             )}
-                          </LinearGradient>
+                          </View>
                         )}
                       </Pressable>
                     ))}
@@ -263,7 +267,7 @@ function GaleriaModal({ visible, onClose, isDark = true }) {
               </View>
             )}
           </ScrollView>
-        </LinearGradient>
+        </View>
 
         {/* Visualizador Ecrã Inteiro estilo Apple Photos */}
         {Boolean(activePhoto) && (
@@ -354,9 +358,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   sheetDark: {
+    backgroundColor: '#0A120D',
     borderColor: 'transparent',
   },
   sheetLight: {
+    backgroundColor: '#F5F9F6',
     borderColor: 'transparent',
   },
   glassHeader: {
@@ -588,9 +594,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    padding: 14,
-    paddingTop: 34,
-    gap: 6,
+    padding: 12,
+    backgroundColor: 'rgba(6, 12, 9, 0.62)',
+    gap: 5,
   },
   datePill: {
     alignSelf: 'flex-start',
@@ -641,8 +647,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    padding: 10,
-    paddingTop: 28,
+    padding: 9,
+    backgroundColor: 'rgba(6, 12, 9, 0.64)',
   },
   gridTitle: {
     color: '#FFFFFF',
