@@ -121,6 +121,31 @@ export async function registerPushSubscription(socioId = null) {
   }
 }
 
+/**
+ * Sincroniza silenciosamente o `socio_id` com a subscrição Push já existente
+ * (sem pedir nova permissão) após login ou retoma de sessão.
+ */
+export async function syncPushSubscriptionSocio(socioId) {
+  if (!socioId || !isPushSupported()) return false;
+  try {
+    if (window.Notification.permission !== 'granted') return false;
+    const registration = await getReadyServiceWorker();
+    if (!registration?.pushManager) return false;
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription && VAPID_PUBLIC_KEY) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      });
+    }
+    if (!subscription) return false;
+    const res = await saveSubscriptionToSupabase(subscription, socioId);
+    return Boolean(res?.saved);
+  } catch (_) {
+    return false;
+  }
+}
+
 export async function unregisterPushSubscription() {
   if (!isPushSupported()) return;
   try {

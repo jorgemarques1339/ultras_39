@@ -71,7 +71,7 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
         {NAV_ITEMS.map((item) => {
           const IconComponent = item.icon;
           const isActive = activeTab === item.id;
-          const isItemLocked = (item.id === 'apoio' || item.id === 'profile') && !isLoggedIn;
+          const isItemLocked = item.id === 'profile' && !isLoggedIn;
           const badgeValue = item.badge;
 
           return (

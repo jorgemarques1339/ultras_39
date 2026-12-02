@@ -133,9 +133,9 @@ function MainApp() {
   const handleSplashFinish = useCallback(() => setIsSplashDone(true), []);
 
   const handleSelectTab = useCallback((tab) => {
-    // Páginas de livre acesso sem login: Início e Loja.
-    // Apoio e Perfil requerem autenticação do adepto/sócio.
-    if (!isLoggedIn && (tab === 'apoio' || tab === 'profile')) {
+    // Páginas de livre acesso sem login: Início, Loja e Apoio.
+    // Apenas Perfil requer autenticação do adepto/sócio.
+    if (!isLoggedIn && tab === 'profile') {
       setAccessPromptType(tab);
       setAccessPromptVisible(true);
       return;

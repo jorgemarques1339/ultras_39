@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { INITIAL_USER } from '../data/mockData';
 import { isSupabaseConfigured, loginSocioWithPhone } from '../config/supabase';
+import { syncPushSubscriptionSocio } from '../services/pushService';
 
 const AUTH_STORAGE_KEY = '@grupo39_user_session';
 const PROFILE_PREFS_PREFIX = '@grupo39_profile_prefs_';
@@ -82,6 +83,7 @@ export function AuthProvider({ children }) {
           const parsed = JSON.parse(storedSession);
           setUser(parsed);
           setIsLoggedIn(true);
+          syncPushSubscriptionSocio(parsed?.id || parsed?.memberNumber || null).catch(() => {});
         }
       } catch (err) {
         console.warn('Erro ao carregar sessão persistida:', err);
@@ -152,6 +154,7 @@ export function AuthProvider({ children }) {
         setUser(loggedUser);
         setIsLoggedIn(true);
         setAuthModalVisible(false);
+        syncPushSubscriptionSocio(loggedUser.id || loggedUser.memberNumber || null).catch(() => {});
         try {
           await AsyncStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(loggedUser));
         } catch (e) {}
@@ -170,6 +173,7 @@ export function AuthProvider({ children }) {
       setUser(loggedUser);
       setIsLoggedIn(true);
       setAuthModalVisible(false);
+      syncPushSubscriptionSocio(loggedUser.id || loggedUser.memberNumber || null).catch(() => {});
       try {
         await AsyncStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(loggedUser));
       } catch (e) {}
