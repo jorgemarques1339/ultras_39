@@ -6,7 +6,9 @@ import React, {
   useCallback,
   useMemo,
 } from 'react';
+import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fetchActiveAlerts } from '../config/supabase';
 
 const READ_ALERTS_KEY = '@grupo39_read_alerts_v1';
 
@@ -89,16 +91,22 @@ const AlertsContext = createContext({
   alerts: [],
   activeBannerAlerts: [],
   unreadCount: 0,
+  popupAlert: null,
   alertsModalVisible: false,
   selectedCategoryFilter: 'all',
   openAlertsModal: () => {},
   closeAlertsModal: () => {},
   markAsRead: () => {},
   markAllAsRead: () => {},
+  dismissPopupAlert: () => {},
+  refreshAlerts: async () => {},
 });
 
 export function AlertsProvider({ children }) {
+  const [rawAlerts, setRawAlerts] = useState(INITIAL_ALERTS);
   const [readIds, setReadIds] = useState([]);
+  const [readIdsLoaded, setReadIdsLoaded] = useState(false);
+  const [dismissedPopupIds, setDismissedPopupIds] = useState([]);
   const [alertsModalVisible, setAlertsModalVisible] = useState(false);
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState('all');
 
@@ -115,11 +123,40 @@ export function AlertsProvider({ children }) {
           } catch (_) {}
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (isMounted) setReadIdsLoaded(true);
+      });
     return () => {
       isMounted = false;
     };
   }, []);
+
+  const refreshAlerts = useCallback(async () => {
+    const remote = await fetchActiveAlerts();
+    if (Array.isArray(remote) && remote.length > 0) {
+      setRawAlerts(remote);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshAlerts();
+    const timer = setInterval(refreshAlerts, 60000);
+    const appStateSub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshAlerts();
+    });
+    const onWebFocus = () => refreshAlerts();
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.addEventListener('focus', onWebFocus);
+    }
+    return () => {
+      clearInterval(timer);
+      appStateSub?.remove?.();
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.removeEventListener('focus', onWebFocus);
+      }
+    };
+  }, [refreshAlerts]);
 
   const persistReadIds = useCallback((nextIds) => {
     AsyncStorage.setItem(READ_ALERTS_KEY, JSON.stringify(nextIds)).catch(() => {});
@@ -138,11 +175,20 @@ export function AlertsProvider({ children }) {
     [persistReadIds]
   );
 
+  const dismissPopupAlert = useCallback(
+    (alertId) => {
+      if (!alertId) return;
+      setDismissedPopupIds((prev) => (prev.includes(alertId) ? prev : [...prev, alertId]));
+      markAsRead(alertId);
+    },
+    [markAsRead]
+  );
+
   const markAllAsRead = useCallback(() => {
-    const allIds = INITIAL_ALERTS.map((a) => a.id);
+    const allIds = rawAlerts.map((a) => a.id);
     setReadIds(allIds);
     persistReadIds(allIds);
-  }, [persistReadIds]);
+  }, [rawAlerts, persistReadIds]);
 
   const openAlertsModal = useCallback((category = 'all') => {
     setSelectedCategoryFilter(typeof category === 'string' ? category : 'all');
@@ -154,11 +200,11 @@ export function AlertsProvider({ children }) {
   }, []);
 
   const alerts = useMemo(() => {
-    return INITIAL_ALERTS.map((item) => ({
+    return rawAlerts.map((item) => ({
       ...item,
       isRead: readIds.includes(item.id),
     }));
-  }, [readIds]);
+  }, [rawAlerts, readIds]);
 
   const activeBannerAlerts = useMemo(() => {
     return alerts
@@ -170,18 +216,33 @@ export function AlertsProvider({ children }) {
     return alerts.filter((a) => !a.isRead).length;
   }, [alerts]);
 
+  const popupAlert = useMemo(() => {
+    if (!readIdsLoaded) return null;
+    return (
+      activeBannerAlerts.find(
+        (a) =>
+          !a.isRead &&
+          !dismissedPopupIds.includes(a.id) &&
+          (a.priority === 'urgent' || a.popupAuto)
+      ) || null
+    );
+  }, [activeBannerAlerts, dismissedPopupIds, readIdsLoaded]);
+
   return (
     <AlertsContext.Provider
       value={{
         alerts,
         activeBannerAlerts,
         unreadCount,
+        popupAlert,
         alertsModalVisible,
         selectedCategoryFilter,
         openAlertsModal,
         closeAlertsModal,
         markAsRead,
         markAllAsRead,
+        dismissPopupAlert,
+        refreshAlerts,
       }}
     >
       {children}

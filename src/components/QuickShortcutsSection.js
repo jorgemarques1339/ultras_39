@@ -17,6 +17,7 @@ function QuickShortcutsSection({
   onOpenTabela,
   onOpenGaleria,
   onOpenEventos,
+  children,
 }) {
   const isGaleriaUnlocked = Boolean(isLoggedIn && onOpenGaleria);
   const isEventosUnlocked = Boolean(isLoggedIn && onOpenEventos);
@@ -263,6 +264,7 @@ function QuickShortcutsSection({
             </View>
           )}
         </View>
+        {children}
       </View>
     </View>
   );

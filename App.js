@@ -15,6 +15,7 @@ import AppTopHeader from './src/components/AppTopHeader';
 import QuotaCheckoutModal from './src/components/QuotaCheckoutModal';
 import ReceiptModal from './src/components/ReceiptModal';
 import AlertasModal from './src/components/AlertasModal';
+import UrgentAlertPopupModal from './src/components/UrgentAlertPopupModal';
 import WalletPassModal from './src/components/WalletPassModal';
 import ChantsModal from './src/components/ChantsModal';
 import PwaInstallPromptModal from './src/components/PwaInstallPromptModal';
@@ -80,9 +81,11 @@ function MainApp() {
   } = useAuth();
   const {
     unreadCount,
+    popupAlert,
     alertsModalVisible,
     openAlertsModal,
     closeAlertsModal,
+    dismissPopupAlert,
   } = useAlerts();
   const { appSettings } = useAppSettings();
   const effectiveUnreadCount = appSettings.notifications ? unreadCount : 0;
@@ -462,6 +465,36 @@ function MainApp() {
             onClose={closeAlertsModal}
             isDark={isDark}
             onSelectAction={(action) => {
+              if (action === 'pay_quota') {
+                handlePayQuota({
+                  title: `Quota Anual Grupo 39 · ${user?.quotaPendingPeriod || user?.quotaPendingMonth || 'Época 2026/2027'}`,
+                  category: 'Quota Anual de Sócio',
+                  amount: user?.quotaAmount || 12.00,
+                  type: 'quota',
+                });
+              } else if (action === 'open_store') {
+                handleSelectTab('store');
+              } else if (action === 'open_chants') {
+                setChantsModalVisible(true);
+              } else if (action === 'open_map') {
+                const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Estádio do Rio Ave FC, Vila do Conde')}`;
+                if (Platform.OS === 'web' && typeof window !== 'undefined') {
+                  window.open(mapUrl, '_blank', 'noopener,noreferrer');
+                } else {
+                  Linking.openURL(mapUrl).catch(() => {});
+                }
+              }
+            }}
+          />
+        )}
+
+        {isSplashDone && Boolean(popupAlert) && appSettings.notifications !== false && (
+          <UrgentAlertPopupModal
+            alert={popupAlert}
+            visible={Boolean(popupAlert)}
+            isDark={isDark}
+            onDismiss={dismissPopupAlert}
+            onAction={(action) => {
               if (action === 'pay_quota') {
                 handlePayQuota({
                   title: `Quota Anual Grupo 39 · ${user?.quotaPendingPeriod || user?.quotaPendingMonth || 'Época 2026/2027'}`,

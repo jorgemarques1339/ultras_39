@@ -25,6 +25,11 @@ import {
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 import { useAppTheme } from '../context/ThemeContext';
 import { useAppSettings } from '../context/AppSettingsContext';
+import { useAuth } from '../context/AuthContext';
+import {
+  registerPushSubscription,
+  unregisterPushSubscription,
+} from '../services/pushService';
 
 function SettingsScreen({
   isDark: isDarkProp,
@@ -36,6 +41,7 @@ function SettingsScreen({
   const { isDark: contextIsDark, toggleTheme } = useAppTheme();
   const isDark = isDarkProp !== undefined ? isDarkProp : contextIsDark;
   const { appSettings: settings, updateAppSetting } = useAppSettings();
+  const { user } = useAuth();
 
   const [hasSavedFeedback, setHasSavedFeedback] = useState(false);
   const toastTimerRef = useRef(null);
@@ -90,58 +96,6 @@ function SettingsScreen({
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* ALERTAS & COMUNICADOS */}
-        {onOpenNotifications && (
-          <View style={styles.settingsSection}>
-            <TouchableOpacity
-              style={[styles.settingsBtn, !isDark && styles.settingsBtnLight]}
-              onPress={onOpenNotifications}
-              activeOpacity={0.85}
-            >
-              <View style={styles.settingsBtnLeft}>
-                <View
-                  style={[
-                    styles.settingsIconBox,
-                    !isDark && styles.settingsIconBoxLight,
-                  ]}
-                >
-                  <Bell size={17} color="#FFFFFF" />
-                </View>
-                <View style={styles.settingsTextWrap}>
-                  <View style={styles.settingsTitleRow}>
-                    <Text style={[styles.settingsBtnTitle, !isDark && styles.textDark]}>
-                      Alertas & Comunicados
-                    </Text>
-                    {unreadCount > 0 && (
-                      <View style={styles.alertsUnreadBadge}>
-                        <Text style={styles.alertsUnreadBadgeText}>
-                          {unreadCount > 9 ? '9+' : unreadCount}{' '}
-                          {unreadCount === 1 ? 'novo' : 'novos'}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                  <Text
-                    style={[
-                      styles.settingsBtnSubtitle,
-                      !isDark && styles.textMutedDark,
-                    ]}
-                  >
-                    Avisos da claque, convocatórias e notificações
-                  </Text>
-                </View>
-              </View>
-              <ChevronRight
-                size={16}
-                color={isDark ? COLORS.textMuted : '#7E9187'}
-              />
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {/* SEPARAÇÃO VISUAL */}
-        <View style={[styles.sectionDivider, !isDark && styles.sectionDividerLight]} />
-
         {/* PREFERÊNCIAS DA APP (INLINE) */}
         <View style={styles.preferencesList}>
           {/* Tema da Aplicação (Branco / Preto) */}
@@ -283,7 +237,14 @@ function SettingsScreen({
 
             <Switch
               value={settings.notifications}
-              onValueChange={(val) => updateSetting('notifications', val)}
+              onValueChange={async (val) => {
+                updateSetting('notifications', val);
+                if (val) {
+                  await registerPushSubscription(user?.id || user?.memberNumber || null);
+                } else {
+                  await unregisterPushSubscription();
+                }
+              }}
               trackColor={{
                 false: isDark ? '#22332A' : '#E2E8F0',
                 true: '#00874E',

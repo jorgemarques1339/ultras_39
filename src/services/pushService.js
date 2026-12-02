@@ -1,0 +1,137 @@
+import { Platform } from 'react-native';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from '../config/supabase';
+
+// Chave pública VAPID (pública por natureza; pode também ser sobrescrita via EXPO_PUBLIC_VAPID_PUBLIC_KEY)
+export const VAPID_PUBLIC_KEY =
+  (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_VAPID_PUBLIC_KEY) ||
+  'BNfWI99hZIr9Ca0uHj4Swm4PQN2a8DYFxfwxBLHB4o8gSZOSfgfK_NaODL2Vb6JlalN721rP0dV4WqK26ilMx0A';
+
+export function isPushSupported() {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
+  return (
+    'serviceWorker' in navigator &&
+    'PushManager' in window &&
+    'Notification' in window
+  );
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; i += 1) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+function arrayBufferToBase64Url(buffer) {
+  if (!buffer) return '';
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return window.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function getReadyServiceWorker() {
+  let reg = await navigator.serviceWorker.getRegistration('/');
+  if (!reg) {
+    reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+  }
+  return navigator.serviceWorker.ready;
+}
+
+async function saveSubscriptionToSupabase(subscription, socioId = null) {
+  if (!isSupabaseConfigured() || !subscription) return false;
+
+  const p256dh = arrayBufferToBase64Url(subscription.getKey('p256dh'));
+  const auth = arrayBufferToBase64Url(subscription.getKey('auth'));
+  if (!subscription.endpoint || !p256dh || !auth) return false;
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/push_subscriptions?on_conflict=endpoint`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify({
+          endpoint: subscription.endpoint,
+          p256dh,
+          auth,
+          socio_id: socioId ? String(socioId) : null,
+          user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
+          ativo: true,
+          updated_at: new Date().toISOString(),
+        }),
+      }
+    );
+    return response.ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+export async function registerPushSubscription(socioId = null) {
+  if (!isPushSupported()) {
+    return { ok: false, reason: 'unsupported' };
+  }
+
+  try {
+    const permission = await window.Notification.requestPermission();
+    if (permission !== 'granted') {
+      return { ok: false, reason: 'denied' };
+    }
+
+    const registration = await getReadyServiceWorker();
+    if (!VAPID_PUBLIC_KEY) {
+      return { ok: true, pendingVapid: true };
+    }
+
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      });
+    }
+
+    const saved = await saveSubscriptionToSupabase(subscription, socioId);
+    return { ok: true, saved };
+  } catch (err) {
+    return { ok: false, reason: err?.message || 'error' };
+  }
+}
+
+export async function unregisterPushSubscription() {
+  if (!isPushSupported()) return;
+  try {
+    const registration = await navigator.serviceWorker.getRegistration('/');
+    const subscription = await registration?.pushManager?.getSubscription();
+    if (subscription) {
+      const endpoint = subscription.endpoint;
+      await subscription.unsubscribe().catch(() => {});
+      if (isSupabaseConfigured() && endpoint) {
+        await fetch(
+          `${SUPABASE_URL}/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`,
+          {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            },
+            body: JSON.stringify({ ativo: false, updated_at: new Date().toISOString() }),
+          }
+        ).catch(() => {});
+      }
+    }
+  } catch (_) {}
+}

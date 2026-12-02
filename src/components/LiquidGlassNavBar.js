@@ -72,13 +72,7 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
           const IconComponent = item.icon;
           const isActive = activeTab === item.id;
           const isItemLocked = (item.id === 'apoio' || item.id === 'profile') && !isLoggedIn;
-          const alertBadge =
-            item.id === 'settings' && !isActive && unreadCount > 0
-              ? unreadCount > 9
-                ? '9+'
-                : String(unreadCount)
-              : null;
-          const badgeValue = alertBadge || item.badge;
+          const badgeValue = item.badge;
 
           return (
             <TouchableOpacity

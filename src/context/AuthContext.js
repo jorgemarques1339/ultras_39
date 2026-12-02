@@ -4,6 +4,45 @@ import { INITIAL_USER } from '../data/mockData';
 import { isSupabaseConfigured, loginSocioWithPhone } from '../config/supabase';
 
 const AUTH_STORAGE_KEY = '@grupo39_user_session';
+const PROFILE_PREFS_PREFIX = '@grupo39_profile_prefs_';
+
+function getProfilePrefsKeys(userObj, rawPhone = '') {
+  const keys = [];
+  if (userObj?.id) keys.push(`${PROFILE_PREFS_PREFIX}id_${userObj.id}`);
+  if (userObj?.memberNumber) keys.push(`${PROFILE_PREFS_PREFIX}socio_${userObj.memberNumber}`);
+  const digits = String(rawPhone || userObj?.phone || '').replace(/\D/g, '');
+  if (digits) keys.push(`${PROFILE_PREFS_PREFIX}phone_${digits}`);
+  return [...new Set(keys)];
+}
+
+async function persistProfilePrefs(userObj) {
+  if (!userObj) return;
+  const keys = getProfilePrefsKeys(userObj);
+  if (keys.length === 0) return;
+  const payload = JSON.stringify({
+    avatar: userObj.avatar ?? null,
+    name: userObj.name || null,
+  });
+  await Promise.all(keys.map((k) => AsyncStorage.setItem(k, payload).catch(() => {})));
+}
+
+async function restoreProfilePrefs(baseUser, rawPhone = '') {
+  const keys = getProfilePrefsKeys(baseUser, rawPhone);
+  for (const k of keys) {
+    try {
+      const raw = await AsyncStorage.getItem(k);
+      if (!raw) continue;
+      const prefs = JSON.parse(raw);
+      if (prefs && Object.prototype.hasOwnProperty.call(prefs, 'avatar')) {
+        return {
+          ...baseUser,
+          avatar: prefs.avatar,
+        };
+      }
+    } catch (_) {}
+  }
+  return baseUser;
+}
 
 // Utilizador padrão pré-configurado (usado apenas enquanto o Supabase não estiver ligado)
 export const DEFAULT_DEMO_USER = {
@@ -98,7 +137,7 @@ export function AuthProvider({ children }) {
 
         const pagamentoVal = result.user.pagamento || 'Pendente';
         const isPaid = /pago|em_dia|ativo|válid|202\d/i.test(String(pagamentoVal));
-        const loggedUser = {
+        const baseUser = {
           ...INITIAL_USER,
           id: result.user.id,
           name: result.user.nome,
@@ -108,6 +147,7 @@ export function AuthProvider({ children }) {
           quotaStatus: isPaid ? 'em_dia' : 'pendente',
           phone: rawPhone,
         };
+        const loggedUser = await restoreProfilePrefs(baseUser, digitsPhone);
 
         setUser(loggedUser);
         setIsLoggedIn(true);
@@ -126,7 +166,7 @@ export function AuthProvider({ children }) {
 
     // 2. Fallback local (conta demo antes de configurar o Supabase)
     if ((digitsPhone === '912345678' || rawPhone === '912 345 678') && cleanPass === '1234567') {
-      const loggedUser = { ...DEFAULT_DEMO_USER };
+      const loggedUser = await restoreProfilePrefs({ ...DEFAULT_DEMO_USER }, digitsPhone);
       setUser(loggedUser);
       setIsLoggedIn(true);
       setAuthModalVisible(false);
@@ -154,6 +194,7 @@ export function AuthProvider({ children }) {
     setUser((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
       AsyncStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+      persistProfilePrefs(next).catch(() => {});
       return next;
     });
   }, []);

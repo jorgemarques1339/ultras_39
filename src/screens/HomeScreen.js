@@ -40,6 +40,7 @@ import ResultadoModal from '../components/ResultadoModal';
 import DeslocacaoModal from '../components/DeslocacaoModal';
 import PlantelModal from '../components/PlantelModal';
 import QuickShortcutsSection from '../components/QuickShortcutsSection';
+import ImportantAlertsBanner from '../components/ImportantAlertsBanner';
 import MemberPromptCard from '../components/MemberPromptCard';
 import TabelaModal from '../components/TabelaModal';
 import TicketsSuspendedModal from '../components/TicketsSuspendedModal';
@@ -269,28 +270,22 @@ function HomeScreen({
           />
         )}
 
-        {/* SECÇÃO: ATALHOS RÁPIDOS (PLANTEL, TABELA, GALERIA & EVENTOS) */}
+        {/* BANNER DE ALERTAS IMPORTANTES (ENTRE MATCH CENTER E OS 5 BOTÕES) */}
+        <ImportantAlertsBanner
+          isDark={isDark}
+          isSmallScreen={isSmallScreen}
+          isActive={isActive}
+        />
+
+        {/* SECÇÃO: ATALHOS RÁPIDOS (PLANTEL, TABELA, GALERIA, EVENTOS & CÂNTICOS) */}
         <QuickShortcutsSection
           isDark={isDark}
           isSmallScreen={isSmallScreen}
           isLoggedIn={isLoggedIn}
           onOpenPlantel={() => setPlantelModalVisible(true)}
           onOpenTabela={() => setTabelaModalVisible(true)}
-        />
-
-        {/* SECÇÃO COMPACTA: CÂNTICOS (COM LOGIN · EM DESENVOLVIMENTO) */}
-        {isLoggedIn && (
-          <View style={[styles.chantsCenterWrapper, isSmallScreen && styles.chantsCenterWrapperSmall]}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionTitleWithIcon}>
-                <View style={[styles.sectionIconBoxGreen, !isDark && styles.sectionIconBoxGreenLight]}>
-                  <Drum size={16} strokeWidth={2.5} color="#FFFFFF" />
-                </View>
-                <Text style={[styles.sectionTitle, styles.newsSectionTitle, !isDark && styles.sectionTitleLight]}>
-                  Cânticos
-                </Text>
-              </View>
-            </View>
+        >
+          {isLoggedIn && (
             <View
               style={styles.chantsTouchFull}
               accessibilityState={{ disabled: true }}
@@ -336,8 +331,8 @@ function HomeScreen({
                 </View>
               </LinearGradient>
             </View>
-          </View>
-        )}
+          )}
+        </QuickShortcutsSection>
 
       {/* 2. MODO DIA DE JOGO (ATIVO APENAS FALTANDO 1 HORA PARA O JOGO) */}
       {isMatchdayActive && (
