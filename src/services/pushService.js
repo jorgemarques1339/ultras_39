@@ -45,11 +45,25 @@ async function getReadyServiceWorker() {
 }
 
 async function saveSubscriptionToSupabase(subscription, socioId = null) {
-  if (!isSupabaseConfigured() || !subscription) return false;
+  if (!isSupabaseConfigured() || !subscription) {
+    return { saved: false, error: 'Supabase não configurado.' };
+  }
 
   const p256dh = arrayBufferToBase64Url(subscription.getKey('p256dh'));
   const auth = arrayBufferToBase64Url(subscription.getKey('auth'));
-  if (!subscription.endpoint || !p256dh || !auth) return false;
+  if (!subscription.endpoint || !p256dh || !auth) {
+    return { saved: false, error: 'Chaves de subscrição inválidas.' };
+  }
+
+  const payload = {
+    endpoint: subscription.endpoint,
+    p256dh,
+    auth,
+    socio_id: socioId ? String(socioId) : null,
+    user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
+    ativo: true,
+    updated_at: new Date().toISOString(),
+  };
 
   try {
     const response = await fetch(
@@ -62,20 +76,14 @@ async function saveSubscriptionToSupabase(subscription, socioId = null) {
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
           Prefer: 'resolution=merge-duplicates,return=minimal',
         },
-        body: JSON.stringify({
-          endpoint: subscription.endpoint,
-          p256dh,
-          auth,
-          socio_id: socioId ? String(socioId) : null,
-          user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
-          ativo: true,
-          updated_at: new Date().toISOString(),
-        }),
+        body: JSON.stringify(payload),
       }
     );
-    return response.ok;
-  } catch (_) {
-    return false;
+    if (response.ok) return { saved: true };
+    const errText = await response.text().catch(() => '');
+    return { saved: false, error: `HTTP ${response.status}: ${errText.slice(0, 120)}` };
+  } catch (err) {
+    return { saved: false, error: err?.message || 'Erro de rede' };
   }
 }
 
@@ -103,8 +111,11 @@ export async function registerPushSubscription(socioId = null) {
       });
     }
 
-    const saved = await saveSubscriptionToSupabase(subscription, socioId);
-    return { ok: true, saved };
+    const saveRes = await saveSubscriptionToSupabase(subscription, socioId);
+    if (!saveRes.saved) {
+      return { ok: false, reason: saveRes.error || 'save_failed' };
+    }
+    return { ok: true, saved: true };
   } catch (err) {
     return { ok: false, reason: err?.message || 'error' };
   }

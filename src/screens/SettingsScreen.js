@@ -44,6 +44,7 @@ function SettingsScreen({
   const { user } = useAuth();
 
   const [hasSavedFeedback, setHasSavedFeedback] = useState(false);
+  const [pushStatusText, setPushStatusText] = useState('');
   const toastTimerRef = useRef(null);
 
   useEffect(() => {
@@ -232,6 +233,21 @@ function SettingsScreen({
                     </Text>
                   </View>
                 </View>
+                {Boolean(pushStatusText) && (
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      marginTop: 4,
+                      fontWeight: '600',
+                      color: pushStatusText.startsWith('✅')
+                        ? '#34D399'
+                        : '#F87171',
+                    }}
+                    numberOfLines={2}
+                  >
+                    {pushStatusText}
+                  </Text>
+                )}
               </View>
             </View>
 
@@ -240,8 +256,19 @@ function SettingsScreen({
               onValueChange={async (val) => {
                 updateSetting('notifications', val);
                 if (val) {
-                  await registerPushSubscription(user?.id || user?.memberNumber || null);
+                  setPushStatusText('A registar dispositivo...');
+                  const res = await registerPushSubscription(user?.id || user?.memberNumber || null);
+                  if (res?.ok && res?.saved) {
+                    setPushStatusText('✅ Dispositivo registado para alertas Push!');
+                  } else if (res?.reason === 'denied') {
+                    setPushStatusText('⚠️ Permissão negada. Ativa nas definições do telemóvel.');
+                  } else if (res?.reason === 'unsupported') {
+                    setPushStatusText('⚠️ No iPhone, abre pelo ícone adicionado ao ecrã inicial.');
+                  } else {
+                    setPushStatusText(`⚠️ Falha no registo: ${res?.reason || 'erro desconhecido'}`);
+                  }
                 } else {
+                  setPushStatusText('');
                   await unregisterPushSubscription();
                 }
               }}

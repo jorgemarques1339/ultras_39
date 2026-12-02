@@ -23,6 +23,13 @@ create policy "Inserir subscricao push"
   to anon, authenticated
   with check (true);
 
+drop policy if exists "Ler subscricao push" on public.push_subscriptions;
+create policy "Ler subscricao push"
+  on public.push_subscriptions
+  for select
+  to anon, authenticated
+  using (true);
+
 drop policy if exists "Atualizar subscricao push" on public.push_subscriptions;
 create policy "Atualizar subscricao push"
   on public.push_subscriptions
