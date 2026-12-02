@@ -1,8 +1,9 @@
-import React, { memo } from 'react';
-import { View, Text, Pressable, StyleSheet, Platform, Image, useWindowDimensions } from 'react-native';
+import React, { useEffect, useRef, memo } from 'react';
+import { View, Text, Pressable, StyleSheet, Platform, Image, Animated, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Lock } from 'lucide-react-native';
 import { RioAveJerseyIcon } from './PlantelModal';
+import { GROUP_EVENTS } from './EventosModal';
 import {
   RioAveTrophyIcon,
   RioAveGalleryIcon,
@@ -22,9 +23,52 @@ function QuickShortcutsSection({
 }) {
   const { width } = useWindowDimensions();
   const isNarrowPhone = width < 380;
-  const isGaleriaUnlocked = Boolean(isLoggedIn && onOpenGaleria);
-  const isEventosUnlocked = Boolean(isLoggedIn && onOpenEventos);
+  const isGaleriaUnlocked = Boolean(onOpenGaleria);
+  const isEventosUnlocked = Boolean(onOpenEventos);
+  const nextEvent = GROUP_EVENTS[0] || null;
+  const hasActiveEvent = Boolean(isEventosUnlocked && nextEvent);
   const lockedSubtext = isLoggedIn ? 'Em breve' : 'Requer Login';
+
+  const eventPulseScale = useRef(new Animated.Value(1)).current;
+  const eventDotOpacity = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (!hasActiveEvent) return undefined;
+    const scaleLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(eventPulseScale, {
+          toValue: 1.024,
+          duration: 1150,
+          useNativeDriver: true,
+        }),
+        Animated.timing(eventPulseScale, {
+          toValue: 1,
+          duration: 1150,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    const dotLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(eventDotOpacity, {
+          toValue: 0.25,
+          duration: 750,
+          useNativeDriver: true,
+        }),
+        Animated.timing(eventDotOpacity, {
+          toValue: 1,
+          duration: 750,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    scaleLoop.start();
+    dotLoop.start();
+    return () => {
+      scaleLoop.stop();
+      dotLoop.stop();
+    };
+  }, [hasActiveEvent, eventPulseScale, eventDotOpacity]);
   return (
     <View style={[styles.section, isSmallScreen && styles.sectionSmall]}>
       <LinearGradient
@@ -122,6 +166,7 @@ function QuickShortcutsSection({
               style={({ pressed }) => [
                 styles.card,
                 styles.cardCompact,
+                styles.cardGaleriaShrink,
                 isSmallScreen && styles.cardCompactSmall,
                 !isDark && styles.cardLight,
                 pressed && styles.cardPressed,
@@ -143,13 +188,6 @@ function QuickShortcutsSection({
                   maxFontSizeMultiplier={1.25}
                 >
                   Galeria
-                </Text>
-                <Text
-                  style={[styles.sub, styles.subCompact, !isDark && styles.subLight]}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.2}
-                >
-                  Fotos & Bancada
                 </Text>
               </View>
             </Pressable>
@@ -200,41 +238,62 @@ function QuickShortcutsSection({
           )}
 
           {isEventosUnlocked ? (
-            <Pressable
-              style={({ pressed }) => [
-                styles.card,
-                styles.cardCompact,
-                isSmallScreen && styles.cardCompactSmall,
-                !isDark && styles.cardLight,
-                pressed && styles.cardPressed,
+            <Animated.View
+              style={[
+                styles.eventCardWrap,
+                hasActiveEvent && { transform: [{ scale: eventPulseScale }] },
               ]}
-              onPress={() => {
-                triggerHaptic('light');
-                onOpenEventos();
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Abrir Eventos Grupo 39"
             >
-              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
-                <RioAveEventsIcon size={28} />
-              </View>
-              <View style={styles.textCol}>
-                <Text
-                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.25}
-                >
-                  Eventos
-                </Text>
-                <Text
-                  style={[styles.sub, styles.subCompact, !isDark && styles.subLight]}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.2}
-                >
-                  Agenda G39
-                </Text>
-              </View>
-            </Pressable>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.card,
+                  styles.cardCompact,
+                  hasActiveEvent && (isDark ? styles.cardEventActiveDark : styles.cardEventActiveLight),
+                  isSmallScreen && styles.cardCompactSmall,
+                  !isDark && styles.cardLight,
+                  pressed && styles.cardPressed,
+                ]}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onOpenEventos();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Abrir Eventos Grupo 39"
+              >
+                <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
+                  <RioAveEventsIcon size={28} />
+                </View>
+                <View style={styles.textCol}>
+                  <Text
+                    style={[
+                      styles.title,
+                      styles.titleCompact,
+                      hasActiveEvent && { paddingRight: 38 },
+                      !isDark && styles.textDark,
+                    ]}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={1.25}
+                  >
+                    Eventos
+                  </Text>
+                  <Text
+                    style={[styles.sub, styles.subCompact, !isDark && styles.subLight]}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={1.2}
+                  >
+                    {nextEvent ? `${nextEvent.day} ${nextEvent.month} · Madeira` : 'Agenda G39'}
+                  </Text>
+                </View>
+                {hasActiveEvent && (
+                  <View style={[styles.eventLivePill, !isDark && styles.eventLivePillLight]}>
+                    <Animated.View style={[styles.eventLiveDot, { opacity: eventDotOpacity }]} />
+                    <Text style={[styles.eventLiveText, !isDark && styles.eventLiveTextLight]}>
+                      NOVO
+                    </Text>
+                  </View>
+                )}
+              </Pressable>
+            </Animated.View>
           ) : (
             <View
               style={[
@@ -395,6 +454,55 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: 10,
+  },
+  eventCardWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  cardGaleriaShrink: {
+    flex: 0.78,
+    minWidth: 0,
+  },
+  cardEventActiveDark: {
+    borderColor: '#00E676',
+    borderWidth: 1.6,
+  },
+  cardEventActiveLight: {
+    borderColor: '#00874E',
+    borderWidth: 1.6,
+  },
+  eventLivePill: {
+    position: 'absolute',
+    top: 7,
+    right: 7,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 999,
+    backgroundColor: 'rgba(0, 168, 89, 0.22)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.48)',
+  },
+  eventLivePillLight: {
+    backgroundColor: 'rgba(0, 135, 78, 0.12)',
+    borderColor: 'rgba(0, 135, 78, 0.35)',
+  },
+  eventLiveDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: '#00E676',
+  },
+  eventLiveText: {
+    color: '#6EE7B7',
+    fontSize: 8.5,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  eventLiveTextLight: {
+    color: '#00874E',
   },
   card: {
     flex: 1,

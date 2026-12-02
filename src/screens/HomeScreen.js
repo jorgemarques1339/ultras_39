@@ -39,6 +39,8 @@ import JogosModal from '../components/JogosModal';
 import ResultadoModal from '../components/ResultadoModal';
 import DeslocacaoModal from '../components/DeslocacaoModal';
 import PlantelModal from '../components/PlantelModal';
+import GaleriaModal from '../components/GaleriaModal';
+import EventosModal from '../components/EventosModal';
 import QuickShortcutsSection from '../components/QuickShortcutsSection';
 import ImportantAlertsBanner from '../components/ImportantAlertsBanner';
 import MemberPromptCard from '../components/MemberPromptCard';
@@ -82,6 +84,8 @@ function HomeScreen({
   }, []);
   const [plantelModalVisible, setPlantelModalVisible] = useState(false);
   const [tabelaModalVisible, setTabelaModalVisible] = useState(false);
+  const [galeriaModalVisible, setGaleriaModalVisible] = useState(false);
+  const [eventosModalVisible, setEventosModalVisible] = useState(false);
   const [votedPlayerId, setVotedPlayerId] = useState(null);
   const [motmList, setMotmList] = useState(MATCHDAY_DATA.motmCandidates);
   const [nextMatch, setNextMatch] = useState(NEXT_MATCH);
@@ -284,6 +288,8 @@ function HomeScreen({
           isLoggedIn={isLoggedIn}
           onOpenPlantel={() => setPlantelModalVisible(true)}
           onOpenTabela={() => setTabelaModalVisible(true)}
+          onOpenGaleria={() => setGaleriaModalVisible(true)}
+          onOpenEventos={() => setEventosModalVisible(true)}
         />
 
       {/* 2. MODO DIA DE JOGO (ATIVO APENAS FALTANDO 1 HORA PARA O JOGO) */}
@@ -406,6 +412,22 @@ function HomeScreen({
         <TabelaModal
           visible={tabelaModalVisible}
           onClose={() => setTabelaModalVisible(false)}
+          isDark={isDark}
+        />
+      )}
+
+      {galeriaModalVisible && (
+        <GaleriaModal
+          visible={galeriaModalVisible}
+          onClose={() => setGaleriaModalVisible(false)}
+          isDark={isDark}
+        />
+      )}
+
+      {eventosModalVisible && (
+        <EventosModal
+          visible={eventosModalVisible}
+          onClose={() => setEventosModalVisible(false)}
           isDark={isDark}
         />
       )}
