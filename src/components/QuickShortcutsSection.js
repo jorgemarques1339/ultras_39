@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
-import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Platform, Image, useWindowDimensions } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Lock } from 'lucide-react-native';
 import { RioAveJerseyIcon } from './PlantelModal';
 import {
@@ -19,12 +20,28 @@ function QuickShortcutsSection({
   onOpenEventos,
   children,
 }) {
+  const { width } = useWindowDimensions();
+  const isNarrowPhone = width < 380;
   const isGaleriaUnlocked = Boolean(isLoggedIn && onOpenGaleria);
   const isEventosUnlocked = Boolean(isLoggedIn && onOpenEventos);
   const lockedSubtext = isLoggedIn ? 'Em breve' : 'Requer Login';
   return (
     <View style={[styles.section, isSmallScreen && styles.sectionSmall]}>
-      <View style={styles.grid}>
+      <LinearGradient
+        colors={
+          isDark
+            ? ['rgba(18, 36, 25, 0.92)', 'rgba(10, 18, 13, 0.96)']
+            : ['#EBF5EF', '#F6FBF8']
+        }
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.panel,
+          isDark ? styles.panelDark : styles.panelLight,
+          isSmallScreen && styles.panelSmall,
+        ]}
+      >
+        <View style={styles.grid}>
         <View style={styles.row}>
           <Pressable
             style={({ pressed }) => [
@@ -264,8 +281,59 @@ function QuickShortcutsSection({
             </View>
           )}
         </View>
+
+        <View style={styles.row}>
+          <View
+            style={[
+              styles.card,
+              styles.cardCompact,
+              styles.cardLocked,
+              isSmallScreen && styles.cardCompactSmall,
+              !isDark && styles.cardLight,
+            ]}
+            accessibilityState={{ disabled: true }}
+            accessibilityLabel={
+              isLoggedIn
+                ? 'Cânticos Grupo 39 (Em breve)'
+                : 'Cânticos Grupo 39 (Requer Login)'
+            }
+          >
+            <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight, { marginLeft: isNarrowPhone ? 6 : 16 }]}>
+              <Image
+                source={require('../../assets/logo_39.png')}
+                style={{ width: 32, height: 32 }}
+                resizeMode="contain"
+              />
+            </View>
+            <View style={[styles.textCol, { alignItems: 'center', paddingRight: isNarrowPhone ? 18 : 22 }]}>
+              <Text
+                style={[styles.title, styles.titleCompact, !isDark && styles.textDark, { textAlign: 'center' }]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.25}
+              >
+                Cânticos Grupo 39
+              </Text>
+              <Text
+                style={[
+                  styles.sub,
+                  styles.subCompact,
+                  !isDark && styles.subLight,
+                  { textAlign: 'center' },
+                ]}
+                numberOfLines={2}
+                maxFontSizeMultiplier={1.2}
+              >
+                Letra e ritmos disponíveis em breve
+              </Text>
+            </View>
+            <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
+              <Lock size={9} color={isDark ? '#8DA397' : '#5A6E63'} />
+            </View>
+          </View>
+        </View>
         {children}
-      </View>
+        </View>
+      </LinearGradient>
     </View>
   );
 }
@@ -273,11 +341,53 @@ function QuickShortcutsSection({
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    marginTop: 26,
+    marginTop: 16,
     marginBottom: 0,
   },
   sectionSmall: {
-    marginTop: 18,
+    marginTop: 14,
+  },
+  panel: {
+    width: '100%',
+    borderRadius: 20,
+    padding: 12,
+    borderWidth: 1,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#00A859',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.14,
+        shadowRadius: 16,
+      },
+      android: {
+        elevation: 4,
+      },
+      web: {
+        boxShadow: '0 8px 24px rgba(0, 168, 89, 0.12)',
+      },
+    }),
+  },
+  panelDark: {
+    borderColor: 'rgba(0, 168, 89, 0.28)',
+  },
+  panelLight: {
+    borderColor: 'rgba(0, 135, 78, 0.16)',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#003D1F',
+        shadowOpacity: 0.08,
+      },
+      android: {
+        elevation: 2,
+      },
+      web: {
+        boxShadow: '0 6px 18px rgba(0, 61, 31, 0.07)',
+      },
+    }),
+  },
+  panelSmall: {
+    padding: 10,
+    borderRadius: 18,
   },
   grid: {
     gap: 10,

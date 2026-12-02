@@ -4,6 +4,7 @@ import {
   View,
   Text,
   TouchableOpacity,
+  ScrollView,
   StyleSheet,
   Platform,
 } from 'react-native';
@@ -88,19 +89,34 @@ export default function UrgentAlertPopupModal({
             </TouchableOpacity>
           </View>
 
-          <Text style={[styles.title, !isDark && styles.titleLight]}>
+          <Text
+            style={[styles.title, !isDark && styles.titleLight]}
+            maxFontSizeMultiplier={1.25}
+          >
             {alert.title}
           </Text>
 
           {Boolean(alert.timeLabel) && (
-            <Text style={[styles.timeText, !isDark && styles.timeTextLight]}>
+            <Text
+              style={[styles.timeText, !isDark && styles.timeTextLight]}
+              maxFontSizeMultiplier={1.15}
+            >
               {alert.timeLabel}
             </Text>
           )}
 
-          <Text style={[styles.desc, !isDark && styles.descLight]}>
-            {alert.description || alert.summary}
-          </Text>
+          <ScrollView
+            style={styles.descScroll}
+            showsVerticalScrollIndicator={false}
+            bounces={false}
+          >
+            <Text
+              style={[styles.desc, !isDark && styles.descLight]}
+              maxFontSizeMultiplier={1.2}
+            >
+              {alert.description || alert.summary}
+            </Text>
+          </ScrollView>
 
           <View style={styles.actionsCol}>
             {Boolean(alert.actionLabel && alert.actionType) && (
@@ -144,6 +160,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 400,
+    maxHeight: '86%',
     borderRadius: 22,
     padding: 20,
     paddingTop: 22,
@@ -245,12 +262,15 @@ const styles = StyleSheet.create({
   timeTextLight: {
     color: '#64748B',
   },
+  descScroll: {
+    maxHeight: 200,
+    marginBottom: 18,
+  },
   desc: {
     color: '#C3D3CA',
     fontSize: 13.5,
     lineHeight: 20,
     fontWeight: '500',
-    marginBottom: 18,
   },
   descLight: {
     color: '#334155',

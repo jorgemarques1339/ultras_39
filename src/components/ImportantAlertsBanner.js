@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Animated,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -54,6 +55,8 @@ const PRIORITY_THEMES = {
 };
 
 function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive = true }) {
+  const { width } = useWindowDimensions();
+  const isNarrowPhone = width < 370;
   const { activeBannerAlerts, unreadCount, openAlertsModal } = useAlerts();
   const [currentIndex, setCurrentIndex] = useState(0);
   const fadeAnim = useRef(new Animated.Value(1)).current;
@@ -84,10 +87,10 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
     return () => loop.stop();
   }, [isActive, total, pulseAnim]);
 
-  // Rotação automática suave entre alertas importantes
+  // Rotação automática suave entre alertas importantes (reinicia ao interagir nos pontos)
   useEffect(() => {
     if (!isActive || total <= 1) return undefined;
-    const timer = setInterval(() => {
+    const timer = setTimeout(() => {
       Animated.timing(fadeAnim, {
         toValue: 0.25,
         duration: 180,
@@ -101,8 +104,8 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
         }).start();
       });
     }, 4500);
-    return () => clearInterval(timer);
-  }, [isActive, total, fadeAnim]);
+    return () => clearTimeout(timer);
+  }, [isActive, total, safeIndex, fadeAnim]);
 
   if (!currentAlert) return null;
 
@@ -189,23 +192,37 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
                     { color: isDark ? theme.textDark : theme.textLight },
                   ]}
                   numberOfLines={1}
+                  maxFontSizeMultiplier={1.15}
                 >
                   {currentAlert.badge || theme.label}
                 </Text>
               </View>
 
-              {unreadCount > 0 && (
+              {unreadCount > 0 ? (
                 <View style={[styles.unreadPill, !isDark && styles.unreadPillLight]}>
-                  <Text style={[styles.unreadText, !isDark && styles.unreadTextLight]}>
+                  <Text
+                    style={[styles.unreadText, !isDark && styles.unreadTextLight]}
+                    maxFontSizeMultiplier={1.15}
+                  >
                     {unreadCount} {unreadCount === 1 ? 'novo' : 'novos'}
+                  </Text>
+                </View>
+              ) : (
+                <View style={[styles.unreadPill, !isDark && styles.unreadPillLight]}>
+                  <Text
+                    style={[styles.unreadText, !isDark && styles.unreadTextLight]}
+                    maxFontSizeMultiplier={1.15}
+                  >
+                    Ver todos
                   </Text>
                 </View>
               )}
 
-              {currentAlert.timeLabel ? (
+              {!isNarrowPhone && currentAlert.timeLabel ? (
                 <Text
                   style={[styles.timeText, !isDark && styles.timeTextLight]}
                   numberOfLines={1}
+                  maxFontSizeMultiplier={1.15}
                 >
                   {currentAlert.timeLabel}
                 </Text>

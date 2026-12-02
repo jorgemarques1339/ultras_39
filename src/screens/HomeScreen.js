@@ -284,55 +284,7 @@ function HomeScreen({
           isLoggedIn={isLoggedIn}
           onOpenPlantel={() => setPlantelModalVisible(true)}
           onOpenTabela={() => setTabelaModalVisible(true)}
-        >
-          {isLoggedIn && (
-            <View
-              style={styles.chantsTouchFull}
-              accessibilityState={{ disabled: true }}
-              accessibilityLabel="Cânticos Grupo 39 em desenvolvimento"
-            >
-              <LinearGradient
-                colors={
-                  isDark
-                    ? ['#000000', '#000000']
-                    : ['#EEF4F0', '#F7FAF8']
-                }
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={[
-                  styles.chantsCenteredBtn,
-                  styles.chantsDisabledCard,
-                  !isDark && styles.chantsDisabledCardLight,
-                  isSmallScreen && styles.chantsCenteredBtnSmall,
-                ]}
-              >
-                <View style={styles.chantsLogoWrapper}>
-                  <Image
-                    source={require('../../assets/logo_39.png')}
-                    style={styles.chantsLogoImage}
-                    resizeMode="contain"
-                  />
-                </View>
-                <View style={styles.chantsTextBoxCentered}>
-                  <View style={[styles.chantsDevBadge, !isDark && styles.chantsDevBadgeLight]}>
-                    <Text style={[styles.chantsDevBadgeText, !isDark && styles.chantsDevBadgeTextLight]}>
-                      EM DESENVOLVIMENTO
-                    </Text>
-                  </View>
-                  <Text style={[styles.shortcutTitleCentered, !isDark && styles.textDark]} numberOfLines={1}>
-                    Cânticos Grupo 39
-                  </Text>
-                  <Text style={[styles.shortcutDescCentered, !isDark && styles.chantsDisabledDescLight]} numberOfLines={1}>
-                    Letra e ritmos disponíveis em breve
-                  </Text>
-                </View>
-                <View style={[styles.chantsLockCircle, !isDark && styles.chantsLockCircleLight]}>
-                  <Lock size={13} color={isDark ? '#8DA397' : '#5A6E63'} />
-                </View>
-              </LinearGradient>
-            </View>
-          )}
-        </QuickShortcutsSection>
+        />
 
       {/* 2. MODO DIA DE JOGO (ATIVO APENAS FALTANDO 1 HORA PARA O JOGO) */}
       {isMatchdayActive && (
