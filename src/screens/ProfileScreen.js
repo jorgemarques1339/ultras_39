@@ -495,7 +495,7 @@ function ProfileScreen({
             </TouchableOpacity>
           </View>
 
-          {/* Botão de Terminar Sessão (Logout) */}
+          {/* Botão de Terminar Sessão (Logout · posicionado junto à LiquidGlassNavBar) */}
           {onLogout && (
             <TouchableOpacity
               style={[styles.logoutBtn, !isDark && styles.logoutBtnLight]}
@@ -552,7 +552,7 @@ function ProfileScreen({
         />
       )}
 
-      <View style={{ height: 140 }} />
+      <View style={{ height: 92 }} />
       </ScrollView>
     </View>
   );
@@ -602,6 +602,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   scrollContent: {
+    flexGrow: 1,
     paddingHorizontal: 16,
     paddingTop: 16,
   },
@@ -1221,6 +1222,8 @@ const styles = StyleSheet.create({
 
   // 5. Logout
   logoutBtn: {
+    marginTop: 'auto',
+    marginBottom: 4,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

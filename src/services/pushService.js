@@ -15,6 +15,36 @@ export function isPushSupported() {
   );
 }
 
+export function getNotificationPermissionState() {
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || !('Notification' in window)) {
+    return 'unsupported';
+  }
+  return window.Notification.permission || 'default';
+}
+
+export function unlockAudioPlayback() {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return false;
+    const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start(0);
+    setTimeout(() => {
+      ctx.close().catch(() => {});
+    }, 150);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -143,6 +173,20 @@ export async function syncPushSubscriptionSocio(socioId) {
     return Boolean(res?.saved);
   } catch (_) {
     return false;
+  }
+}
+
+export async function checkPushSubscriptionStatus() {
+  if (!isPushSupported()) return { active: false, reason: 'unsupported' };
+  try {
+    if (window.Notification.permission !== 'granted') {
+      return { active: false, reason: window.Notification.permission };
+    }
+    const registration = await navigator.serviceWorker.getRegistration('/');
+    const subscription = await registration?.pushManager?.getSubscription();
+    return { active: Boolean(subscription) };
+  } catch (_) {
+    return { active: false, reason: 'error' };
   }
 }
 

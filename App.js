@@ -19,6 +19,7 @@ import UrgentAlertPopupModal from './src/components/UrgentAlertPopupModal';
 import WalletPassModal from './src/components/WalletPassModal';
 import ChantsModal from './src/components/ChantsModal';
 import PwaInstallPromptModal from './src/components/PwaInstallPromptModal';
+import PermissionsPromptModal from './src/components/PermissionsPromptModal';
 import AuthModal from './src/components/AuthModal';
 import ForumLoginPromptModal from './src/components/ForumLoginPromptModal';
 import BecomeMemberModal from './src/components/BecomeMemberModal';
@@ -35,6 +36,11 @@ import { ThemeProvider, useAppTheme } from './src/context/ThemeContext';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { AlertsProvider, useAlerts } from './src/context/AlertsContext';
 import { AppSettingsProvider, useAppSettings } from './src/context/AppSettingsContext';
+import {
+  isPushSupported,
+  getNotificationPermissionState,
+  syncPushSubscriptionSocio,
+} from './src/services/pushService';
 
 function AnimatedTabPane({ isActive, children }) {
   const opacity = useRef(new Animated.Value(isActive ? 1 : 0.85)).current;
@@ -87,7 +93,7 @@ function MainApp() {
     closeAlertsModal,
     dismissPopupAlert,
   } = useAlerts();
-  const { appSettings } = useAppSettings();
+  const { appSettings, updateAppSetting } = useAppSettings();
   const effectiveUnreadCount = appSettings.notifications ? unreadCount : 0;
 
   const [activeTab, setActiveTab] = useState('home');
@@ -156,6 +162,7 @@ function MainApp() {
   const [walletPassType, setWalletPassType] = useState(Platform.OS === 'android' ? 'google' : 'apple');
   const [chantsModalVisible, setChantsModalVisible] = useState(false);
   const [pwaModalVisible, setPwaModalVisible] = useState(false);
+  const [permissionsModalVisible, setPermissionsModalVisible] = useState(false);
   const [becomeMemberModalVisible, setBecomeMemberModalVisible] = useState(false);
 
   // Abrir automaticamente o pop-up de instalação PWA (Android & Apple) ao visitar o site
@@ -179,6 +186,33 @@ function MainApp() {
 
     return () => clearTimeout(timer);
   }, [isSplashDone]);
+
+  // Pedir permissões (Notificações & Som) na 1.ª abertura e sempre que ainda não tenham sido concedidas
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !isSplashDone || typeof window === 'undefined') return;
+    if (!isPushSupported()) return;
+
+    const isStandalone =
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator?.standalone === true;
+
+    const permState = getNotificationPermissionState();
+    if (permState === 'granted') {
+      syncPushSubscriptionSocio(user?.id || user?.memberNumber || null).catch(() => {});
+      return;
+    }
+
+    // Se houver alerta urgente pendente para mostrar primeiro, aguarda que o utilizador clique em "Entendido"
+    if (popupAlert) return;
+
+    // Na app instalada (ou quando o aviso PWA não está aberto), volta a pedir sempre ao abrir até conceder
+    if (isStandalone || !pwaModalVisible) {
+      const timer = setTimeout(() => {
+        setPermissionsModalVisible(true);
+      }, 850);
+      return () => clearTimeout(timer);
+    }
+  }, [isSplashDone, pwaModalVisible, popupAlert, user?.id, user?.memberNumber]);
 
   const handleClosePwaModal = useCallback(() => {
     setPwaModalVisible(false);
@@ -451,6 +485,20 @@ function MainApp() {
           />
         )}
 
+        {permissionsModalVisible && (
+          <PermissionsPromptModal
+            visible={permissionsModalVisible}
+            onClose={() => setPermissionsModalVisible(false)}
+            onPermissionsGranted={() => {
+              updateAppSetting('notifications', true);
+              updateAppSetting('sound', true);
+            }}
+            socioId={user?.id || user?.memberNumber || null}
+            permissionState={getNotificationPermissionState()}
+            isDark={isDark}
+          />
+        )}
+
         {becomeMemberModalVisible && (
           <BecomeMemberModal
             visible={becomeMemberModalVisible}
@@ -488,7 +536,7 @@ function MainApp() {
           />
         )}
 
-        {isSplashDone && isLoggedIn && Boolean(popupAlert) && appSettings.notifications !== false && (
+        {isSplashDone && Boolean(popupAlert) && appSettings.notifications !== false && (
           <UrgentAlertPopupModal
             alert={popupAlert}
             visible={Boolean(popupAlert)}

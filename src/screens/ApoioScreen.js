@@ -151,7 +151,6 @@ function ApoioScreen({ user, isDark = true, isActive = false }) {
               key={reloadKey}
               src={botUrl}
               title="Apoio ao Adepto · Grupo 39"
-              allowTransparency="true"
               style={{
                 position: 'absolute',
                 top: 0,
@@ -162,7 +161,6 @@ function ApoioScreen({ user, isDark = true, isActive = false }) {
                 border: 'none',
                 display: 'block',
                 backgroundColor: 'transparent',
-                colorScheme: 'normal',
               }}
               allow="microphone; clipboard-write"
               onLoad={handleLoadFinished}

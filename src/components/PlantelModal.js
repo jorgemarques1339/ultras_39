@@ -234,7 +234,7 @@ function PlantelModal({ visible, onClose, isDark = true }) {
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
         <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={onClose} />
         <SwipeDownSheet onDismiss={onClose} isDark={isDark} style={[styles.card, !isDark && styles.cardLight]}>
@@ -386,37 +386,30 @@ function PlantelModal({ visible, onClose, isDark = true }) {
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
     justifyContent: 'flex-end',
-    ...Platform.select({
-      web: {
-        backdropFilter: 'blur(10px)',
-      },
-    }),
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
   },
   card: {
+    flex: 1,
     width: '100%',
-    maxHeight: '90%',
-    backgroundColor: '#0D1410',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.3)',
+    height: '100%',
+    backgroundColor: '#0A120D',
+    borderWidth: 0,
     overflow: 'hidden',
   },
   cardLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
+    backgroundColor: '#F5F9F6',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 18,
-    paddingVertical: 14,
+    paddingTop: Platform.OS === 'ios' ? 54 : 20,
+    paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255, 255, 255, 0.08)',
   },

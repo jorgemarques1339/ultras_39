@@ -1,5 +1,5 @@
 // Service Worker - Grupo 39 Rio Ave FC PWA
-const CACHE_NAME = 'grupo39-cache-v5';
+const CACHE_NAME = 'grupo39-cache-v6';
 
 const STATIC_ASSETS = [
   '/',
@@ -43,11 +43,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Não interceptar chamadas de websocket / metro hot reload
+  // Não interceptar chamadas de websocket / metro hot reload / APIs em tempo real (Supabase)
   if (
-    event.request.url.includes('_expo') ||
-    event.request.url.includes('hot') ||
-    event.request.url.includes('sockjs')
+    event.request.url.includes('_expo/hot') ||
+    event.request.url.includes('sockjs') ||
+    event.request.url.includes('supabase.co')
   ) {
     return;
   }

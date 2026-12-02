@@ -255,56 +255,6 @@ export default function AlertasModal({
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
           >
-            {/* Card Compacto de Notificações Push no Smartphone */}
-            {isNotificationSupported() && (
-              <View style={[styles.pushCompactCard, !isDark && styles.pushCompactCardLight]}>
-                <View style={styles.pushLeft}>
-                  <View style={[styles.pushIconCircle, !isDark && styles.pushIconCircleLight]}>
-                    {permStatus === 'granted' ? (
-                      <CircleCheckBig size={15} color="#FFFFFF" />
-                    ) : (
-                      <BellRing size={15} color="#FFFFFF" />
-                    )}
-                  </View>
-                  <View style={styles.pushTextCol}>
-                    <Text style={[styles.pushTitle, !isDark && styles.textDark]} numberOfLines={1}>
-                      {permStatus === 'granted'
-                        ? 'Alertas no Smartphone Ativos'
-                        : 'Ativar Alertas no Smartphone'}
-                    </Text>
-                    <Text style={[styles.pushSub, !isDark && styles.textMutedDark]} numberOfLines={1}>
-                      {permStatus === 'denied'
-                        ? 'Permissão bloqueada nas definições do browser'
-                        : permStatus === 'granted'
-                        ? 'Recebes avisos de golos e comunicados'
-                        : 'Recebe avisos urgentes da claque em tempo real'}
-                    </Text>
-                  </View>
-                </View>
-
-                {permStatus === 'granted' ? (
-                  <TouchableOpacity
-                    style={[styles.pushTestBtn, !isDark && styles.pushTestBtnLight]}
-                    onPress={handleTestNotification}
-                    activeOpacity={0.8}
-                  >
-                    <Send size={11} color={isDark ? '#00E676' : '#00874E'} />
-                    <Text style={[styles.pushTestText, !isDark && { color: '#00874E' }]}>
-                      Testar
-                    </Text>
-                  </TouchableOpacity>
-                ) : permStatus !== 'denied' ? (
-                  <TouchableOpacity
-                    style={styles.pushEnableBtn}
-                    onPress={handleActivatePush}
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.pushEnableText}>Ativar</Text>
-                  </TouchableOpacity>
-                ) : null}
-              </View>
-            )}
-
             {/* Lista de Comunicados */}
             {filteredAlerts.map((item) => {
               const { Icon, accent, badgeBg, badgeText } = getAlertVisuals(item, isDark);

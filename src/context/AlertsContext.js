@@ -11,6 +11,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchActiveAlerts } from '../config/supabase';
 
 const READ_ALERTS_KEY = '@grupo39_read_alerts_v1';
+const URGENT_POPUP_ACK_KEY = '@grupo39_urgent_popup_ack_v1';
+const URGENT_POPUP_COOLDOWN_MS = 48 * 60 * 60 * 1000; // 48 horas
 
 /**
  * Fonte única de comunicados e alertas oficiais do Grupo 39.
@@ -105,6 +107,7 @@ const AlertsContext = createContext({
 export function AlertsProvider({ children }) {
   const [rawAlerts, setRawAlerts] = useState(INITIAL_ALERTS);
   const [readIds, setReadIds] = useState([]);
+  const [urgentAckMap, setUrgentAckMap] = useState({});
   const [readIdsLoaded, setReadIdsLoaded] = useState(false);
   const [dismissedPopupIds, setDismissedPopupIds] = useState([]);
   const [alertsModalVisible, setAlertsModalVisible] = useState(false);
@@ -112,18 +115,27 @@ export function AlertsProvider({ children }) {
 
   useEffect(() => {
     let isMounted = true;
-    AsyncStorage.getItem(READ_ALERTS_KEY)
-      .then((stored) => {
-        if (stored && isMounted) {
+    Promise.all([
+      AsyncStorage.getItem(READ_ALERTS_KEY).catch(() => null),
+      AsyncStorage.getItem(URGENT_POPUP_ACK_KEY).catch(() => null),
+    ])
+      .then(([storedRead, storedAck]) => {
+        if (!isMounted) return;
+        if (storedRead) {
           try {
-            const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed)) {
-              setReadIds(parsed);
+            const parsed = JSON.parse(storedRead);
+            if (Array.isArray(parsed)) setReadIds(parsed);
+          } catch (_) {}
+        }
+        if (storedAck) {
+          try {
+            const parsedAck = JSON.parse(storedAck);
+            if (parsedAck && typeof parsedAck === 'object' && !Array.isArray(parsedAck)) {
+              setUrgentAckMap(parsedAck);
             }
           } catch (_) {}
         }
       })
-      .catch(() => {})
       .finally(() => {
         if (isMounted) setReadIdsLoaded(true);
       });
@@ -178,7 +190,13 @@ export function AlertsProvider({ children }) {
   const dismissPopupAlert = useCallback(
     (alertId) => {
       if (!alertId) return;
+      const now = Date.now();
       setDismissedPopupIds((prev) => (prev.includes(alertId) ? prev : [...prev, alertId]));
+      setUrgentAckMap((prev) => {
+        const next = { ...prev, [alertId]: now };
+        AsyncStorage.setItem(URGENT_POPUP_ACK_KEY, JSON.stringify(next)).catch(() => {});
+        return next;
+      });
       markAsRead(alertId);
     },
     [markAsRead]
@@ -218,15 +236,18 @@ export function AlertsProvider({ children }) {
 
   const popupAlert = useMemo(() => {
     if (!readIdsLoaded) return null;
+    const now = Date.now();
     return (
-      activeBannerAlerts.find(
-        (a) =>
-          !a.isRead &&
-          !dismissedPopupIds.includes(a.id) &&
-          (a.priority === 'urgent' || a.popupAuto)
-      ) || null
+      activeBannerAlerts.find((a) => {
+        if (dismissedPopupIds.includes(a.id)) return false;
+        if (a.priority === 'urgent') {
+          const lastAckAt = Number(urgentAckMap[a.id]) || 0;
+          return !lastAckAt || now - lastAckAt >= URGENT_POPUP_COOLDOWN_MS;
+        }
+        return Boolean(a.popupAuto) && !a.isRead;
+      }) || null
     );
-  }, [activeBannerAlerts, dismissedPopupIds, readIdsLoaded]);
+  }, [activeBannerAlerts, dismissedPopupIds, readIdsLoaded, urgentAckMap]);
 
   return (
     <AlertsContext.Provider

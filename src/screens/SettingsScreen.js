@@ -29,6 +29,7 @@ import { useAuth } from '../context/AuthContext';
 import {
   registerPushSubscription,
   unregisterPushSubscription,
+  checkPushSubscriptionStatus,
 } from '../services/pushService';
 
 function SettingsScreen({
@@ -46,6 +47,23 @@ function SettingsScreen({
   const [hasSavedFeedback, setHasSavedFeedback] = useState(false);
   const [pushStatusText, setPushStatusText] = useState('');
   const toastTimerRef = useRef(null);
+
+  useEffect(() => {
+    let mounted = true;
+    if (settings.notifications) {
+      checkPushSubscriptionStatus().then((res) => {
+        if (!mounted) return;
+        if (res?.active) {
+          setPushStatusText('✅ Dispositivo registado para alertas Push!');
+        } else if (res?.reason === 'denied') {
+          setPushStatusText('⚠️ Permissão bloqueada nas definições do telemóvel.');
+        }
+      });
+    }
+    return () => {
+      mounted = false;
+    };
+  }, [settings.notifications]);
 
   useEffect(() => {
     return () => {
@@ -175,7 +193,7 @@ function SettingsScreen({
                     isDark && styles.themeOptionTextSelected,
                   ]}
                 >
-                  Preto
+                  Escuro
                 </Text>
               </TouchableOpacity>
             </View>

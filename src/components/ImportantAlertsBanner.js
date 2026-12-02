@@ -198,25 +198,14 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
                 </Text>
               </View>
 
-              {unreadCount > 0 ? (
-                <View style={[styles.unreadPill, !isDark && styles.unreadPillLight]}>
-                  <Text
-                    style={[styles.unreadText, !isDark && styles.unreadTextLight]}
-                    maxFontSizeMultiplier={1.15}
-                  >
-                    {unreadCount} {unreadCount === 1 ? 'novo' : 'novos'}
-                  </Text>
-                </View>
-              ) : (
-                <View style={[styles.unreadPill, !isDark && styles.unreadPillLight]}>
-                  <Text
-                    style={[styles.unreadText, !isDark && styles.unreadTextLight]}
-                    maxFontSizeMultiplier={1.15}
-                  >
-                    Ver todos
-                  </Text>
-                </View>
-              )}
+              <Text
+                style={[styles.unreadInlineText, !isDark && styles.unreadTextLight]}
+                maxFontSizeMultiplier={1.15}
+              >
+                {unreadCount > 0
+                  ? `${unreadCount} ${unreadCount === 1 ? 'novo' : 'novos'}`
+                  : 'Ver todos'}
+              </Text>
 
               {!isNarrowPhone && currentAlert.timeLabel ? (
                 <Text
@@ -289,7 +278,7 @@ const styles = StyleSheet.create({
   },
   pressable: {
     width: '100%',
-    borderRadius: 16,
+    borderRadius: 19,
   },
   pressed: {
     opacity: 0.9,
@@ -297,13 +286,13 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    borderRadius: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 13,
-    paddingLeft: 16,
+    borderRadius: 19,
+    paddingVertical: 11,
+    paddingHorizontal: 12,
+    paddingLeft: 15,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
+    gap: 10,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,
@@ -391,19 +380,10 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: 0.6,
   },
-  unreadPill: {
-    backgroundColor: 'rgba(0, 168, 89, 0.16)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 999,
-  },
-  unreadPillLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.1)',
-  },
-  unreadText: {
+  unreadInlineText: {
     color: '#6EE7B7',
-    fontSize: 9.5,
-    fontWeight: '800',
+    fontSize: 10.5,
+    fontWeight: '700',
   },
   unreadTextLight: {
     color: '#00874E',
@@ -437,13 +417,13 @@ const styles = StyleSheet.create({
   rightCol: {
     alignItems: 'flex-end',
     justifyContent: 'center',
-    gap: 6,
+    gap: 5,
     flexShrink: 0,
   },
   chevronBox: {
-    width: 28,
-    height: 28,
-    borderRadius: 9,
+    width: 25,
+    height: 25,
+    borderRadius: 8,
     backgroundColor: 'rgba(0, 168, 89, 0.14)',
     borderWidth: 1,
     borderColor: 'rgba(0, 168, 89, 0.25)',
@@ -457,7 +437,7 @@ const styles = StyleSheet.create({
   dotsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 3,
   },
   dot: {
     width: 5,

@@ -389,11 +389,11 @@ function QuickShortcutsSection({
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    marginTop: 8,
+    marginTop: 18,
     marginBottom: 0,
   },
   sectionSmall: {
-    marginTop: 6,
+    marginTop: 14,
   },
   panel: {
     width: '100%',
@@ -499,17 +499,17 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    minHeight: 82,
+    minHeight: 78,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
-    gap: 12,
+    gap: 10,
     backgroundColor: '#000000',
     borderWidth: 1.5,
     borderColor: 'rgba(0, 230, 118, 0.42)',
     borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
     opacity: 1,
     ...Platform.select({
       web: {
@@ -527,23 +527,23 @@ const styles = StyleSheet.create({
     }),
   },
   cardSmall: {
-    minHeight: 72,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    gap: 10,
+    minHeight: 70,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    gap: 8,
   },
   cardCompact: {
-    minHeight: 68,
-    borderRadius: 17,
+    minHeight: 78,
+    borderRadius: 18,
     paddingHorizontal: 12,
-    paddingVertical: 11,
-    gap: 11,
+    paddingVertical: 12,
+    gap: 10,
   },
   cardCompactSmall: {
-    minHeight: 60,
+    minHeight: 70,
     paddingHorizontal: 10,
-    paddingVertical: 9,
-    gap: 9,
+    paddingVertical: 10,
+    gap: 8,
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
@@ -570,9 +570,9 @@ const styles = StyleSheet.create({
     opacity: 1,
   },
   cardIconBox: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: 13,
     backgroundColor: 'rgba(0, 179, 104, 0.24)',
     borderWidth: 1.4,
     borderColor: 'rgba(0, 230, 118, 0.58)',
@@ -595,7 +595,7 @@ const styles = StyleSheet.create({
   cardIconBoxCompact: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: 13,
   },
   cardIconBoxLight: {
     backgroundColor: '#DFF4E8',
@@ -612,10 +612,10 @@ const styles = StyleSheet.create({
       web: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
       default: 'System',
     }),
-    fontSize: 15,
-    lineHeight: 19,
+    fontSize: 13.5,
+    lineHeight: 17,
     fontWeight: '800',
-    letterSpacing: 0.1,
+    letterSpacing: 0,
   },
   titleCompact: {
     fontSize: 13.5,
@@ -630,12 +630,12 @@ const styles = StyleSheet.create({
       web: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
       default: 'System',
     }),
-    fontSize: 11.5,
-    lineHeight: 15,
+    fontSize: 11,
+    lineHeight: 14,
     fontWeight: '600',
   },
   subCompact: {
-    fontSize: 10.5,
+    fontSize: 11,
     lineHeight: 14,
   },
   subLight: {
