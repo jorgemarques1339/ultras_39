@@ -17,10 +17,8 @@ import {
   ShieldCheck,
   ArrowLeft,
   ChevronRight,
-  MessageCircle,
-  Send,
+  MapPin,
 } from 'lucide-react-native';
-import confetti from 'canvas-confetti';
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 
 const MEMBERSHIP_CRITERIA = [
@@ -31,8 +29,8 @@ const MEMBERSHIP_CRITERIA = [
   },
   {
     id: 'form',
-    title: 'Preencher o formulário',
-    desc: 'Indicar os teus dados de contacto e n.º de sócio do clube.',
+    title: 'Inscrição na Sede do Grupo',
+    desc: 'Preencher o formulário presencialmente na Sede do Grupo 39.',
   },
   {
     id: 'fee',
@@ -42,49 +40,13 @@ const MEMBERSHIP_CRITERIA = [
 ];
 
 function BecomeMemberModal({ visible, onClose, isDark = true }) {
-  const [step, setStep] = useState('criteria'); // 'criteria' | 'form' | 'submitted'
-  const [fullName, setFullName] = useState('');
-  const [rioAveMemberNumber, setRioAveMemberNumber] = useState('');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
+  const [step, setStep] = useState('criteria'); // 'criteria' | 'sede'
 
   useEffect(() => {
     if (visible) {
       setStep('criteria');
-      setFullName('');
-      setRioAveMemberNumber('');
-      setWhatsapp('');
-      setErrorMsg('');
     }
   }, [visible]);
-
-  const handleSubmitForm = () => {
-    if (!fullName.trim()) {
-      setErrorMsg('Por favor indica o teu nome completo.');
-      return;
-    }
-    if (!rioAveMemberNumber.trim()) {
-      setErrorMsg('Indica o teu número de sócio do Rio Ave FC.');
-      return;
-    }
-    if (!whatsapp.trim() || whatsapp.replace(/\s/g, '').length < 9) {
-      setErrorMsg('Indica um número de WhatsApp válido (9 dígitos).');
-      return;
-    }
-
-    setErrorMsg('');
-    if (Platform.OS === 'web') {
-      try {
-        confetti({
-          particleCount: 50,
-          spread: 60,
-          origin: { y: 0.7 },
-          colors: ['#00874E', '#00E676', '#FFFFFF'],
-        });
-      } catch (_) {}
-    }
-    setStep('submitted');
-  };
 
   if (!visible) return null;
 
@@ -103,12 +65,9 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
           {/* Header */}
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
-              {step === 'form' ? (
+              {step === 'sede' ? (
                 <TouchableOpacity
-                  onPress={() => {
-                    setErrorMsg('');
-                    setStep('criteria');
-                  }}
+                  onPress={() => setStep('criteria')}
                   style={[styles.backBtn, !isDark && styles.closeBtnLight]}
                   activeOpacity={0.7}
                 >
@@ -121,15 +80,11 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
               )}
               <View style={styles.headerTitleCol}>
                 <Text style={[styles.headerTitle, !isDark && styles.textDark]} numberOfLines={1}>
-                  {step === 'form'
-                    ? 'Formulário de Inscrição'
-                    : step === 'submitted'
-                      ? 'Pedido Registado'
-                      : 'Ser Sócio do Grupo 39'}
+                  {step === 'sede' ? 'Inscrição na Sede G39' : 'Ser Sócio do Grupo 39'}
                 </Text>
                 <Text style={[styles.headerSubtitle, !isDark && styles.headerSubtitleLight]} numberOfLines={1}>
-                  {step === 'form'
-                    ? 'Contacto direto via WhatsApp da Direção'
+                  {step === 'sede'
+                    ? 'Como concluir a tua adesão'
                     : 'Critérios obrigatórios de adesão'}
                 </Text>
               </View>
@@ -185,7 +140,7 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
                   </Text>
                 </View>
 
-                <TouchableOpacity onPress={() => setStep('form')} activeOpacity={0.86}>
+                <TouchableOpacity onPress={() => setStep('sede')} activeOpacity={0.86}>
                   <LinearGradient
                     colors={['#00B368', '#00874E']}
                     start={{ x: 0, y: 0 }}
@@ -193,7 +148,7 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
                     style={styles.primaryBtn}
                   >
                     <Text style={styles.primaryBtnText}>
-                      Sim, preencher formulário
+                      Sim, preencho os critérios
                     </Text>
                     <ChevronRight size={16} color="#FFFFFF" />
                   </LinearGradient>
@@ -211,109 +166,35 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
               </>
             )}
 
-            {step === 'form' && (
-              <>
-                <View style={[styles.whatsappNotice, !isDark && styles.whatsappNoticeLight]}>
-                  <MessageCircle size={16} color={isDark ? '#00E676' : '#00874E'} />
-                  <Text style={[styles.whatsappNoticeText, !isDark && styles.textDark]}>
-                    Preenche os teus dados abaixo. A Direção do Grupo 39 irá falar contigo via <Text style={styles.boldGreen}>WhatsApp</Text> para concluir a inscrição (12 €/ano) e enviar os teus dados de Login.
-                  </Text>
-                </View>
-
-                <View style={styles.inputsGroup}>
-                  <View style={styles.inputField}>
-                    <Text style={[styles.inputLabel, !isDark && styles.textDark]}>
-                      Nome Completo *
-                    </Text>
-                    <TextInput
-                      style={[styles.input, !isDark && styles.inputLight]}
-                      placeholder="Ex: João Silva"
-                      placeholderTextColor={isDark ? '#6D8276' : '#8A9E93'}
-                      value={fullName}
-                      onChangeText={setFullName}
-                    />
-                  </View>
-
-                  <View style={styles.inputField}>
-                    <Text style={[styles.inputLabel, !isDark && styles.textDark]}>
-                      N.º de Sócio do Rio Ave FC *
-                    </Text>
-                    <TextInput
-                      style={[styles.input, !isDark && styles.inputLight]}
-                      placeholder="Ex: 4521"
-                      placeholderTextColor={isDark ? '#6D8276' : '#8A9E93'}
-                      keyboardType="number-pad"
-                      value={rioAveMemberNumber}
-                      onChangeText={setRioAveMemberNumber}
-                    />
-                  </View>
-
-                  <View style={styles.inputField}>
-                    <Text style={[styles.inputLabel, !isDark && styles.textDark]}>
-                      Telemóvel / WhatsApp *
-                    </Text>
-                    <TextInput
-                      style={[styles.input, !isDark && styles.inputLight]}
-                      placeholder="Ex: 912 345 678"
-                      placeholderTextColor={isDark ? '#6D8276' : '#8A9E93'}
-                      keyboardType="phone-pad"
-                      value={whatsapp}
-                      onChangeText={setWhatsapp}
-                    />
-                  </View>
-                </View>
-
-                {!!errorMsg && <Text style={styles.errorText}>{errorMsg}</Text>}
-
-                <TouchableOpacity onPress={handleSubmitForm} activeOpacity={0.86}>
-                  <LinearGradient
-                    colors={['#00B368', '#00874E']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={styles.primaryBtn}
-                  >
-                    <Send size={15} color="#FFFFFF" />
-                    <Text style={styles.primaryBtnText}>
-                      Enviar Pedido para a Direção
-                    </Text>
-                  </LinearGradient>
-                </TouchableOpacity>
-              </>
-            )}
-
-            {step === 'submitted' && (
+            {step === 'sede' && (
               <View style={styles.confirmedWrap}>
                 <View style={styles.confirmedIconCircle}>
-                  <MessageCircle size={34} color="#00E676" />
+                  <MapPin size={32} color="#00E676" />
                 </View>
                 <Text style={[styles.confirmedTitle, !isDark && styles.textDark]}>
-                  Pedido Enviado com Sucesso!
+                  Dirige-te à Sede do Grupo 39
                 </Text>
                 <Text style={[styles.confirmedSub, !isDark && styles.textMutedDark]}>
-                  Obrigado, <Text style={styles.boldGreen}>{fullName}</Text>! A Direção do Grupo 39 irá contactar-te em breve via <Text style={styles.boldGreen}>WhatsApp</Text> para validar a tua inscrição (12,00 €/ano) e entregar os teus dados de Login.
+                  Para concluíres a tua inscrição, vais ter de te dirigir à <Text style={styles.boldGreen}>Sede do Grupo 39</Text> para preencher o formulário oficial, efetuar o pagamento da quota anual e receber os teus <Text style={styles.boldGreen}>dados de acesso</Text> para fazer login na app.
                 </Text>
 
                 <View style={[styles.summaryCard, !isDark && styles.summaryCardLight]}>
                   <View style={styles.summaryRow}>
-                    <Text style={[styles.summaryLabel, !isDark && styles.textMutedDark]}>Nome</Text>
-                    <Text style={[styles.summaryVal, !isDark && styles.textDark]}>{fullName}</Text>
+                    <Text style={[styles.summaryLabel, !isDark && styles.textMutedDark]}>1. Formulário</Text>
+                    <Text style={[styles.summaryVal, !isDark && styles.textDark]}>Preencher na Sede</Text>
                   </View>
                   <View style={styles.summaryRow}>
-                    <Text style={[styles.summaryLabel, !isDark && styles.textMutedDark]}>Sócio Rio Ave</Text>
-                    <Text style={[styles.summaryVal, !isDark && styles.textDark]}>#{rioAveMemberNumber}</Text>
-                  </View>
-                  <View style={styles.summaryRow}>
-                    <Text style={[styles.summaryLabel, !isDark && styles.textMutedDark]}>WhatsApp</Text>
-                    <Text style={[styles.summaryVal, !isDark && styles.textDark]}>{whatsapp}</Text>
-                  </View>
-                  <View style={styles.summaryRow}>
-                    <Text style={[styles.summaryLabel, !isDark && styles.textMutedDark]}>Quota Anual</Text>
+                    <Text style={[styles.summaryLabel, !isDark && styles.textMutedDark]}>2. Pagamento</Text>
                     <Text style={styles.summaryValGreen}>12,00 € / ano</Text>
+                  </View>
+                  <View style={styles.summaryRow}>
+                    <Text style={[styles.summaryLabel, !isDark && styles.textMutedDark]}>3. Acesso à App</Text>
+                    <Text style={[styles.summaryVal, !isDark && styles.textDark]}>Dados de Login</Text>
                   </View>
                 </View>
 
                 <TouchableOpacity style={styles.doneBtn} onPress={onClose} activeOpacity={0.85}>
-                  <Text style={styles.doneBtnText}>Concluir</Text>
+                  <Text style={styles.doneBtnText}>Entendido</Text>
                 </TouchableOpacity>
               </View>
             )}
