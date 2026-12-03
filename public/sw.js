@@ -1,5 +1,5 @@
 // Service Worker - Grupo 39 Rio Ave FC PWA
-const CACHE_NAME = 'grupo39-cache-v6';
+const CACHE_NAME = 'grupo39-cache-v7';
 
 const STATIC_ASSETS = [
   '/',
@@ -113,9 +113,10 @@ self.addEventListener('push', (event) => {
     body: data.body,
     icon: data.icon || '/icons/icon-192.png',
     badge: data.badge || '/icons/icon-192.png',
-    vibrate: [200, 100, 200, 100, 300],
-    tag: 'grupo39-alert',
-    renotify: true,
+    vibrate: data.silent ? undefined : [200, 100, 200, 100, 300],
+    tag: data.tag || 'grupo39-alert',
+    renotify: data.renotify !== undefined ? Boolean(data.renotify) : true,
+    silent: Boolean(data.silent),
     data: {
       url: data.url || '/',
     },
