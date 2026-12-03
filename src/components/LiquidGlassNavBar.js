@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     ...Platform.select({
       web: {
-        bottom: 'max(12px, env(safe-area-inset-bottom, 12px))',
+        bottom: 'max(12px, calc(env(safe-area-inset-bottom, 0px) * 0.53))',
       },
     }),
   },
