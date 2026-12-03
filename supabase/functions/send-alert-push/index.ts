@@ -1,6 +1,7 @@
 // Supabase Edge Function: send-alert-push
 // Dispara notificações Web Push para todos os dispositivos subscritos
-// quando é inserido um novo alerta ativo na tabela `public.alertas`.
+// quando é inserido um novo alerta ativo OU quando `ativo` muda de FALSE para TRUE
+// na tabela `public.alertas`.
 //
 // Variáveis de ambiente necessárias na Edge Function (Supabase Dashboard -> Edge Functions -> Secrets):
 // - VAPID_PUBLIC_KEY
@@ -15,12 +16,23 @@ import webpush from 'npm:web-push@3.6.7';
 Deno.serve(async (req) => {
   try {
     const payload = await req.json();
+    const eventType = String(payload?.type || '').toUpperCase();
     const record = payload?.record;
+    const oldRecord = payload?.old_record;
 
-    if (!record || record.ativo === false) {
-      return new Response(JSON.stringify({ ok: true, skipped: true }), {
-        headers: { 'Content-Type': 'application/json' },
-      });
+    if (!record || record.ativo !== true) {
+      return new Response(
+        JSON.stringify({ ok: true, skipped: true, reason: 'inactive_or_missing' }),
+        { headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Em UPDATE, só dispara se `ativo` tiver mudado explicitamente de FALSE para TRUE
+    if (eventType === 'UPDATE' && oldRecord?.ativo !== false) {
+      return new Response(
+        JSON.stringify({ ok: true, skipped: true, reason: 'not_reactivated' }),
+        { headers: { 'Content-Type': 'application/json' } }
+      );
     }
 
     const vapidPublic = Deno.env.get('VAPID_PUBLIC_KEY') ?? '';
@@ -55,6 +67,8 @@ Deno.serve(async (req) => {
       body: record.titulo || record.banner_title || 'Novo comunicado oficial da claque!',
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
+      tag: `grupo39-alert-${record.id || 'msg'}-${Date.now()}`,
+      renotify: true,
       url: '/',
     });
 
@@ -69,7 +83,11 @@ Deno.serve(async (req) => {
               endpoint: sub.endpoint,
               keys: { p256dh: sub.p256dh, auth: sub.auth },
             },
-            notificationPayload
+            notificationPayload,
+            {
+              urgency: 'high',
+              TTL: 86400,
+            }
           );
           sent += 1;
         } catch (err: any) {

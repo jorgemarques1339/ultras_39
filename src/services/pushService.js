@@ -117,6 +117,36 @@ async function saveSubscriptionToSupabase(subscription, socioId = null) {
   }
 }
 
+function isSameApplicationServerKey(subscription, expectedVapidKey) {
+  try {
+    const existingKeyBuffer = subscription?.options?.applicationServerKey;
+    if (!existingKeyBuffer || !expectedVapidKey) return true;
+    const existingBase64 = arrayBufferToBase64Url(existingKeyBuffer);
+    const normalizedExpected = expectedVapidKey.replace(/=+$/, '');
+    return existingBase64 === normalizedExpected;
+  } catch (_) {
+    return true;
+  }
+}
+
+async function getOrCreateValidSubscription(registration) {
+  if (!registration?.pushManager) return null;
+  let subscription = await registration.pushManager.getSubscription();
+
+  if (subscription && VAPID_PUBLIC_KEY && !isSameApplicationServerKey(subscription, VAPID_PUBLIC_KEY)) {
+    await subscription.unsubscribe().catch(() => {});
+    subscription = null;
+  }
+
+  if (!subscription && VAPID_PUBLIC_KEY) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    });
+  }
+  return subscription;
+}
+
 export async function registerPushSubscription(socioId = null) {
   if (!isPushSupported()) {
     return { ok: false, reason: 'unsupported' };
@@ -133,12 +163,9 @@ export async function registerPushSubscription(socioId = null) {
       return { ok: true, pendingVapid: true };
     }
 
-    let subscription = await registration.pushManager.getSubscription();
+    const subscription = await getOrCreateValidSubscription(registration);
     if (!subscription) {
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-      });
+      return { ok: false, reason: 'subscription_failed' };
     }
 
     const saveRes = await saveSubscriptionToSupabase(subscription, socioId);
@@ -152,22 +179,15 @@ export async function registerPushSubscription(socioId = null) {
 }
 
 /**
- * Sincroniza silenciosamente o `socio_id` com a subscrição Push já existente
- * (sem pedir nova permissão) após login ou retoma de sessão.
+ * Sincroniza silenciosamente a subscrição Push existente (e o `socio_id`, se autenticado)
+ * sem pedir nova permissão, garantindo que o registo na Supabase está ativo e com a VAPID key atual.
  */
-export async function syncPushSubscriptionSocio(socioId) {
-  if (!socioId || !isPushSupported()) return false;
+export async function syncPushSubscriptionSocio(socioId = null) {
+  if (!isPushSupported()) return false;
   try {
     if (window.Notification.permission !== 'granted') return false;
     const registration = await getReadyServiceWorker();
-    if (!registration?.pushManager) return false;
-    let subscription = await registration.pushManager.getSubscription();
-    if (!subscription && VAPID_PUBLIC_KEY) {
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-      });
-    }
+    const subscription = await getOrCreateValidSubscription(registration);
     if (!subscription) return false;
     const res = await saveSubscriptionToSupabase(subscription, socioId);
     return Boolean(res?.saved);

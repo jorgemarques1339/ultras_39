@@ -258,6 +258,7 @@ function MainApp() {
       return;
     }
     if (pendingTabAfterLogin) {
+      setVisitedTabs((prev) => (prev[pendingTabAfterLogin] ? prev : { ...prev, [pendingTabAfterLogin]: true }));
       setActiveTab(pendingTabAfterLogin);
       setPendingTabAfterLogin(null);
     }

@@ -105,3 +105,42 @@ insert into public.alertas (
     'Visitar Loja Oficial G39'
   )
 on conflict (id) do nothing;
+
+-- =====================================================================
+-- Trigger automático de Web Push (INSERT ativo = true OU UPDATE false -> true)
+-- Executa este bloco no SQL Editor do Supabase para disparar a Edge Function
+-- `send-alert-push` sempre que criares um alerta ativo ou reativares um existente.
+-- =====================================================================
+create extension if not exists pg_net;
+
+create or replace function public.notify_alertas_push()
+returns trigger
+language plpgsql
+security definer
+as $$
+begin
+  if (
+    (tg_op = 'INSERT' and new.ativo = true)
+    or (tg_op = 'UPDATE' and coalesce(old.ativo, false) = false and new.ativo = true)
+  ) then
+    perform net.http_post(
+      url := 'https://hhmjagzoahlwuodoykyr.supabase.co/functions/v1/send-alert-push',
+      headers := '{"Content-Type": "application/json"}'::jsonb,
+      body := jsonb_build_object(
+        'type', tg_op,
+        'table', tg_table_name,
+        'schema', tg_table_schema,
+        'record', to_jsonb(new),
+        'old_record', case when tg_op = 'UPDATE' then to_jsonb(old) else null end
+      )
+    );
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trigger_alertas_send_push on public.alertas;
+create trigger trigger_alertas_send_push
+  after insert or update on public.alertas
+  for each row
+  execute function public.notify_alertas_push();
