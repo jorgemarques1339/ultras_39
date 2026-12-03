@@ -21,10 +21,12 @@ import { triggerHaptic } from '../utils/haptics';
 const PRIORITY_THEMES = {
   urgent: {
     accent: '#FF5252',
-    badgeBgDark: 'rgba(255, 82, 82, 0.16)',
+    badgeBgDark: 'rgba(255, 82, 82, 0.2)',
     badgeBgLight: 'rgba(220, 38, 38, 0.1)',
-    badgeBorderDark: 'rgba(255, 82, 82, 0.42)',
-    badgeBorderLight: 'rgba(220, 38, 38, 0.28)',
+    badgeBorderDark: 'rgba(255, 82, 82, 0.5)',
+    badgeBorderLight: 'rgba(220, 38, 38, 0.32)',
+    cardGradientDark: ['rgba(46, 16, 20, 0.96)', 'rgba(15, 19, 17, 0.98)'],
+    cardGradientLight: ['#FEF2F2', '#FFFFFF'],
     textDark: '#FF7B7B',
     textLight: '#DC2626',
     label: 'URGENTE',
@@ -32,10 +34,12 @@ const PRIORITY_THEMES = {
   },
   high: {
     accent: '#F59E0B',
-    badgeBgDark: 'rgba(245, 158, 11, 0.16)',
+    badgeBgDark: 'rgba(245, 158, 11, 0.2)',
     badgeBgLight: 'rgba(217, 119, 6, 0.1)',
-    badgeBorderDark: 'rgba(245, 158, 11, 0.42)',
-    badgeBorderLight: 'rgba(217, 119, 6, 0.28)',
+    badgeBorderDark: 'rgba(245, 158, 11, 0.5)',
+    badgeBorderLight: 'rgba(217, 119, 6, 0.32)',
+    cardGradientDark: ['rgba(38, 28, 12, 0.96)', 'rgba(14, 20, 16, 0.98)'],
+    cardGradientLight: ['#FFFBEB', '#FFFFFF'],
     textDark: '#FBBF24',
     textLight: '#B45309',
     label: 'IMPORTANTE',
@@ -43,10 +47,12 @@ const PRIORITY_THEMES = {
   },
   normal: {
     accent: '#00A859',
-    badgeBgDark: 'rgba(0, 168, 89, 0.16)',
+    badgeBgDark: 'rgba(0, 168, 89, 0.2)',
     badgeBgLight: 'rgba(0, 135, 78, 0.1)',
-    badgeBorderDark: 'rgba(0, 168, 89, 0.38)',
-    badgeBorderLight: 'rgba(0, 135, 78, 0.24)',
+    badgeBorderDark: 'rgba(0, 168, 89, 0.48)',
+    badgeBorderLight: 'rgba(0, 135, 78, 0.28)',
+    cardGradientDark: ['rgba(16, 38, 25, 0.96)', 'rgba(10, 20, 14, 0.98)'],
+    cardGradientLight: ['#F0FAF4', '#FFFFFF'],
     textDark: '#34D399',
     textLight: '#00874E',
     label: 'COMUNICADO',
@@ -135,16 +141,13 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
         accessibilityLabel={`Alerta importante: ${currentAlert.bannerTitle}. Toca para ver detalhes.`}
       >
         <LinearGradient
-          colors={
-            isDark
-              ? ['rgba(17, 29, 21, 0.96)', 'rgba(11, 19, 14, 0.98)']
-              : ['#F4FAF6', '#FFFFFF']
-          }
+          colors={isDark ? theme.cardGradientDark : theme.cardGradientLight}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[
             styles.card,
             isDark ? styles.cardDark : styles.cardLight,
+            { borderColor: isDark ? theme.badgeBorderDark : theme.badgeBorderLight },
             isSmallScreen && styles.cardSmall,
           ]}
         >
@@ -162,7 +165,7 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
             ]}
           >
             <PriorityIcon
-              size={18}
+              size={21}
               strokeWidth={2.2}
               color={isDark ? theme.textDark : theme.textLight}
             />
@@ -220,7 +223,7 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
 
             <Text
               style={[styles.title, !isDark && styles.titleLight]}
-              numberOfLines={1}
+              numberOfLines={2}
               maxFontSizeMultiplier={1.2}
             >
               {currentAlert.bannerTitle || currentAlert.title}
@@ -237,8 +240,17 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
 
           {/* Indicador de ação + dots */}
           <View style={styles.rightCol}>
-            <View style={[styles.chevronBox, !isDark && styles.chevronBoxLight]}>
-              <ChevronRight size={16} strokeWidth={2.4} color={isDark ? '#34D399' : '#00874E'} />
+            <View
+              style={[
+                styles.chevronBox,
+                !isDark && styles.chevronBoxLight,
+                {
+                  backgroundColor: isDark ? theme.badgeBgDark : theme.badgeBgLight,
+                  borderColor: isDark ? theme.badgeBorderDark : theme.badgeBorderLight,
+                },
+              ]}
+            >
+              <ChevronRight size={18} strokeWidth={2.4} color={isDark ? theme.textDark : theme.textLight} />
             </View>
             {total > 1 && (
               <View style={styles.dotsRow}>
@@ -270,15 +282,15 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
 const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
-    marginTop: 10,
-    marginBottom: 0,
+    marginTop: 12,
+    marginBottom: 2,
   },
   wrapperSmall: {
-    marginTop: 8,
+    marginTop: 10,
   },
   pressable: {
     width: '100%',
-    borderRadius: 19,
+    borderRadius: 20,
   },
   pressed: {
     opacity: 0.9,
@@ -286,65 +298,65 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    borderRadius: 19,
-    paddingVertical: 11,
-    paddingHorizontal: 12,
-    paddingLeft: 15,
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingLeft: 18,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     overflow: 'hidden',
     position: 'relative',
-    borderWidth: 1,
+    borderWidth: 1.2,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.22,
-        shadowRadius: 12,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.28,
+        shadowRadius: 14,
       },
       android: {
-        elevation: 4,
+        elevation: 5,
       },
       web: {
-        boxShadow: '0 6px 18px rgba(0, 0, 0, 0.22)',
+        boxShadow: '0 8px 22px rgba(0, 0, 0, 0.28)',
       },
     }),
   },
   cardDark: {
-    borderColor: 'rgba(0, 168, 89, 0.26)',
+    borderColor: 'rgba(0, 168, 89, 0.34)',
   },
   cardLight: {
-    borderColor: 'rgba(0, 135, 78, 0.16)',
+    borderColor: 'rgba(0, 135, 78, 0.2)',
     ...Platform.select({
       ios: {
-        shadowOpacity: 0.07,
+        shadowOpacity: 0.09,
       },
       android: {
-        elevation: 2,
+        elevation: 3,
       },
       web: {
-        boxShadow: '0 4px 14px rgba(0, 40, 20, 0.07)',
+        boxShadow: '0 6px 16px rgba(0, 40, 20, 0.09)',
       },
     }),
   },
   cardSmall: {
-    paddingVertical: 10,
-    paddingHorizontal: 11,
-    paddingLeft: 14,
-    gap: 9,
+    paddingVertical: 12,
+    paddingHorizontal: 13,
+    paddingLeft: 16,
+    gap: 10,
   },
   leftBar: {
     position: 'absolute',
     left: 0,
     top: 0,
     bottom: 0,
-    width: 4,
+    width: 5,
   },
   iconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
+    width: 44,
+    height: 44,
+    borderRadius: 13,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -353,7 +365,7 @@ const styles = StyleSheet.create({
   contentCol: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: 3,
   },
   metaRow: {
     flexDirection: 'row',
@@ -365,24 +377,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
     borderRadius: 999,
     borderWidth: 1,
   },
   liveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 6.5,
+    height: 6.5,
+    borderRadius: 3.5,
   },
   priorityText: {
-    fontSize: 9.5,
+    fontSize: 10,
     fontWeight: '900',
     letterSpacing: 0.6,
   },
   unreadInlineText: {
     color: '#6EE7B7',
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: '700',
   },
   unreadTextLight: {
@@ -390,7 +402,7 @@ const styles = StyleSheet.create({
   },
   timeText: {
     color: '#7E9689',
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '600',
     marginLeft: 'auto',
   },
@@ -399,7 +411,8 @@ const styles = StyleSheet.create({
   },
   title: {
     color: '#F4FAF6',
-    fontSize: 13.5,
+    fontSize: 15,
+    lineHeight: 20,
     fontWeight: '800',
     letterSpacing: 0.1,
   },
@@ -407,8 +420,9 @@ const styles = StyleSheet.create({
     color: '#0F1F16',
   },
   subtitle: {
-    color: '#9FB3A7',
-    fontSize: 11.5,
+    color: '#B2C5BA',
+    fontSize: 12.5,
+    lineHeight: 17,
     fontWeight: '600',
   },
   subtitleLight: {
@@ -417,13 +431,13 @@ const styles = StyleSheet.create({
   rightCol: {
     alignItems: 'flex-end',
     justifyContent: 'center',
-    gap: 5,
+    gap: 6,
     flexShrink: 0,
   },
   chevronBox: {
-    width: 25,
-    height: 25,
-    borderRadius: 8,
+    width: 28,
+    height: 28,
+    borderRadius: 9,
     backgroundColor: 'rgba(0, 168, 89, 0.14)',
     borderWidth: 1,
     borderColor: 'rgba(0, 168, 89, 0.25)',
