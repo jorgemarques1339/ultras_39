@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: {
         position: 'fixed',
-        bottom: 'max(4px, calc(12px - env(safe-area-inset-bottom, 0px) * 0.25))',
+        bottom: 12,
       },
     }),
   },
