@@ -672,6 +672,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: Platform.OS === 'ios' ? 48 : 24,
     paddingHorizontal: 16,
+    ...Platform.select({
+      web: {
+        paddingTop: 'max(24px, calc(env(safe-area-inset-top, 0px) + 12px))',
+        paddingBottom: 'max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px))',
+      },
+    }),
   },
   lightboxTopBar: {
     flexDirection: 'row',
