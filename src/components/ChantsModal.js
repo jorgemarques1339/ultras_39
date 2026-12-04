@@ -620,6 +620,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.85)',
     justifyContent: 'flex-end',
     alignItems: 'center',
+    ...Platform.select({
+      web: {
+        paddingTop: 'env(safe-area-inset-top, 0px)',
+      },
+    }),
   },
   overlayLight: {
     backgroundColor: 'rgba(0, 0, 0, 0.55)',

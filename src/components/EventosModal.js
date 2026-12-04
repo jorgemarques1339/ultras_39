@@ -285,6 +285,11 @@ const styles = StyleSheet.create({
   },
   glassHeader: {
     paddingTop: Platform.OS === 'ios' ? 54 : 20,
+    ...Platform.select({
+      web: {
+        paddingTop: 'max(20px, calc(env(safe-area-inset-top, 0px) + 12px))',
+      },
+    }),
     paddingBottom: 16,
     paddingHorizontal: 18,
     backgroundColor: 'rgba(16, 28, 21, 0.94)',

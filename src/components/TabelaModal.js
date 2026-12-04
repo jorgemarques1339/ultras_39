@@ -306,6 +306,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 18,
     paddingTop: Platform.OS === 'ios' ? 54 : 20,
+    ...Platform.select({
+      web: {
+        paddingTop: 'max(20px, calc(env(safe-area-inset-top, 0px) + 12px))',
+      },
+    }),
     paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255, 255, 255, 0.08)',
