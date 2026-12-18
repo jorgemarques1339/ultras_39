@@ -2,7 +2,7 @@ import React, { useEffect, useRef, memo } from 'react';
 import { View, Text, Pressable, StyleSheet, Platform, Image, Animated, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Lock } from 'lucide-react-native';
-import { RioAveJerseyIcon } from './PlantelModal';
+import ClubBadge from './ClubBadge';
 import { GROUP_EVENTS } from './EventosModal';
 import {
   RioAveTrophyIcon,
@@ -88,41 +88,83 @@ function QuickShortcutsSection({
       >
         <View style={styles.grid}>
         <View style={styles.row}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.card,
-              isSmallScreen && styles.cardSmall,
-              !isDark && styles.cardLight,
-              pressed && styles.cardPressed,
-            ]}
-            onPress={() => {
-              triggerHaptic('light');
-              onOpenPlantel && onOpenPlantel();
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Abrir Plantel do Rio Ave FC"
-            accessibilityHint="Mostra os jogadores e equipa técnica da época 26/27"
-          >
-            <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-              <RioAveJerseyIcon size={32} />
+          {isEventosUnlocked ? (
+            <Pressable
+              style={({ pressed }) => [
+                styles.card,
+                hasActiveEvent && (isDark ? styles.cardEventActiveDark : styles.cardEventActiveLight),
+                isSmallScreen && styles.cardSmall,
+                !isDark && styles.cardLight,
+                pressed && styles.cardPressed,
+              ]}
+              onPress={() => {
+                triggerHaptic('light');
+                onOpenEventos();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Abrir Eventos Grupo 39"
+            >
+              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
+                <RioAveEventsIcon size={30} />
+              </View>
+              <View style={styles.textCol}>
+                <Text
+                  style={[styles.title, !isDark && styles.textDark]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.25}
+                >
+                  Eventos
+                </Text>
+                <Text
+                  style={[styles.sub, !isDark && styles.subLight]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.2}
+                >
+                  {nextEvent
+                    ? `${nextEvent.day} ${nextEvent.month} · ${nextEvent.shortLocation || nextEvent.location || nextEvent.title}`
+                    : 'Sem eventos'}
+                </Text>
+              </View>
+              {hasActiveEvent && (
+                <View style={[styles.eventLivePill, !isDark && styles.eventLivePillLight]}>
+                  <Animated.View style={[styles.eventLiveDot, { opacity: eventDotOpacity }]} />
+                  <Text style={[styles.eventLiveText, !isDark && styles.eventLiveTextLight]}>
+                    NOVO
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+          ) : (
+            <View
+              style={[
+                styles.card,
+                styles.cardLocked,
+                isSmallScreen && styles.cardSmall,
+                !isDark && styles.cardLight,
+              ]}
+              accessibilityState={{ disabled: true }}
+              accessibilityLabel={
+                isLoggedIn
+                  ? 'Eventos Grupo 39 (Em desenvolvimento)'
+                  : 'Eventos Grupo 39 (Requer Login)'
+              }
+            >
+              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
+                <RioAveEventsIcon size={30} />
+              </View>
+              <View style={styles.textCol}>
+                <Text style={[styles.title, !isDark && styles.textDark]} numberOfLines={1}>
+                  Eventos
+                </Text>
+                <Text style={[styles.sub, !isDark && styles.subLight]} numberOfLines={1}>
+                  {lockedSubtext}
+                </Text>
+              </View>
+              <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
+                <Lock size={9} color={isDark ? '#8DA397' : '#5A6E63'} />
+              </View>
             </View>
-            <View style={styles.textCol}>
-              <Text
-                style={[styles.title, !isDark && styles.textDark]}
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.25}
-              >
-                Plantel
-              </Text>
-              <Text
-                style={[styles.sub, !isDark && styles.subLight]}
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.2}
-              >
-                Equipa 26/27
-              </Text>
-            </View>
-          </Pressable>
+          )}
 
           <Pressable
             style={({ pressed }) => [
@@ -316,110 +358,47 @@ function QuickShortcutsSection({
         </View>
 
         <View style={styles.row}>
-          {isEventosUnlocked ? (
-            <Animated.View
-              style={[
-                styles.eventCardWrap,
-                hasActiveEvent && { transform: [{ scale: eventPulseScale }] },
-              ]}
-            >
-              <Pressable
-                style={({ pressed }) => [
-                  styles.card,
-                  styles.cardCompact,
-                  hasActiveEvent && (isDark ? styles.cardEventActiveDark : styles.cardEventActiveLight),
-                  isSmallScreen && styles.cardCompactSmall,
-                  !isDark && styles.cardLight,
-                  pressed && styles.cardPressed,
-                ]}
-                onPress={() => {
-                  triggerHaptic('light');
-                  onOpenEventos();
-                }}
-                accessibilityRole="button"
-                accessibilityLabel="Abrir Eventos Grupo 39"
-              >
-                <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight, { marginLeft: isNarrowPhone ? 10 : 20 }]}>
-                  <RioAveEventsIcon size={28} />
-                </View>
-                <View style={[styles.textCol, { alignItems: 'center', paddingRight: isNarrowPhone ? 24 : 36 }]}>
-                  <Text
-                    style={[
-                      styles.title,
-                      styles.titleCompact,
-                      !isDark && styles.textDark,
-                      { textAlign: 'center' },
-                    ]}
-                    numberOfLines={1}
-                    maxFontSizeMultiplier={1.25}
-                  >
-                    Eventos
-                  </Text>
-                  <Text
-                    style={[styles.sub, styles.subCompact, !isDark && styles.subLight, { textAlign: 'center' }]}
-                    numberOfLines={1}
-                    maxFontSizeMultiplier={1.2}
-                  >
-                    {nextEvent
-                      ? `${nextEvent.day} ${nextEvent.month} · ${nextEvent.shortLocation || nextEvent.location || nextEvent.title}`
-                      : 'Sem eventos'}
-                  </Text>
-                </View>
-                {hasActiveEvent && (
-                  <View style={[styles.eventLivePill, !isDark && styles.eventLivePillLight]}>
-                    <Animated.View style={[styles.eventLiveDot, { opacity: eventDotOpacity }]} />
-                    <Text style={[styles.eventLiveText, !isDark && styles.eventLiveTextLight]}>
-                      NOVO
-                    </Text>
-                  </View>
-                )}
-              </Pressable>
-            </Animated.View>
-          ) : (
-            <View
-              style={[
-                styles.card,
-                styles.cardCompact,
-                styles.cardLocked,
-                isSmallScreen && styles.cardCompactSmall,
-                !isDark && styles.cardLight,
-              ]}
-              accessibilityState={{ disabled: true }}
-              accessibilityLabel={
-                isLoggedIn
-                  ? 'Eventos Grupo 39 (Em desenvolvimento)'
-                  : 'Eventos Grupo 39 (Requer Login)'
-              }
-            >
-              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
-                <RioAveEventsIcon size={28} />
-              </View>
-              <View style={styles.textCol}>
-                <Text
-                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.25}
-                >
-                  Eventos
-                </Text>
-                <Text
-                  style={[
-                    styles.sub,
-                    styles.subCompact,
-                    !isDark && styles.subLight,
-                    !isLoggedIn && (isDark ? styles.subRequireLogin : styles.subRequireLoginLight),
-                  ]}
-                  numberOfLines={2}
-                  maxFontSizeMultiplier={1.2}
-                >
-                  {lockedSubtext}
-                </Text>
-              </View>
-              <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
-                <Lock size={9} color={isDark ? '#8DA397' : '#5A6E63'} />
-              </View>
+          <Pressable
+            style={({ pressed }) => [
+              styles.card,
+              styles.cardCompact,
+              isSmallScreen && styles.cardCompactSmall,
+              !isDark && styles.cardLight,
+              pressed && styles.cardPressed,
+            ]}
+            onPress={() => {
+              triggerHaptic('light');
+              onOpenPlantel && onOpenPlantel();
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Abrir Rio-Ave"
+            accessibilityHint="Mostra o plantel, os top, estatísticas e equipa técnica"
+          >
+            <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight, { width: 48, height: 48, borderRadius: 14, marginLeft: isNarrowPhone ? 8 : 16 }]}>
+              <ClubBadge name="Rio Ave FC" size="md" showContainer={false} />
             </View>
-          )}
+            <View style={[styles.textCol, { alignItems: 'center', paddingRight: isNarrowPhone ? 24 : 36 }]}>
+              <Text
+                style={[
+                  styles.title,
+                  styles.titleCompact,
+                  !isDark && styles.textDark,
+                  { textAlign: 'center' },
+                ]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.25}
+              >
+                Rio-Ave
+              </Text>
+              <Text
+                style={[styles.sub, styles.subCompact, !isDark && styles.subLight, { textAlign: 'center' }]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.2}
+              >
+                Plantel · Os Top · Estatísticas · Equipa Técnica
+              </Text>
+            </View>
+          </Pressable>
         </View>
         {children}
         </View>

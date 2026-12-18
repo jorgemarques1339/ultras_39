@@ -9,11 +9,20 @@ import {
   Platform,
   Image,
   Animated,
+  Linking,
 } from 'react-native';
-import { X, Users, Shield, RefreshCw, WifiOff } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { X, Users, Shield, RefreshCw, WifiOff, Trophy, BarChart3, Award, ExternalLink, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react-native';
 import Svg, { Path, Rect, Defs, ClipPath, G } from 'react-native-svg';
 import { COLORS } from '../theme/colors';
-import { fetchRioAveRoster, OFFICIAL_PLAYER_PHOTOS } from '../services/matchesService';
+import { OFFICIAL_PLAYER_PHOTOS } from '../services/matchesService';
+import {
+  fetchRioAveZeroZeroData,
+  ZEROZERO_FALLBACK,
+  ZEROZERO_TEAM_URL,
+  getStaffPhoto,
+} from '../services/zerozeroService';
+import ClubBadge from './ClubBadge';
 import SwipeDownSheet from './SwipeDownSheet';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -156,7 +165,16 @@ const POS_FILTERS = [
 ];
 
 function PlantelModal({ visible, onClose, isDark = true }) {
+  const [activeSection, setActiveSection] = useState(null); // null (menu) | 'plantel' | 'top' | 'stats' | 'staff'
+  const [selectedPerson, setSelectedPerson] = useState(null);
   const [squad, setSquad] = useState(FALLBACK_SQUAD);
+  const [equipaTecnica, setEquipaTecnica] = useState(ZEROZERO_FALLBACK.equipaTecnica);
+  const [osTop, setOsTop] = useState(ZEROZERO_FALLBACK.osTop);
+  const [estatistica, setEstatistica] = useState({
+    liga: null,
+    medias: ZEROZERO_FALLBACK.estatistica.medias,
+    dadosGerais: ZEROZERO_FALLBACK.estatistica.dadosGerais,
+  });
   const [selectedGroup, setSelectedGroup] = useState('all');
   const [isLoading, setIsLoading] = useState(false);
   const [fetchError, setFetchError] = useState(false);
@@ -196,12 +214,21 @@ function PlantelModal({ visible, onClose, isDark = true }) {
     spinLoopRef.current.start();
 
     try {
-      const data = await fetchRioAveRoster(force);
+      const data = await fetchRioAveZeroZeroData(force);
       if (!isMountedRef.current) return;
-      if (Array.isArray(data) && data.length > 0) {
-        setSquad(data);
-        lastFetchedRef.current = Date.now();
+      if (Array.isArray(data?.plantel) && data.plantel.length > 0) {
+        setSquad(data.plantel);
       }
+      if (Array.isArray(data?.equipaTecnica) && data.equipaTecnica.length > 0) {
+        setEquipaTecnica(data.equipaTecnica);
+      }
+      if (data?.osTop) {
+        setOsTop(data.osTop);
+      }
+      if (data?.estatistica) {
+        setEstatistica(data.estatistica);
+      }
+      lastFetchedRef.current = Date.now();
     } catch (_) {
       if (isMountedRef.current) {
         setFetchError(true);
@@ -217,6 +244,8 @@ function PlantelModal({ visible, onClose, isDark = true }) {
 
   useEffect(() => {
     if (visible) {
+      setActiveSection(null);
+      setSelectedPerson(null);
       loadRoster(false);
     }
   }, [visible, loadRoster]);
@@ -240,15 +269,37 @@ function PlantelModal({ visible, onClose, isDark = true }) {
         <SwipeDownSheet onDismiss={onClose} isDark={isDark} style={[styles.card, !isDark && styles.cardLight]}>
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
-              <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <RioAveJerseyIcon size={24} />
-              </View>
+              {activeSection ? (
+                <TouchableOpacity
+                  onPress={() => {
+                    triggerHaptic('light');
+                    setActiveSection(null);
+                  }}
+                  style={[styles.backBtn, !isDark && styles.closeBtnLight]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Voltar ao menu Equipa Rio-Ave"
+                >
+                  <ChevronLeft size={20} color={isDark ? '#FFFFFF' : '#0E1712'} />
+                </TouchableOpacity>
+              ) : (
+                <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
+                  <ClubBadge name="Rio Ave FC" size="sm" showContainer={false} />
+                </View>
+              )}
               <View>
                 <Text style={[styles.title, !isDark && styles.textDark]} maxFontSizeMultiplier={1.25}>
-                  Plantel Rio Ave FC
+                  {activeSection === 'plantel'
+                    ? 'Plantel'
+                    : activeSection === 'top'
+                    ? 'Os Top'
+                    : activeSection === 'stats'
+                    ? 'Estatísticas'
+                    : activeSection === 'staff'
+                    ? 'Equipa Técnica'
+                    : 'Equipa Rio-Ave'}
                 </Text>
                 <Text style={[styles.subtitle, !isDark && styles.textMutedDark]} maxFontSizeMultiplier={1.2}>
-                  Equipa Principal · 2026/2027
+                  zerozero.pt · Época 2026/2027
                 </Text>
               </View>
             </View>
@@ -277,40 +328,42 @@ function PlantelModal({ visible, onClose, isDark = true }) {
             </View>
           </View>
 
-          {/* Filtro rápido por setor */}
-          <View style={[styles.filterBar, !isDark && styles.filterBarLight]}>
-            {POS_FILTERS.map((f) => {
-              const active = selectedGroup === f.id;
-              return (
-                <TouchableOpacity
-                  key={f.id}
-                  style={[
-                    styles.filterPill,
-                    !isDark && styles.filterPillLight,
-                    active && styles.filterPillActive,
-                  ]}
-                  onPress={() => {
-                    triggerHaptic('light');
-                    setSelectedGroup(f.id);
-                  }}
-                  activeOpacity={0.75}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                >
-                  <Text
+          {/* Filtro rápido por setor (apenas na aba Plantel) */}
+          {activeSection === 'plantel' && (
+            <View style={[styles.filterBar, !isDark && styles.filterBarLight]}>
+              {POS_FILTERS.map((f) => {
+                const active = selectedGroup === f.id;
+                return (
+                  <TouchableOpacity
+                    key={f.id}
                     style={[
-                      styles.filterPillText,
-                      !isDark && styles.filterPillTextLight,
-                      active && styles.filterPillTextActive,
+                      styles.filterPill,
+                      !isDark && styles.filterPillLight,
+                      active && styles.filterPillActive,
                     ]}
-                    maxFontSizeMultiplier={1.2}
+                    onPress={() => {
+                      triggerHaptic('light');
+                      setSelectedGroup(f.id);
+                    }}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
                   >
-                    {f.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+                    <Text
+                      style={[
+                        styles.filterPillText,
+                        !isDark && styles.filterPillTextLight,
+                        active && styles.filterPillTextActive,
+                      ]}
+                      maxFontSizeMultiplier={1.2}
+                    >
+                      {f.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
 
           {fetchError && (
             <View style={styles.offlineNotice}>
@@ -330,40 +383,376 @@ function PlantelModal({ visible, onClose, isDark = true }) {
             showsVerticalScrollIndicator={false}
             removeClippedSubviews={Platform.OS !== 'web'}
           >
-            {filteredSquad.map((section) => (
-              <View key={section.group} style={styles.groupBlock}>
+            {activeSection === null && (
+              <View style={styles.bentoGrid}>
+                {[
+                  {
+                    id: 'plantel',
+                    title: 'Plantel',
+                    sub: 'Guarda-Redes, Defesas, Médios e Avançados',
+                    badge: `${totalPlayers}`,
+                    Icon: Users,
+                    accent: '#34D399',
+                    gradDark: ['rgba(16, 48, 30, 0.95)', 'rgba(13, 24, 18, 0.98)'],
+                    gradLight: ['#ECFDF5', '#FFFFFF'],
+                    borderDark: 'rgba(52, 211, 153, 0.35)',
+                  },
+                  {
+                    id: 'top',
+                    title: 'Os Top',
+                    sub: 'Top Jogos e Top Golos da época 26/27',
+                    badge: 'TOP',
+                    Icon: Trophy,
+                    accent: '#FBBF24',
+                    gradDark: ['rgba(46, 34, 14, 0.95)', 'rgba(16, 20, 17, 0.98)'],
+                    gradLight: ['#FFFBEB', '#FFFFFF'],
+                    borderDark: 'rgba(251, 191, 36, 0.38)',
+                  },
+                  {
+                    id: 'stats',
+                    title: 'Estatísticas',
+                    sub: 'Liga Betclic, Médias e Dados do Clube',
+                    badge: '26/27',
+                    Icon: BarChart3,
+                    accent: '#38BDF8',
+                    gradDark: ['rgba(14, 34, 48, 0.95)', 'rgba(13, 20, 22, 0.98)'],
+                    gradLight: ['#F0F9FF', '#FFFFFF'],
+                    borderDark: 'rgba(56, 189, 248, 0.35)',
+                  },
+                  {
+                    id: 'staff',
+                    title: 'Equipa Técnica',
+                    sub: 'Treinador Principal e Staff Técnico',
+                    badge: `${equipaTecnica.length}`,
+                    Icon: Shield,
+                    accent: '#A78BFA',
+                    gradDark: ['rgba(30, 24, 52, 0.95)', 'rgba(15, 18, 22, 0.98)'],
+                    gradLight: ['#F5F3FF', '#FFFFFF'],
+                    borderDark: 'rgba(167, 139, 250, 0.35)',
+                  },
+                ].map((opt) => {
+                  const OptIcon = opt.Icon;
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      onPress={() => {
+                        triggerHaptic('light');
+                        setActiveSection(opt.id);
+                      }}
+                      activeOpacity={0.85}
+                      style={styles.bentoCardWrap}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Abrir ${opt.title}`}
+                    >
+                      <LinearGradient
+                        colors={isDark ? opt.gradDark : opt.gradLight}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={[
+                          styles.bentoCard,
+                          { borderColor: isDark ? opt.borderDark : 'rgba(0, 135, 81, 0.16)' },
+                        ]}
+                      >
+                        <View style={styles.bentoTopRow}>
+                          <View
+                            style={[
+                              styles.bentoIconWrap,
+                              {
+                                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E8F7F0',
+                                borderColor: isDark ? opt.borderDark : 'rgba(0, 135, 81, 0.2)',
+                              },
+                            ]}
+                          >
+                            <OptIcon size={21} color={isDark ? opt.accent : '#008751'} strokeWidth={2.2} />
+                          </View>
+                          <View
+                            style={[
+                              styles.bentoCountPill,
+                              {
+                                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#EDF5F0',
+                                borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 135, 81, 0.18)',
+                              },
+                            ]}
+                          >
+                            <Text style={[styles.bentoCountText, { color: isDark ? opt.accent : '#008751' }]}>
+                              {opt.badge}
+                            </Text>
+                          </View>
+                        </View>
+
+                        <View style={styles.bentoBody}>
+                          <Text style={[styles.bentoTitle, !isDark && styles.textDark]} numberOfLines={1}>
+                            {opt.title}
+                          </Text>
+                          <Text style={[styles.bentoSub, !isDark && styles.textMutedDark]} numberOfLines={2}>
+                            {opt.sub}
+                          </Text>
+                        </View>
+
+                        <View style={styles.bentoFooter}>
+                          <Text style={[styles.bentoOpenText, { color: isDark ? opt.accent : '#008751' }]}>
+                            Explorar
+                          </Text>
+                          <ArrowUpRight size={14} color={isDark ? opt.accent : '#008751'} strokeWidth={2.4} />
+                        </View>
+                      </LinearGradient>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+
+            {activeSection === 'plantel' && (
+              <>
+                {filteredSquad.map((section) => (
+                  <View key={section.group} style={styles.groupBlock}>
+                    <View style={styles.groupHeader}>
+                      <Shield size={13} color={isDark ? '#00E676' : '#008751'} />
+                      <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
+                        {section.group} ({section.players.length})
+                      </Text>
+                    </View>
+
+                    <View style={styles.playersList}>
+                      {section.players.map((p) => {
+                        const resolvedPhoto = getOfficialPhoto(p.name) || p.photo;
+                        return (
+                          <TouchableOpacity
+                            key={`${section.group}-${p.id || p.name}`}
+                            activeOpacity={0.78}
+                            onPress={() => {
+                              triggerHaptic('light');
+                              setSelectedPerson({
+                                ...p,
+                                photo: resolvedPhoto,
+                                group: section.group,
+                                kind: 'player',
+                              });
+                            }}
+                            style={[styles.playerRow, !isDark && styles.playerRowLight]}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Ver informações de ${p.name}`}
+                          >
+                            <PlayerAvatar
+                              name={p.name}
+                              photo={resolvedPhoto}
+                              number={p.number}
+                              isDark={isDark}
+                            />
+                            <View style={styles.playerInfo}>
+                              <Text style={[styles.playerName, !isDark && styles.textDark]} numberOfLines={1}>
+                                {p.name}
+                              </Text>
+                              <Text style={[styles.playerNat, !isDark && styles.textMutedDark]} numberOfLines={1}>
+                                {p.nat || p.age || 'Rio Ave FC'} · Toca para detalhes
+                              </Text>
+                            </View>
+                            <View style={[styles.posPill, !isDark && styles.posPillLight]}>
+                              <Text style={[styles.posText, !isDark && styles.posTextLight]}>{p.pos}</Text>
+                            </View>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  </View>
+                ))}
+              </>
+            )}
+
+            {activeSection === 'staff' && (
+              <View style={styles.groupBlock}>
                 <View style={styles.groupHeader}>
-                  <Shield size={13} color={isDark ? '#00E676' : '#008751'} />
+                  <Users size={13} color={isDark ? '#00E676' : '#008751'} />
                   <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
-                    {section.group} ({section.players.length})
+                    Equipa Técnica ({equipaTecnica.length})
                   </Text>
                 </View>
-
                 <View style={styles.playersList}>
-                  {section.players.map((p) => (
-                    <View key={`${section.group}-${p.id || p.name}`} style={[styles.playerRow, !isDark && styles.playerRowLight]}>
-                      <PlayerAvatar
-                        name={p.name}
-                        photo={p.photo}
-                        number={p.number}
-                        isDark={isDark}
-                      />
-                      <View style={styles.playerInfo}>
-                        <Text style={[styles.playerName, !isDark && styles.textDark]} numberOfLines={1}>
-                          {p.name}
-                        </Text>
-                        <Text style={[styles.playerNat, !isDark && styles.textMutedDark]} numberOfLines={1}>
-                          {p.nat}
-                        </Text>
-                      </View>
-                      <View style={[styles.posPill, !isDark && styles.posPillLight]}>
-                        <Text style={[styles.posText, !isDark && styles.posTextLight]}>{p.pos}</Text>
-                      </View>
-                    </View>
-                  ))}
+                  {equipaTecnica.map((st, idx) => {
+                    const resolvedStaffPhoto = st.photo || getStaffPhoto(st.name);
+                    return (
+                      <TouchableOpacity
+                        key={`staff-${idx}-${st.name}`}
+                        activeOpacity={0.78}
+                        onPress={() => {
+                          triggerHaptic('light');
+                          setSelectedPerson({
+                            ...st,
+                            photo: resolvedStaffPhoto,
+                            number: 'CT',
+                            pos: 'TEC',
+                            kind: 'staff',
+                          });
+                        }}
+                        style={[styles.playerRow, !isDark && styles.playerRowLight]}
+                      >
+                        <PlayerAvatar name={st.name} photo={resolvedStaffPhoto} number="CT" isDark={isDark} />
+                        <View style={styles.playerInfo}>
+                          <Text style={[styles.playerName, !isDark && styles.textDark]} numberOfLines={1}>
+                            {st.name}
+                          </Text>
+                          <Text style={[styles.playerNat, !isDark && styles.textMutedDark]} numberOfLines={1}>
+                            {st.role}{st.age ? ` · ${st.age}` : ''}
+                          </Text>
+                        </View>
+                        <View style={[styles.posPill, !isDark && styles.posPillLight]}>
+                          <Text style={[styles.posText, !isDark && styles.posTextLight]}>TEC</Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
               </View>
-            ))}
+            )}
+
+            {activeSection === 'top' && (
+              <>
+                <View style={styles.groupBlock}>
+                  <View style={styles.groupHeader}>
+                    <Trophy size={13} color={isDark ? '#FBBF24' : '#B45309'} />
+                    <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
+                      Top Jogos (2026/27)
+                    </Text>
+                  </View>
+                  <View style={styles.playersList}>
+                    {(osTop?.topJogos || []).map((item, idx) => (
+                      <View key={`topj-${idx}-${item.name}`} style={[styles.playerRow, !isDark && styles.playerRowLight]}>
+                        <PlayerAvatar
+                          name={item.name}
+                          photo={item.photo || getOfficialPhoto(item.name)}
+                          number={`${item.rank}º`}
+                          isDark={isDark}
+                        />
+                        <View style={styles.playerInfo}>
+                          <Text style={[styles.playerName, !isDark && styles.textDark]} numberOfLines={1}>
+                            {item.name}
+                          </Text>
+                          <Text style={[styles.playerNat, !isDark && styles.textMutedDark]}>
+                            Ranking #{item.rank} em jogos oficiais
+                          </Text>
+                        </View>
+                        <View style={[styles.topValuePill, !isDark && styles.topValuePillLight]}>
+                          <Text style={[styles.topValueText, !isDark && { color: '#00874E' }]}>{item.value}</Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+
+                <View style={styles.groupBlock}>
+                  <View style={styles.groupHeader}>
+                    <Award size={13} color={isDark ? '#34D399' : '#008751'} />
+                    <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
+                      Top Golos (2026/27)
+                    </Text>
+                  </View>
+                  <View style={styles.playersList}>
+                    {(osTop?.topGolos || []).map((item, idx) => (
+                      <View key={`topg-${idx}-${item.name}`} style={[styles.playerRow, !isDark && styles.playerRowLight]}>
+                        <PlayerAvatar
+                          name={item.name}
+                          photo={item.photo || getOfficialPhoto(item.name)}
+                          number={`${item.rank}º`}
+                          isDark={isDark}
+                        />
+                        <View style={styles.playerInfo}>
+                          <Text style={[styles.playerName, !isDark && styles.textDark]} numberOfLines={1}>
+                            {item.name}
+                          </Text>
+                          <Text style={[styles.playerNat, !isDark && styles.textMutedDark]}>
+                            Ranking #{item.rank} melhores marcadores
+                          </Text>
+                        </View>
+                        <View style={[styles.topValuePill, !isDark && styles.topValuePillLight]}>
+                          <Text style={[styles.topValueText, !isDark && { color: '#00874E' }]}>{item.value}</Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              </>
+            )}
+
+            {activeSection === 'stats' && (
+              <>
+                {estatistica?.liga && (
+                  <View style={styles.groupBlock}>
+                    <View style={styles.groupHeader}>
+                      <BarChart3 size={13} color={isDark ? '#00E676' : '#008751'} />
+                      <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
+                        Liga Portugal Betclic 26/27
+                      </Text>
+                    </View>
+                    <View style={styles.statsGrid}>
+                      {[
+                        { label: 'Posição', value: `${estatistica.liga.pos}º` },
+                        { label: 'Pontos', value: String(estatistica.liga.pts) },
+                        { label: 'Jogos', value: String(estatistica.liga.played) },
+                        { label: 'Vitórias', value: String(estatistica.liga.wins) },
+                        { label: 'Empates', value: String(estatistica.liga.draws) },
+                        { label: 'Derrotas', value: String(estatistica.liga.losses) },
+                        { label: 'Golos', value: `${estatistica.liga.gf}:${estatistica.liga.ga}` },
+                        { label: 'Diferença', value: String(estatistica.liga.gd) },
+                      ].map((st) => (
+                        <View key={st.label} style={[styles.statBox, !isDark && styles.statBoxLight]}>
+                          <Text style={[styles.statBoxVal, !isDark && styles.textDark]}>{st.value}</Text>
+                          <Text style={[styles.statBoxLabel, !isDark && styles.textMutedDark]}>{st.label}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                )}
+
+                <View style={styles.groupBlock}>
+                  <View style={styles.groupHeader}>
+                    <Users size={13} color={isDark ? '#00E676' : '#008751'} />
+                    <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
+                      Médias do Plantel (zerozero.pt)
+                    </Text>
+                  </View>
+                  <View style={styles.statsGrid}>
+                    {(estatistica?.medias || []).map((m) => (
+                      <View key={m.label} style={[styles.statBox, styles.statBoxWide, !isDark && styles.statBoxLight]}>
+                        <Text style={[styles.statBoxVal, !isDark && styles.textDark]}>{m.value}</Text>
+                        <Text style={[styles.statBoxLabel, !isDark && styles.textMutedDark]}>{m.label}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+
+                <View style={styles.groupBlock}>
+                  <View style={styles.groupHeader}>
+                    <Shield size={13} color={isDark ? '#00E676' : '#008751'} />
+                    <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
+                      Dados Gerais do Clube
+                    </Text>
+                  </View>
+                  <View style={styles.playersList}>
+                    {(estatistica?.dadosGerais || []).map((dg) => (
+                      <View key={dg.label} style={[styles.dgRow, !isDark && styles.playerRowLight]}>
+                        <Text style={[styles.dgLabel, !isDark && styles.textMutedDark]}>{dg.label}</Text>
+                        <Text style={[styles.dgVal, !isDark && styles.textDark]}>{dg.value}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => {
+                    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+                      window.open(ZEROZERO_TEAM_URL, '_blank', 'noopener,noreferrer');
+                    } else {
+                      Linking.openURL(ZEROZERO_TEAM_URL).catch(() => {});
+                    }
+                  }}
+                  style={styles.zzLinkBtn}
+                >
+                  <ExternalLink size={15} color="#FFFFFF" />
+                  <Text style={styles.zzLinkBtnText}>Ver ficha completa no zerozero.pt</Text>
+                </TouchableOpacity>
+              </>
+            )}
           </ScrollView>
 
           <View style={[styles.footer, !isDark && styles.footerLight]}>
@@ -378,6 +767,107 @@ function PlantelModal({ visible, onClose, isDark = true }) {
             </TouchableOpacity>
           </View>
         </SwipeDownSheet>
+
+        {/* Modal de Ficha do Jogador / Elemento */}
+        {selectedPerson && (() => {
+          const pNorm = String(selectedPerson.name || '').toLowerCase();
+          const topJ = (osTop?.topJogos || []).find((x) => String(x.name || '').toLowerCase().includes(pNorm.split(' ')[0]));
+          const topG = (osTop?.topGolos || []).find((x) => String(x.name || '').toLowerCase().includes(pNorm.split(' ')[0]));
+          return (
+            <View style={styles.personOverlay}>
+              <TouchableOpacity
+                style={StyleSheet.absoluteFill}
+                activeOpacity={1}
+                onPress={() => setSelectedPerson(null)}
+              />
+              <View style={[styles.personCard, !isDark && styles.personCardLight]}>
+                <TouchableOpacity
+                  onPress={() => setSelectedPerson(null)}
+                  style={[styles.personCloseBtn, !isDark && styles.closeBtnLight]}
+                  accessibilityLabel="Fechar ficha"
+                >
+                  <X size={18} color={isDark ? '#E2ECE6' : '#1E293B'} />
+                </TouchableOpacity>
+
+                <View style={styles.personAvatarWrap}>
+                  {selectedPerson.photo ? (
+                    <Image
+                      source={{ uri: selectedPerson.photo }}
+                      style={styles.personAvatarImg}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <View style={styles.personAvatarFallback}>
+                      <Text style={styles.personAvatarInitials}>
+                        {String(selectedPerson.name || 'RA').slice(0, 2).toUpperCase()}
+                      </Text>
+                    </View>
+                  )}
+                  <View style={styles.personNumBadge}>
+                    <Text style={styles.personNumText}>
+                      {selectedPerson.number ? `#${selectedPerson.number}` : 'G39'}
+                    </Text>
+                  </View>
+                </View>
+
+                <Text style={[styles.personName, !isDark && styles.textDark]}>
+                  {selectedPerson.name}
+                </Text>
+                <View style={[styles.personRolePill, !isDark && styles.topValuePillLight]}>
+                  <Text style={[styles.personRoleText, !isDark && { color: '#00874E' }]}>
+                    {selectedPerson.role || selectedPerson.group || selectedPerson.pos || 'Rio Ave FC'}
+                  </Text>
+                </View>
+
+                <View style={styles.personStatsGrid}>
+                  <View style={[styles.personStatBox, !isDark && styles.statBoxLight]}>
+                    <Text style={[styles.personStatVal, !isDark && styles.textDark]}>
+                      {selectedPerson.nat || 'Portugal'}
+                    </Text>
+                    <Text style={[styles.personStatLabel, !isDark && styles.textMutedDark]}>Nacionalidade</Text>
+                  </View>
+                  <View style={[styles.personStatBox, !isDark && styles.statBoxLight]}>
+                    <Text style={[styles.personStatVal, !isDark && styles.textDark]}>
+                      {selectedPerson.age || (selectedPerson.pos || 'Plantel')}
+                    </Text>
+                    <Text style={[styles.personStatLabel, !isDark && styles.textMutedDark]}>
+                      {selectedPerson.age ? 'Idade' : 'Setor'}
+                    </Text>
+                  </View>
+                  {topJ && (
+                    <View style={[styles.personStatBox, !isDark && styles.statBoxLight]}>
+                      <Text style={[styles.personStatVal, !isDark && styles.textDark]}>{topJ.value}</Text>
+                      <Text style={[styles.personStatLabel, !isDark && styles.textMutedDark]}>Top Jogos</Text>
+                    </View>
+                  )}
+                  {topG && (
+                    <View style={[styles.personStatBox, !isDark && styles.statBoxLight]}>
+                      <Text style={[styles.personStatVal, !isDark && styles.textDark]}>{topG.value}</Text>
+                      <Text style={[styles.personStatLabel, !isDark && styles.textMutedDark]}>Top Golos</Text>
+                    </View>
+                  )}
+                </View>
+
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => {
+                    const q = encodeURIComponent(selectedPerson.name || 'Rio Ave FC');
+                    const url = `https://www.zerozero.pt/search.php?inputString=${q}`;
+                    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+                      window.open(url, '_blank', 'noopener,noreferrer');
+                    } else {
+                      Linking.openURL(url).catch(() => {});
+                    }
+                  }}
+                  style={[styles.zzLinkBtn, { width: '100%', marginTop: 10, marginBottom: 0 }]}
+                >
+                  <ExternalLink size={15} color="#FFFFFF" />
+                  <Text style={styles.zzLinkBtnText}>Ver perfil completo no zerozero.pt</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          );
+        })()}
       </View>
     </Modal>
   );
@@ -721,6 +1211,380 @@ const styles = StyleSheet.create({
   },
   textMutedDark: {
     color: '#556A5E',
+  },
+  mainTabsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(0, 0, 0, 0.14)',
+  },
+  mainTabsRowLight: {
+    backgroundColor: '#FFFFFF',
+    borderBottomColor: 'rgba(0, 135, 81, 0.12)',
+  },
+  mainTabBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  mainTabBtnLight: {
+    backgroundColor: '#EFF5F1',
+    borderColor: 'rgba(0, 135, 81, 0.14)',
+  },
+  mainTabBtnActive: {
+    backgroundColor: '#008751',
+    borderColor: '#34D399',
+  },
+  mainTabText: {
+    color: '#9FB5A8',
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  mainTabTextLight: {
+    color: '#475569',
+  },
+  mainTabTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+  },
+  topValuePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(0, 168, 89, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(52, 211, 153, 0.35)',
+  },
+  topValuePillLight: {
+    backgroundColor: '#E8F7F0',
+    borderColor: 'rgba(0, 135, 78, 0.25)',
+  },
+  topValueText: {
+    color: '#34D399',
+    fontSize: 11.5,
+    fontWeight: '800',
+  },
+  statsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  statBox: {
+    width: '23%',
+    minWidth: 70,
+    paddingVertical: 11,
+    paddingHorizontal: 6,
+    borderRadius: 14,
+    backgroundColor: '#121E17',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    alignItems: 'center',
+    gap: 2,
+  },
+  statBoxWide: {
+    width: '48.5%',
+  },
+  statBoxLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 135, 81, 0.14)',
+  },
+  statBoxVal: {
+    color: '#34D399',
+    fontSize: 16,
+    fontWeight: '900',
+  },
+  statBoxLabel: {
+    color: '#8FA89B',
+    fontSize: 10.5,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  dgRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: '#121E17',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  dgLabel: {
+    color: '#8FA89B',
+    fontSize: 12.5,
+    fontWeight: '600',
+  },
+  dgVal: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  zzLinkBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#008751',
+    paddingVertical: 13,
+    borderRadius: 14,
+    marginTop: 6,
+    marginBottom: 12,
+  },
+  zzLinkBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuList: {
+    gap: 12,
+    paddingTop: 6,
+  },
+  menuCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    padding: 16,
+    borderRadius: 18,
+    backgroundColor: '#121E17',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 168, 89, 0.25)',
+  },
+  menuCardLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 135, 81, 0.16)',
+  },
+  menuIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuTitle: {
+    color: '#FFFFFF',
+    fontSize: 16.5,
+    fontWeight: '800',
+  },
+  menuSub: {
+    color: '#8FA89B',
+    fontSize: 12,
+    marginTop: 2,
+    lineHeight: 16,
+  },
+  bentoGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 12,
+    paddingTop: 6,
+  },
+  bentoCardWrap: {
+    width: '48.2%',
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+  bentoCard: {
+    padding: 15,
+    borderRadius: 20,
+    borderWidth: 1,
+    minHeight: 152,
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  bentoTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  bentoIconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bentoCountPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  bentoCountText: {
+    fontSize: 10.5,
+    fontWeight: '900',
+    letterSpacing: 0.4,
+  },
+  bentoBody: {
+    gap: 4,
+  },
+  bentoTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '900',
+    letterSpacing: -0.2,
+  },
+  bentoSub: {
+    color: '#9FB3A7',
+    fontSize: 11.5,
+    lineHeight: 16,
+  },
+  bentoFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  bentoOpenText: {
+    fontSize: 11.5,
+    fontWeight: '800',
+  },
+  personOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    zIndex: 50,
+  },
+  personCard: {
+    width: '100%',
+    maxWidth: 380,
+    borderRadius: 24,
+    padding: 22,
+    backgroundColor: '#101B14',
+    borderWidth: 1,
+    borderColor: 'rgba(52, 211, 153, 0.35)',
+    alignItems: 'center',
+    gap: 10,
+    position: 'relative',
+  },
+  personCardLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 135, 81, 0.2)',
+  },
+  personCloseBtn: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  personAvatarWrap: {
+    position: 'relative',
+    marginTop: 6,
+  },
+  personAvatarImg: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: '#0A120D',
+    borderWidth: 2.5,
+    borderColor: '#34D399',
+  },
+  personAvatarFallback: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: '#14261B',
+    borderWidth: 2.5,
+    borderColor: '#34D399',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  personAvatarInitials: {
+    color: '#34D399',
+    fontSize: 28,
+    fontWeight: '900',
+  },
+  personNumBadge: {
+    position: 'absolute',
+    bottom: -4,
+    right: -4,
+    backgroundColor: '#008751',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: '#101B14',
+  },
+  personNumText: {
+    color: '#FFFFFF',
+    fontSize: 11.5,
+    fontWeight: '900',
+  },
+  personName: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '900',
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  personRolePill: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: 'rgba(0, 168, 89, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(52, 211, 153, 0.35)',
+  },
+  personRoleText: {
+    color: '#34D399',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  personStatsGrid: {
+    width: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 8,
+    marginTop: 6,
+  },
+  personStatBox: {
+    width: '48.5%',
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    backgroundColor: '#16241B',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    alignItems: 'center',
+    gap: 2,
+  },
+  personStatVal: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  personStatLabel: {
+    color: '#8FA89B',
+    fontSize: 10.5,
+    fontWeight: '600',
   },
 });
 
