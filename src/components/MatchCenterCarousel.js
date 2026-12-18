@@ -547,6 +547,7 @@ function MatchCenterCarousel({
                 isActiveDot && styles.dotActive,
                 isActiveDot && !isDark && styles.dotActiveLight,
               ]}
+              accessibilityRole="button"
               accessibilityLabel={`Ir para jogo ${idx + 1}`}
             />
           );

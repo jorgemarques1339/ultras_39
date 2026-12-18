@@ -18,6 +18,7 @@ function QuickShortcutsSection({
   onOpenPlantel,
   onOpenTabela,
   onOpenGaleria,
+  onOpenChants,
   onOpenEventos,
   children,
 }) {
@@ -237,42 +238,81 @@ function QuickShortcutsSection({
             </View>
           )}
 
-          <View
-            style={[
-              styles.card,
-              styles.cardCompact,
-              styles.cardLocked,
-              styles.cardCanticosAsym,
-              isSmallScreen && styles.cardCompactSmall,
-              !isDark && styles.cardLight,
-            ]}
-            accessibilityState={{ disabled: true }}
-            accessibilityLabel={
-              isLoggedIn
-                ? 'Cânticos Grupo 39 (Em breve)'
-                : 'Cânticos Grupo 39 (Requer Login)'
-            }
-          >
-            <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
-              <Image
-                source={require('../../assets/logo_39.png')}
-                style={{ width: 28, height: 28 }}
-                resizeMode="contain"
-              />
+          {onOpenChants ? (
+            <Pressable
+              onPress={() => {
+                triggerHaptic('light');
+                onOpenChants();
+              }}
+              style={({ pressed }) => [
+                styles.card,
+                styles.cardCompact,
+                styles.cardCanticosAsym,
+                isSmallScreen && styles.cardCompactSmall,
+                !isDark && styles.cardLight,
+                pressed && styles.pressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Abrir Cânticos Grupo 39"
+            >
+              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
+                <Image
+                  source={require('../../assets/logo_39.png')}
+                  style={{ width: 28, height: 28 }}
+                  resizeMode="contain"
+                />
+              </View>
+              <View style={styles.textCol}>
+                <Text
+                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.25}
+                >
+                  Cânticos
+                </Text>
+                <Text
+                  style={[styles.sub, styles.subCompact, !isDark && styles.subLight]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.2}
+                >
+                  Bancada G39
+                </Text>
+              </View>
+            </Pressable>
+          ) : (
+            <View
+              style={[
+                styles.card,
+                styles.cardCompact,
+                styles.cardLocked,
+                styles.cardCanticosAsym,
+                isSmallScreen && styles.cardCompactSmall,
+                !isDark && styles.cardLight,
+              ]}
+              accessibilityState={{ disabled: true }}
+              accessibilityLabel="Cânticos Grupo 39 (Em breve)"
+            >
+              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
+                <Image
+                  source={require('../../assets/logo_39.png')}
+                  style={{ width: 28, height: 28 }}
+                  resizeMode="contain"
+                />
+              </View>
+              <View style={styles.textCol}>
+                <Text
+                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.25}
+                >
+                  Cânticos
+                </Text>
+              </View>
+              <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
+                <Lock size={9} color={isDark ? '#8DA397' : '#5A6E63'} />
+              </View>
             </View>
-            <View style={styles.textCol}>
-              <Text
-                style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.25}
-              >
-                Cânticos
-              </Text>
-            </View>
-            <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
-              <Lock size={9} color={isDark ? '#8DA397' : '#5A6E63'} />
-            </View>
-          </View>
+          )}
         </View>
 
         <View style={styles.row}>
@@ -320,7 +360,9 @@ function QuickShortcutsSection({
                     numberOfLines={1}
                     maxFontSizeMultiplier={1.2}
                   >
-                    {nextEvent ? `${nextEvent.day} ${nextEvent.month} · Madeira` : 'Agenda G39'}
+                    {nextEvent
+                      ? `${nextEvent.day} ${nextEvent.month} · ${nextEvent.shortLocation || nextEvent.location || nextEvent.title}`
+                      : 'Sem eventos'}
                   </Text>
                 </View>
                 {hasActiveEvent && (

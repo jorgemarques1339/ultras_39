@@ -27,21 +27,7 @@ import { triggerHaptic } from '../utils/haptics';
 
 const GRUPO39_INSTAGRAM_URL = 'https://www.instagram.com/ultras_grupo39';
 
-export const GROUP_EVENTS = [
-  {
-    id: 'madeira-maritimo-rioave-12dez',
-    day: '12',
-    month: 'DEZ',
-    tag: 'DESLOCAÇÃO DE GRUPO',
-    title: 'Deslocação à Madeira',
-    match: 'Marítimo vs Rio Ave FC',
-    location: 'Funchal · Ilha da Madeira',
-    dateLabel: '12 de Dezembro',
-    image: 'https://i.imgur.com/alnjydbh.jpg',
-    description:
-      'Evento oficial de grupo do Grupo 39 rumo à Madeira para apoiar o Rio Ave FC frente ao Marítimo. Todos os detalhes, horários e novidades estão anunciados no feed do Instagram do Grupo 39.',
-  },
-];
+export const GROUP_EVENTS = [];
 
 export function prefetchEventImages() {
   GROUP_EVENTS.forEach((ev) => {
@@ -147,7 +133,43 @@ function EventosModal({ visible, onClose, isDark = true }) {
             contentContainerStyle={styles.bodyContent}
             showsVerticalScrollIndicator={false}
           >
-            {GROUP_EVENTS.map((ev) => (
+            {GROUP_EVENTS.length === 0 ? (
+              <View
+                style={[
+                  styles.emptyCard,
+                  isDark ? styles.eventCardDark : styles.eventCardLight,
+                ]}
+              >
+                <View style={[styles.emptyIconWrap, !isDark && styles.emptyIconWrapLight]}>
+                  <CalendarDays size={30} color={isDark ? '#34D399' : '#00874E'} strokeWidth={2} />
+                </View>
+                <Text style={[styles.emptyTitle, !isDark && styles.textDark]}>
+                  Sem eventos de momento
+                </Text>
+                <Text style={[styles.emptySubtitle, !isDark && styles.eventDescLight]}>
+                  De momento não existe nenhum evento ou deslocação agendada. Assim que houver novidades do Grupo 39, vão aparecer aqui!
+                </Text>
+                <Pressable
+                  onPress={() => handleOpenInstagram(null)}
+                  style={({ pressed }) => [
+                    styles.ctaTouchable,
+                    { width: '100%', marginTop: 6 },
+                    pressed && styles.ctaPressed,
+                  ]}
+                >
+                  <LinearGradient
+                    colors={['#00A859', '#00874E']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.ctaBtn}
+                  >
+                    <ExternalLink size={17} color="#FFFFFF" strokeWidth={2.3} />
+                    <Text style={styles.ctaText}>Acompanhar no Instagram</Text>
+                    <ChevronRight size={16} color="#FFFFFF" strokeWidth={2.4} />
+                  </LinearGradient>
+                </Pressable>
+              </View>
+            ) : GROUP_EVENTS.map((ev) => (
               <View
                 key={ev.id}
                 style={[
@@ -156,48 +178,67 @@ function EventosModal({ visible, onClose, isDark = true }) {
                 ]}
               >
                 {/* Imagem Hero Editorial estilo Apple Today */}
-                <View style={styles.heroMediaWrap}>
-                  <Image
-                    source={{ uri: ev.image }}
-                    style={styles.heroMediaImage}
-                    resizeMode="cover"
-                  />
-                  <View style={styles.heroMediaOverlay}>
-                    <View style={styles.heroOverlayTop}>
-                      <View style={styles.glassTagPill}>
-                        <Animated.View style={[styles.liveDot, { opacity: pulseAnim }]} />
-                        <Sparkles size={11} color="#6EE7B7" />
-                        <Text style={styles.glassTagText}>{ev.tag}</Text>
+                {ev.image ? (
+                  <View style={styles.heroMediaWrap}>
+                    <Image
+                      source={{ uri: ev.image }}
+                      style={styles.heroMediaImage}
+                      resizeMode="cover"
+                    />
+                    <View style={styles.heroMediaOverlay}>
+                      <View style={styles.heroOverlayTop}>
+                        <View style={styles.glassTagPill}>
+                          <Animated.View style={[styles.liveDot, { opacity: pulseAnim }]} />
+                          <Sparkles size={11} color="#6EE7B7" />
+                          <Text style={styles.glassTagText}>{ev.tag || 'EVENTO G39'}</Text>
+                        </View>
+
+                        <View style={styles.appleDateWidget}>
+                          <Text style={styles.appleDateMonth}>{ev.month}</Text>
+                          <Text style={styles.appleDateDay}>{ev.day}</Text>
+                        </View>
                       </View>
 
-                      <View style={styles.appleDateWidget}>
-                        <Text style={styles.appleDateMonth}>{ev.month}</Text>
-                        <Text style={styles.appleDateDay}>{ev.day}</Text>
+                      <View style={styles.heroOverlayBottom}>
+                        <Text style={styles.heroEyebrow}>
+                          {ev.eyebrow || ev.location || 'EVENTO OFICIAL'}
+                        </Text>
+                        <Text style={styles.heroTitle}>{ev.title}</Text>
                       </View>
-                    </View>
-
-                    <View style={styles.heroOverlayBottom}>
-                      <Text style={styles.heroEyebrow}>DESTINO MADEIRA</Text>
-                      <Text style={styles.heroTitle}>{ev.title}</Text>
                     </View>
                   </View>
-                </View>
+                ) : null}
 
                 <View style={styles.cardBody}>
+                  {!ev.image ? (
+                    <View style={[styles.matchBanner, !isDark && styles.matchBannerLight]}>
+                      <View style={styles.matchTextCol}>
+                        <Text style={[styles.matchLabel, !isDark && styles.matchLabelLight]}>
+                          {ev.tag || 'EVENTO OFICIAL'}
+                        </Text>
+                        <Text style={[styles.matchTeams, !isDark && styles.textDark]}>
+                          {ev.title}
+                        </Text>
+                      </View>
+                    </View>
+                  ) : null}
+
                   {/* Cartão de Encontro estilo Apple Sports */}
-                  <View style={[styles.matchBanner, !isDark && styles.matchBannerLight]}>
-                    <View style={styles.matchTextCol}>
-                      <Text style={[styles.matchLabel, !isDark && styles.matchLabelLight]}>
-                        ENCONTRO OFICIAL
-                      </Text>
-                      <Text style={[styles.matchTeams, !isDark && styles.textDark]}>
-                        {ev.match}
-                      </Text>
+                  {ev.match ? (
+                    <View style={[styles.matchBanner, !isDark && styles.matchBannerLight]}>
+                      <View style={styles.matchTextCol}>
+                        <Text style={[styles.matchLabel, !isDark && styles.matchLabelLight]}>
+                          ENCONTRO OFICIAL
+                        </Text>
+                        <Text style={[styles.matchTeams, !isDark && styles.textDark]}>
+                          {ev.match}
+                        </Text>
+                      </View>
+                      <View style={[styles.matchIconBadge, !isDark && styles.matchIconBadgeLight]}>
+                        <Plane size={16} color={isDark ? '#34D399' : '#00874E'} />
+                      </View>
                     </View>
-                    <View style={[styles.matchIconBadge, !isDark && styles.matchIconBadgeLight]}>
-                      <Plane size={16} color={isDark ? '#34D399' : '#00874E'} />
-                    </View>
-                  </View>
+                  ) : null}
 
                   {/* Grade Bento de Detalhes */}
                   <View style={styles.bentoMetaRow}>
@@ -626,6 +667,41 @@ const styles = StyleSheet.create({
   },
   footerNoteTextLight: {
     color: '#64748B',
+  },
+  emptyCard: {
+    borderRadius: 24,
+    padding: 24,
+    borderWidth: 1,
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 8,
+  },
+  emptyIconWrap: {
+    width: 60,
+    height: 60,
+    borderRadius: 18,
+    backgroundColor: 'rgba(0, 168, 89, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 168, 89, 0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  emptyIconWrapLight: {
+    backgroundColor: 'rgba(0, 135, 78, 0.09)',
+    borderColor: 'rgba(0, 135, 78, 0.22)',
+  },
+  emptyTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  emptySubtitle: {
+    color: '#9FB3A7',
+    fontSize: 13.5,
+    lineHeight: 20,
+    textAlign: 'center',
   },
 });
 

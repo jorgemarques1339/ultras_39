@@ -7,9 +7,11 @@ import {
   TouchableOpacity,
   Pressable,
   Platform,
+  AppState,
   Animated,
   Image,
   Linking,
+  RefreshControl,
   useWindowDimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -25,6 +27,7 @@ import {
 } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
 import { triggerHaptic } from '../utils/haptics';
+import { useAlerts } from '../context/AlertsContext';
 import { NEXT_MATCH, MATCHDAY_DATA, PAST_RESULTS } from '../data/mockData';
 import {
   getNextMatchData,
@@ -99,40 +102,52 @@ function HomeScreen({
   const [nextMatch, setNextMatch] = useState(NEXT_MATCH);
   const [liveUpcoming, setLiveUpcoming] = useState([]);
   const [liveResults, setLiveResults] = useState(PAST_RESULTS);
+  const [refreshing, setRefreshing] = useState(false);
+  const { refreshAlerts } = useAlerts();
   const mainScrollRef = useRef(null);
   const hasPrefetchedRef = useRef(false);
+  const syncMatchesRef = useRef(null);
 
   // Carregar dados oficiais do próximo jogo, resultados e pré-carregar Plantel/Tabela em tempo real
   useEffect(() => {
     if (!isActive) return;
     let isMounted = true;
-    const syncMatches = (force = false) => {
-      getNextMatchData(force)
-        .then((liveMatch) => {
-          if (isMounted && liveMatch) {
-            setNextMatch(liveMatch);
-          }
-        })
-        .catch((err) => console.warn('Erro ao atualizar próximo jogo:', err));
+    let lastSyncTrigger = 0;
 
-      fetchLiveSchedule(force)
-        .then((upcoming) => {
-          if (isMounted && Array.isArray(upcoming) && upcoming.length > 0) {
-            setLiveUpcoming(upcoming);
-          }
-        })
-        .catch(() => {});
+    const syncMatches = async (force = false, bypassThrottle = false) => {
+      const now = Date.now();
+      if (!bypassThrottle && now - lastSyncTrigger < 3000) return;
+      lastSyncTrigger = now;
 
-      fetchLiveResults(force)
-        .then((results) => {
-          if (isMounted && Array.isArray(results) && results.length > 0) {
-            setLiveResults(results);
-          }
-        })
-        .catch(() => {});
+      await Promise.all([
+        getNextMatchData(force)
+          .then((liveMatch) => {
+            if (isMounted && liveMatch) {
+              setNextMatch(liveMatch);
+            }
+          })
+          .catch((err) => console.warn('Erro ao atualizar próximo jogo:', err)),
+
+        fetchLiveSchedule(force)
+          .then((upcoming) => {
+            if (isMounted && Array.isArray(upcoming) && upcoming.length > 0) {
+              setLiveUpcoming(upcoming);
+            }
+          })
+          .catch(() => {}),
+
+        fetchLiveResults(force)
+          .then((results) => {
+            if (isMounted && Array.isArray(results) && results.length > 0) {
+              setLiveResults(results);
+            }
+          })
+          .catch(() => {}),
+      ]);
     };
 
-    syncMatches(false);
+    syncMatchesRef.current = syncMatches;
+    syncMatches(true);
     const prefetchTimer = !hasPrefetchedRef.current
       ? setTimeout(() => {
           if (!isMounted) return;
@@ -148,12 +163,48 @@ function HomeScreen({
       : null;
     const interval = setInterval(() => syncMatches(true), 60000);
 
+    const appStateSub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') syncMatches(true);
+    });
+
+    const handleVisibilityOrFocus = () => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        syncMatches(true);
+      }
+    };
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.addEventListener('focus', handleVisibilityOrFocus);
+      window.addEventListener('pageshow', handleVisibilityOrFocus);
+    }
+
     return () => {
       isMounted = false;
       if (prefetchTimer) clearTimeout(prefetchTimer);
       clearInterval(interval);
+      appStateSub?.remove?.();
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+        window.removeEventListener('focus', handleVisibilityOrFocus);
+        window.removeEventListener('pageshow', handleVisibilityOrFocus);
+      }
     };
   }, [isActive]);
+
+  const handleRefresh = useCallback(async () => {
+    if (refreshing) return;
+    triggerHaptic('light');
+    setRefreshing(true);
+    try {
+      await Promise.all([
+        syncMatchesRef.current ? syncMatchesRef.current(true, true) : Promise.resolve(),
+        refreshAlerts(),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refreshAlerts, refreshing]);
 
   const handleVoteMotm = useCallback((playerId) => {
     setVotedPlayerId((current) => {
@@ -240,6 +291,15 @@ function HomeScreen({
             paddingBottom: isTablet ? 115 : (isSmallScreen ? 100 : 112),
           },
         ]}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor="#34D399"
+            colors={['#00A859', '#34D399']}
+            progressBackgroundColor={isDark ? '#121E17' : '#FFFFFF'}
+          />
+        }
         showsVerticalScrollIndicator={false}
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -279,9 +339,40 @@ function HomeScreen({
           isActive={isActive}
         />
 
+        {/* ACESSO LIVRE AOS CÂNTICOS DA BANCADA (MESMO SEM LOGIN) */}
+        {!isLoggedIn && onOpenChants && (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => {
+              triggerHaptic('light');
+              onOpenChants();
+            }}
+            style={[styles.publicChantsBanner, !isDark && styles.publicChantsBannerLight]}
+            accessibilityRole="button"
+            accessibilityLabel="Abrir Cânticos da Bancada Grupo 39"
+          >
+            <View style={[styles.publicChantsIconWrap, !isDark && styles.publicChantsIconWrapLight]}>
+              <Image
+                source={require('../../assets/logo_39.png')}
+                style={{ width: 26, height: 26 }}
+                resizeMode="contain"
+              />
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[styles.publicChantsTitle, !isDark && styles.publicChantsTitleLight]} numberOfLines={1}>
+                Cânticos da Bancada
+              </Text>
+              <Text style={[styles.publicChantsSub, !isDark && styles.publicChantsSubLight]} numberOfLines={1}>
+                Acesso livre para todos os adeptos · Letra e ritmo
+              </Text>
+            </View>
+            <ChevronRight size={18} color={isDark ? '#34D399' : '#00874E'} />
+          </TouchableOpacity>
+        )}
+
         {/* CONVITE PARA SÓCIOS (SEM LOGIN · NIVELADO ENTRE ALERTAS E NAVBAR) */}
         {!isLoggedIn && onOpenAuth && (
-          <View style={{ flex: 1, justifyContent: 'center', paddingTop: 12, paddingBottom: 8 }}>
+          <View style={{ flex: 1, justifyContent: 'center', paddingTop: 10, paddingBottom: 8 }}>
             <MemberPromptCard
               isDark={isDark}
               isSmallScreen={isSmallScreen}
@@ -302,6 +393,7 @@ function HomeScreen({
             onOpenPlantel={() => setPlantelModalVisible(true)}
             onOpenTabela={() => setTabelaModalVisible(true)}
             onOpenGaleria={() => setGaleriaModalVisible(true)}
+            onOpenChants={onOpenChants}
             onOpenEventos={() => setEventosModalVisible(true)}
           />
         )}
@@ -2701,6 +2793,53 @@ const styles = StyleSheet.create({
   },
   matchTimeLight: {
     color: '#556960',
+  },
+  publicChantsBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    backgroundColor: 'rgba(13, 24, 18, 0.92)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 168, 89, 0.3)',
+  },
+  publicChantsBannerLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 135, 78, 0.2)',
+  },
+  publicChantsIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: 'rgba(0, 168, 89, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 168, 89, 0.28)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  publicChantsIconWrapLight: {
+    backgroundColor: 'rgba(0, 135, 78, 0.08)',
+    borderColor: 'rgba(0, 135, 78, 0.2)',
+  },
+  publicChantsTitle: {
+    color: '#F4FAF6',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  publicChantsTitleLight: {
+    color: '#0F1F16',
+  },
+  publicChantsSub: {
+    color: '#9FB3A7',
+    fontSize: 11.5,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  publicChantsSubLight: {
+    color: '#475569',
   },
 });
 

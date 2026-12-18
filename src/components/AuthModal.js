@@ -178,6 +178,8 @@ function AuthModal({
                   <View style={[styles.inputWrapper, !isDark && styles.inputWrapperLight]}>
                     <Phone size={16} color={isDark ? '#7E9187' : '#5A6E63'} />
                     <TextInput
+                      nativeID="auth-phone-input"
+                      autoComplete="tel"
                       style={[styles.textInput, !isDark && styles.textInputLight]}
                       placeholder="912 345 678"
                       placeholderTextColor={isDark ? '#55685F' : '#94A39B'}
@@ -197,6 +199,8 @@ function AuthModal({
                   <View style={[styles.inputWrapper, !isDark && styles.inputWrapperLight]}>
                     <Lock size={16} color={isDark ? '#7E9187' : '#5A6E63'} />
                     <TextInput
+                      nativeID="auth-password-input"
+                      autoComplete="current-password"
                       style={[styles.textInput, !isDark && styles.textInputLight]}
                       placeholder="••••••••"
                       placeholderTextColor={isDark ? '#55685F' : '#94A39B'}
