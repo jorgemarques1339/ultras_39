@@ -638,7 +638,7 @@ function StoreScreen({ isDark = true, isActive = false }) {
                     <Image
                       source={{ uri: slide.image }}
                       style={styles.heroImage}
-                      resizeMode="cover"
+                      resizeMode={slide.productId?.startsWith('cachecol-') ? 'contain' : 'cover'}
                     />
                   </Animated.View>
                 </Pressable>
@@ -867,13 +867,17 @@ function StoreScreen({ isDark = true, isActive = false }) {
                     triggerHaptic('light');
                     setDetailProductId(product.id);
                   }}
-                  style={[styles.thumbBox, !isDark && styles.thumbBoxLight]}
+                  style={[
+                    styles.thumbBox,
+                    !isDark && styles.thumbBoxLight,
+                    product.category === 'cachecois' && styles.thumbBoxContain,
+                  ]}
                 >
                   {imgs[safeImgIdx] ? (
                     <Image
                       source={{ uri: imgs[safeImgIdx] }}
                       style={styles.thumbImg}
-                      resizeMode="cover"
+                      resizeMode={product.category === 'cachecois' ? 'contain' : 'cover'}
                     />
                   ) : null}
 
@@ -1423,6 +1427,9 @@ const styles = StyleSheet.create({
   },
   thumbBoxLight: {
     backgroundColor: '#F3F7F4',
+  },
+  thumbBoxContain: {
+    padding: 6,
   },
   thumbImg: {
     width: '100%',
