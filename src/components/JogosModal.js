@@ -19,6 +19,7 @@ import {
 } from 'lucide-react-native';
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 import ClubBadge from './ClubBadge';
+import SwipeDownSheet from './SwipeDownSheet';
 import { fetchLiveSchedule as fetchLiveUpcomingFromService } from '../services/matchesService';
 
 // Fallback inicial com jogos reais da época 2026/2027
@@ -208,7 +209,12 @@ function JogosModal({
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
-        <View style={[styles.container, !isDark && styles.containerLight]}>
+        <SwipeDownSheet
+          onDismiss={onClose}
+          isDark={isDark}
+          showHandle={false}
+          style={[styles.container, !isDark && styles.containerLight]}
+        >
           {/* Header Superior */}
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
@@ -418,7 +424,7 @@ function JogosModal({
 
             <View style={{ height: 28 }} />
           </ScrollView>
-        </View>
+        </SwipeDownSheet>
       </View>
     </Modal>
   );

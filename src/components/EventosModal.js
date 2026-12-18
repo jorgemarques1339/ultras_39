@@ -24,6 +24,7 @@ import {
   ChevronRight,
 } from 'lucide-react-native';
 import { triggerHaptic } from '../utils/haptics';
+import SwipeDownSheet from './SwipeDownSheet';
 
 const GRUPO39_INSTAGRAM_URL = 'https://www.instagram.com/ultras_grupo39';
 
@@ -85,7 +86,10 @@ function EventosModal({ visible, onClose, isDark = true }) {
       onRequestClose={onClose}
     >
       <View style={[styles.backdrop, !isDark && styles.backdropLight]}>
-        <View
+        <SwipeDownSheet
+          onDismiss={onClose}
+          isDark={isDark}
+          showHandle={false}
           style={[
             styles.sheet,
             isDark ? styles.sheetDark : styles.sheetLight,
@@ -297,7 +301,7 @@ function EventosModal({ visible, onClose, isDark = true }) {
               </Text>
             </View>
           </ScrollView>
-        </View>
+        </SwipeDownSheet>
       </View>
     </Modal>
   );

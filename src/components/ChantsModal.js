@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { X, Music, Wrench } from 'lucide-react-native';
 import { COLORS } from '../theme/colors';
+import SwipeDownSheet from './SwipeDownSheet';
 
 export default function ChantsModal({ visible, onClose, isDark = true }) {
   if (!visible) return null;
@@ -21,7 +22,13 @@ export default function ChantsModal({ visible, onClose, isDark = true }) {
       onRequestClose={onClose}
     >
       <View style={[styles.overlay, !isDark && styles.overlayLight]}>
-        <View style={[styles.container, !isDark && styles.containerLight]}>
+        <SwipeDownSheet
+          onDismiss={onClose}
+          isDark={isDark}
+          showHandle={false}
+          allowSwipeUpAnywhere={true}
+          style={[styles.container, !isDark && styles.containerLight]}
+        >
           {/* Header do Cancioneiro */}
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
@@ -61,7 +68,7 @@ export default function ChantsModal({ visible, onClose, isDark = true }) {
               </Text>
             </View>
           </View>
-        </View>
+        </SwipeDownSheet>
       </View>
     </Modal>
   );

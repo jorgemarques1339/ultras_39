@@ -22,6 +22,7 @@ import {
   Calendar,
 } from 'lucide-react-native';
 import { triggerHaptic } from '../utils/haptics';
+import SwipeDownSheet from './SwipeDownSheet';
 
 /**
  * Lista de fotografias da Galeria Grupo 39.
@@ -107,7 +108,10 @@ function GaleriaModal({ visible, onClose, isDark = true }) {
       onRequestClose={onClose}
     >
       <View style={[styles.backdrop, !isDark && styles.backdropLight]}>
-        <View
+        <SwipeDownSheet
+          onDismiss={onClose}
+          isDark={isDark}
+          showHandle={false}
           style={[
             styles.sheet,
             isDark ? styles.sheetDark : styles.sheetLight,
@@ -267,7 +271,7 @@ function GaleriaModal({ visible, onClose, isDark = true }) {
               </View>
             )}
           </ScrollView>
-        </View>
+        </SwipeDownSheet>
 
         {/* Visualizador Ecrã Inteiro estilo Apple Photos */}
         {Boolean(activePhoto) && (

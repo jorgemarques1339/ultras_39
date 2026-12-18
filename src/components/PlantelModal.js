@@ -263,13 +263,26 @@ function PlantelModal({ visible, onClose, isDark = true }) {
     return squad.filter((s) => s.group === selectedGroup);
   }, [squad, selectedGroup]);
 
+  const handleCloseOrBack = useCallback(() => {
+    triggerHaptic('light');
+    if (selectedPerson) {
+      setSelectedPerson(null);
+      return;
+    }
+    if (activeSection) {
+      setActiveSection(null);
+      return;
+    }
+    onClose && onClose();
+  }, [selectedPerson, activeSection, onClose]);
+
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleCloseOrBack}>
       <View style={styles.overlay}>
-        <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={onClose} />
-        <SwipeDownSheet onDismiss={onClose} isDark={isDark} style={[styles.card, !isDark && styles.cardLight]}>
+        <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={handleCloseOrBack} />
+        <SwipeDownSheet onDismiss={handleCloseOrBack} isDark={isDark} style={[styles.card, !isDark && styles.cardLight]}>
           <View style={[styles.header, !isDark && styles.headerLight]}>
             <View style={styles.headerLeft}>
               {activeSection ? (
@@ -321,10 +334,10 @@ function PlantelModal({ visible, onClose, isDark = true }) {
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
-                onPress={onClose}
+                onPress={handleCloseOrBack}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 accessibilityRole="button"
-                accessibilityLabel="Fechar plantel"
+                accessibilityLabel={activeSection ? 'Voltar ao menu Equipa Rio-Ave' : 'Fechar plantel'}
               >
                 <X size={18} color={isDark ? COLORS.textMuted : '#5A6E63'} />
               </TouchableOpacity>
@@ -765,8 +778,8 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                 {totalPlayers} jogadores · 2026/2027
               </Text>
             </View>
-            <TouchableOpacity style={styles.doneBtn} onPress={onClose} activeOpacity={0.85}>
-              <Text style={styles.doneBtnText}>Fechar</Text>
+            <TouchableOpacity style={styles.doneBtn} onPress={handleCloseOrBack} activeOpacity={0.85}>
+              <Text style={styles.doneBtnText}>{activeSection ? 'Voltar' : 'Fechar'}</Text>
             </TouchableOpacity>
           </View>
         </SwipeDownSheet>

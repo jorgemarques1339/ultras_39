@@ -24,6 +24,7 @@ import {
   Pin,
 } from 'lucide-react-native';
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import SwipeDownSheet from './SwipeDownSheet';
 import { useAlerts } from '../context/AlertsContext';
 import {
   isNotificationSupported,
@@ -161,7 +162,12 @@ export default function AlertasModal({
       onRequestClose={onClose}
     >
       <View style={styles.modalOverlay}>
-        <View style={[styles.modalContent, !isDark && styles.modalContentLight]}>
+        <SwipeDownSheet
+          onDismiss={onClose}
+          isDark={isDark}
+          showHandle={false}
+          style={[styles.modalContent, !isDark && styles.modalContentLight]}
+        >
           {/* Header Unificado */}
           <View style={[styles.modalHeader, !isDark && styles.modalHeaderLight]}>
             <View style={styles.headerTitleRow}>
@@ -341,7 +347,7 @@ export default function AlertasModal({
               <Text style={styles.closeFooterBtnText}>Fechar</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </SwipeDownSheet>
       </View>
     </Modal>
   );
