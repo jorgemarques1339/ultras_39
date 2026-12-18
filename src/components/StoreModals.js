@@ -31,11 +31,13 @@ import {
   Landmark,
   Banknote,
   AlertTriangle,
+  Copy,
 } from 'lucide-react-native';
 import {
   SIZES_LIST,
   SHIPPING_COST,
   FREE_SHIPPING_THRESHOLD,
+  STORE_IBAN,
   formatEuro,
   getVariantInfo,
   isVariantOutOfStock,
@@ -154,7 +156,7 @@ export const ProductDetailModal = memo(function ProductDetailModal({
               onPress={onOpenFullscreen}
               style={[
                 styles.detailMediaBox,
-                isShortScreen && { height: 205 },
+                isShortScreen && { height: 235 },
                 !isDark && styles.detailMediaBoxLight,
               ]}
             >
@@ -479,10 +481,41 @@ export const WhatsAppConfirmModal = memo(function WhatsAppConfirmModal({
   visible,
   refText,
   messageText,
+  showIbanCopy = true,
   isDark = true,
   onOpenWhatsApp,
   onClose,
 }) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!visible) setCopied(false);
+  }, [visible]);
+
+  const handleCopyIban = async () => {
+    triggerHaptic('success');
+    try {
+      if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(STORE_IBAN);
+        setCopied(true);
+        return;
+      }
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        const ta = document.createElement('textarea');
+        ta.value = STORE_IBAN;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        setCopied(true);
+        return;
+      }
+    } catch (_) {}
+    setCopied(true);
+  };
+
   if (!visible) return null;
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -498,6 +531,32 @@ export const WhatsAppConfirmModal = memo(function WhatsAppConfirmModal({
           <Text style={[styles.dialogSub, !isDark && styles.textMutedDark]}>
             {messageText}
           </Text>
+
+          {showIbanCopy && (
+            <View style={[styles.ibanCopyBox, !isDark && styles.ibanCopyBoxLight]}>
+              <Text style={[styles.ibanCopyLabel, !isDark && styles.textMutedDark]}>
+                IBAN PARA TRANSFERÊNCIA
+              </Text>
+              <Text style={[styles.ibanCopyValue, !isDark && styles.textDark]} selectable>
+                {STORE_IBAN}
+              </Text>
+              <TouchableOpacity
+                onPress={handleCopyIban}
+                style={[styles.ibanCopyBtn, copied && styles.ibanCopyBtnDone]}
+                activeOpacity={0.85}
+              >
+                {copied ? (
+                  <Check size={14} color="#FFFFFF" strokeWidth={2.8} />
+                ) : (
+                  <Copy size={14} color="#FFFFFF" />
+                )}
+                <Text style={styles.ibanCopyBtnText}>
+                  {copied ? 'IBAN Copiado!' : 'Copiar IBAN'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
           <TouchableOpacity onPress={onOpenWhatsApp} style={styles.dialogPrimaryBtn} activeOpacity={0.85}>
             <Text style={styles.dialogPrimaryBtnText}>Abrir WhatsApp Agora</Text>
           </TouchableOpacity>
@@ -722,6 +781,28 @@ export const CartCheckoutModal = memo(function CartCheckoutModal({
               </View>
             ) : step === 1 ? (
               <View style={{ gap: 12 }}>
+                {/* Aviso de Portes Grátis CTT */}
+                <View style={[styles.shippingPromoBox, !isDark && styles.shippingPromoBoxLight]}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Package size={15} color={isDark ? '#34D399' : '#00874E'} />
+                    <Text style={[styles.shippingPromoText, !isDark && styles.textDark]}>
+                      {isFreeShipping
+                        ? 'Portes Grátis CTT desbloqueados!'
+                        : `Faltam ${formatEuro(FREE_SHIPPING_THRESHOLD - subtotal)} para Portes Grátis CTT`}
+                    </Text>
+                  </View>
+                  <View style={[styles.shippingBarTrack, !isDark && styles.shippingBarTrackLight]}>
+                    <View
+                      style={[
+                        styles.shippingBarFill,
+                        {
+                          width: `${Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100))}%`,
+                        },
+                      ]}
+                    />
+                  </View>
+                </View>
+
                 {cart.map((item) => {
                   const prod = products.find((p) => p.id === item.id);
                   const maxStock = prod ? getAvailableStock(prod, item.size, stockRegistry) : Infinity;
@@ -1086,8 +1167,8 @@ const styles = StyleSheet.create({
   },
   detailMediaBox: {
     width: '100%',
-    height: 260,
-    borderRadius: 18,
+    height: 315,
+    borderRadius: 22,
     backgroundColor: '#090E0A',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.08)',
@@ -1886,6 +1967,84 @@ const styles = StyleSheet.create({
   nextBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
+    fontWeight: '800',
+  },
+  shippingPromoBox: {
+    padding: 11,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0, 168, 89, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 168, 89, 0.28)',
+    gap: 7,
+  },
+  shippingPromoBoxLight: {
+    backgroundColor: '#EFFAF3',
+    borderColor: 'rgba(0, 135, 78, 0.2)',
+  },
+  shippingPromoText: {
+    color: '#E2ECE6',
+    fontSize: 12,
+    fontWeight: '700',
+    flex: 1,
+  },
+  shippingBarTrack: {
+    height: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    overflow: 'hidden',
+  },
+  shippingBarTrackLight: {
+    backgroundColor: 'rgba(0, 135, 78, 0.14)',
+  },
+  shippingBarFill: {
+    height: '100%',
+    borderRadius: 999,
+    backgroundColor: '#10B981',
+  },
+  ibanCopyBox: {
+    width: '100%',
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(52, 211, 153, 0.28)',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  ibanCopyBoxLight: {
+    backgroundColor: '#F3F7F4',
+    borderColor: 'rgba(0, 135, 78, 0.22)',
+  },
+  ibanCopyLabel: {
+    color: '#9FB3A7',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+  },
+  ibanCopyValue: {
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontWeight: '900',
+    letterSpacing: 0.4,
+    textAlign: 'center',
+  },
+  ibanCopyBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#00874E',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    marginTop: 2,
+  },
+  ibanCopyBtnDone: {
+    backgroundColor: '#059669',
+  },
+  ibanCopyBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
     fontWeight: '800',
   },
 });

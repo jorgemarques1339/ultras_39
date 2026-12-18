@@ -9,17 +9,73 @@ export const FREE_SHIPPING_THRESHOLD = 45.0;
 export const SHIPPING_COST = 3.9;
 export const SIZES_LIST = ['S', 'M', 'L', 'XL'];
 
-export const COVER_SLIDES = [
-  'https://i.imgur.com/0ionAmih.jpg',
-  'https://i.imgur.com/YXg5grCh.jpg',
-  'https://i.imgur.com/GJAgpFkh.jpg',
-  'https://i.imgur.com/CmWzuxvh.jpg',
-  'https://i.imgur.com/2xB0qHyh.jpg',
-  'https://i.imgur.com/gymqygPh.jpg',
-  'https://i.imgur.com/emfHpAsh.jpg',
-  'https://i.imgur.com/h624m99h.jpg',
-  'https://i.imgur.com/q2nHk2j.jpeg',
+export const COVER_LOOKBOOK = [
+  {
+    image: 'https://i.imgur.com/0ionAmih.jpg',
+    productId: 'casaco-g39',
+    tag: 'DESTAQUE · POR ENCOMENDA',
+    title: 'Casaco G39',
+    subtitle: 'Acabamento premium de bancada',
+  },
+  {
+    image: 'https://i.imgur.com/YXg5grCh.jpg',
+    productId: 'casaco-g39',
+    tag: 'LOOKBOOK 26/27',
+    title: 'Casaco G39 · Costas',
+    subtitle: 'Identidade vilacondense',
+  },
+  {
+    image: 'https://i.imgur.com/GJAgpFkh.jpg',
+    productId: 'tshirt-g39',
+    tag: 'EDIÇÃO ESPECIAL',
+    title: 'T-Shirt G39',
+    subtitle: 'Algodão respirável verde & branco',
+  },
+  {
+    image: 'https://i.imgur.com/CmWzuxvh.jpg',
+    productId: 'tshirt-g39',
+    tag: 'COLEÇÃO OFICIAL',
+    title: 'T-Shirt G39 · Detalhe',
+    subtitle: 'Corte unissexo S ao XL',
+  },
+  {
+    image: 'https://i.imgur.com/2xB0qHyh.jpg',
+    productId: 'bone-g39',
+    tag: 'NOVIDADE',
+    title: 'Boné G39',
+    subtitle: 'Bordado frontal estruturado',
+  },
+  {
+    image: 'https://i.imgur.com/gymqygPh.jpg',
+    productId: 'bone-g39',
+    tag: 'ACESSÓRIOS',
+    title: 'Boné G39 · Perfil',
+    subtitle: 'Ajuste traseiro confortável',
+  },
+  {
+    image: 'https://i.imgur.com/emfHpAsh.jpg',
+    productId: 'panama-g39',
+    tag: 'BANCADA',
+    title: 'Panamá G39',
+    subtitle: 'Essencial para deslocações',
+  },
+  {
+    image: 'https://i.imgur.com/h624m99h.jpg',
+    productId: 'panama-g39',
+    tag: 'ESTILO ULTRAS',
+    title: 'Panamá G39 · Pormenor',
+    subtitle: 'Algodão leve e dobrável',
+  },
+  {
+    image: 'https://i.imgur.com/q2nHk2j.jpeg',
+    productId: 'cachecol-g39-caxinas',
+    tag: 'OBRIGATÓRIO',
+    title: 'Cachecol G39',
+    subtitle: 'Malha jacquard dupla face',
+  },
 ];
+
+export const COVER_SLIDES = COVER_LOOKBOOK.map((item) => item.image);
 
 export const INITIAL_PRODUCTS = [
   {

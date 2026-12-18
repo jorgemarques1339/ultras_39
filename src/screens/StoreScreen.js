@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, memo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Pressable,
   Image,
   RefreshControl,
+  Animated,
   Platform,
   Linking,
   useWindowDimensions,
@@ -25,7 +26,7 @@ import {
 } from 'lucide-react-native';
 import {
   INITIAL_PRODUCTS,
-  COVER_SLIDES,
+  COVER_LOOKBOOK,
   SIZES_LIST,
   FREE_SHIPPING_THRESHOLD,
   SHIPPING_COST,
@@ -46,7 +47,15 @@ import {
   WhatsAppConfirmModal,
   CartCheckoutModal,
 } from '../components/StoreModals';
+import { useAuth } from '../context/AuthContext';
 import { triggerHaptic } from '../utils/haptics';
+
+const STORE_CATEGORIES = [
+  { id: 'all', label: 'Todos' },
+  { id: 'vestuario', label: 'Vestuário' },
+  { id: 'cachecois', label: 'Cachecóis' },
+  { id: 'acessorios', label: 'Acessórios' },
+];
 
 const CART_STORAGE_KEY = '@grupo39_store_cart';
 const CUSTOMER_STORAGE_KEY = '@grupo39_store_customer';
@@ -67,7 +76,12 @@ function StoreScreen({ isDark = true, isActive = false }) {
   const isCompactPhone = width < 390;
   const isNarrowPhone = width < 350;
   const numCols = isTablet ? 3 : isNarrowPhone ? 1 : 2;
-  const heroHeight = isTablet ? 400 : isSmallScreen ? 245 : isCompactPhone ? 285 : 330;
+  const heroHeight = isTablet ? 650 : isSmallScreen ? 490 : isCompactPhone ? 550 : 610;
+  const heroWidth = isTablet ? Math.min(width, 760) : width;
+  const heroScrollRef = useRef(null);
+  const heroScrollX = useRef(new Animated.Value(0)).current;
+  const kenBurnsAnim = useRef(new Animated.Value(1)).current;
+  const cardFadeAnim = useRef(new Animated.Value(1)).current;
 
   const [stockRegistry, setStockRegistry] = useState({});
   const [productOverrides, setProductOverrides] = useState({});
@@ -84,6 +98,8 @@ function StoreScreen({ isDark = true, isActive = false }) {
     return init;
   });
 
+  const { user, isLoggedIn } = useAuth();
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [cart, setCart] = useState([]);
   const [cartHydrated, setCartHydrated] = useState(false);
   const [delivery, setDelivery] = useState('sede');
@@ -108,6 +124,7 @@ function StoreScreen({ isDark = true, isActive = false }) {
     url: '',
     refText: '',
     msgText: '',
+    showIbanCopy: true,
   });
   const [toastMsg, setToastMsg] = useState('');
 
@@ -129,10 +146,14 @@ function StoreScreen({ isDark = true, isActive = false }) {
   }, [productOverrides]);
 
   const orderedProducts = useMemo(() => {
-    return [...products].sort(
+    const filtered =
+      selectedCategory === 'all'
+        ? products
+        : products.filter((p) => p.category === selectedCategory);
+    return [...filtered].sort(
       (a, b) => getProductSortRank(a, stockRegistry) - getProductSortRank(b, stockRegistry)
     );
-  }, [products, stockRegistry]);
+  }, [products, selectedCategory, stockRegistry]);
 
   // Hidratar carrinho e dados do cliente guardados
   useEffect(() => {
@@ -168,6 +189,17 @@ function StoreScreen({ isDark = true, isActive = false }) {
     if (!cartHydrated) return;
     AsyncStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)).catch(() => {});
   }, [cart, cartHydrated]);
+
+  // Pré-preencher automaticamente nome e telemóvel do sócio autenticado
+  useEffect(() => {
+    if (!cartHydrated || !isLoggedIn || !user) return;
+    setCustomer((prev) => {
+      const nextName = prev.name.trim() ? prev.name : user.name || '';
+      const nextPhone = prev.phone.trim() ? prev.phone : user.phone || '';
+      if (nextName === prev.name && nextPhone === prev.phone) return prev;
+      return { ...prev, name: nextName, phone: nextPhone };
+    });
+  }, [cartHydrated, isLoggedIn, user]);
 
   const runStockSync = useCallback(async () => {
     try {
@@ -237,13 +269,55 @@ function StoreScreen({ isDark = true, isActive = false }) {
   }, [isActive, runStockSync]);
 
   // Slideshow Lookbook Hero
+  const goToHeroSlide = useCallback(
+    (nextIdx) => {
+      const len = COVER_LOOKBOOK.length;
+      if (len <= 0) return;
+      const safeIdx = ((nextIdx % len) + len) % len;
+      setCoverIndex(safeIdx);
+      if (heroScrollRef.current && heroWidth > 0) {
+        heroScrollRef.current.scrollTo({ x: safeIdx * heroWidth, animated: true });
+      }
+    },
+    [heroWidth]
+  );
+
   useEffect(() => {
-    if (!isActive || COVER_SLIDES.length <= 1) return undefined;
+    if (!isActive || COVER_LOOKBOOK.length <= 1) return undefined;
     const timer = setInterval(() => {
-      setCoverIndex((prev) => (prev + 1) % COVER_SLIDES.length);
-    }, 3800);
+      setCoverIndex((prev) => {
+        const next = (prev + 1) % COVER_LOOKBOOK.length;
+        if (heroScrollRef.current && heroWidth > 0) {
+          heroScrollRef.current.scrollTo({ x: next * heroWidth, animated: true });
+        }
+        return next;
+      });
+    }, 4500);
     return () => clearInterval(timer);
-  }, [isActive]);
+  }, [isActive, heroWidth]);
+
+  // Ken Burns suave + transição editorial ao trocar de slide
+  useEffect(() => {
+    if (!isActive) return undefined;
+    kenBurnsAnim.setValue(1);
+    cardFadeAnim.setValue(0.35);
+    const kb = Animated.timing(kenBurnsAnim, {
+      toValue: 1.06,
+      duration: 4400,
+      useNativeDriver: true,
+    });
+    const cf = Animated.timing(cardFadeAnim, {
+      toValue: 1,
+      duration: 320,
+      useNativeDriver: true,
+    });
+    kb.start();
+    cf.start();
+    return () => {
+      kb.stop();
+      cf.stop();
+    };
+  }, [coverIndex, isActive, kenBurnsAnim, cardFadeAnim]);
 
   const handleRefresh = useCallback(async () => {
     if (refreshing) return;
@@ -458,6 +532,7 @@ function StoreScreen({ isDark = true, isActive = false }) {
         msgText: opened
           ? 'Se o WhatsApp não abriu automaticamente, clica no botão abaixo:'
           : 'Clica no botão abaixo para abrir o WhatsApp com a tua encomenda:',
+        showIbanCopy: payment !== 'dinheiro',
       });
     },
     [cart, customer, delivery, handleOpenExternalUrl, payment, products, stockRegistry]
@@ -495,82 +570,234 @@ function StoreScreen({ isDark = true, isActive = false }) {
         }
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. LOOKBOOK HERO EDGE-TO-EDGE */}
+        {/* 1. LOOKBOOK HERO EDITORIAL (LUXO & CONTEMPORÂNEO) */}
         <View style={[styles.heroWrap, { height: heroHeight }]}>
-          <Image
-            source={{ uri: COVER_SLIDES[coverIndex] }}
-            style={styles.heroImage}
-            resizeMode="cover"
-          />
+          <Animated.ScrollView
+            ref={heroScrollRef}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            decelerationRate="fast"
+            scrollEventThrottle={16}
+            onScroll={Animated.event(
+              [{ nativeEvent: { contentOffset: { x: heroScrollX } } }],
+              { useNativeDriver: true }
+            )}
+            onMomentumScrollEnd={(e) => {
+              const offsetX = e.nativeEvent.contentOffset?.x || 0;
+              if (heroWidth > 0) {
+                const idx = Math.round(offsetX / heroWidth);
+                if (idx >= 0 && idx < COVER_LOOKBOOK.length) setCoverIndex(idx);
+              }
+            }}
+            style={StyleSheet.absoluteFill}
+          >
+            {COVER_LOOKBOOK.map((slide, idx) => {
+              const inputRange = [
+                (idx - 1) * heroWidth,
+                idx * heroWidth,
+                (idx + 1) * heroWidth,
+              ];
+              const slideScale = heroScrollX.interpolate({
+                inputRange,
+                outputRange: [0.93, 1, 0.93],
+                extrapolate: 'clamp',
+              });
+              const slideOpacity = heroScrollX.interpolate({
+                inputRange,
+                outputRange: [0.55, 1, 0.55],
+                extrapolate: 'clamp',
+              });
+              const slideParallax = heroScrollX.interpolate({
+                inputRange,
+                outputRange: [-28, 0, 28],
+                extrapolate: 'clamp',
+              });
+              return (
+                <Pressable
+                  key={idx}
+                  onPress={() => {
+                    if (slide.productId) {
+                      triggerHaptic('light');
+                      setDetailProductId(slide.productId);
+                    }
+                  }}
+                  style={{ width: heroWidth, height: heroHeight, overflow: 'hidden' }}
+                >
+                  <Animated.View
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      opacity: slideOpacity,
+                      transform: [
+                        { translateX: slideParallax },
+                        { scale: idx === coverIndex ? Animated.multiply(slideScale, kenBurnsAnim) : slideScale },
+                      ],
+                    }}
+                  >
+                    <Image
+                      source={{ uri: slide.image }}
+                      style={styles.heroImage}
+                      resizeMode="cover"
+                    />
+                  </Animated.View>
+                </Pressable>
+              );
+            })}
+          </Animated.ScrollView>
+
           <LinearGradient
             colors={[
-              'rgba(10, 14, 11, 0.16)',
-              'rgba(10, 14, 11, 0)',
-              'rgba(10, 14, 11, 0.55)',
-              'rgba(13, 17, 14, 0.94)',
+              'rgba(8, 12, 10, 0.48)',
+              'rgba(8, 12, 10, 0)',
+              'rgba(8, 12, 10, 0.42)',
+              'rgba(10, 15, 12, 0.96)',
             ]}
-            locations={[0, 0.45, 0.72, 1]}
+            locations={[0, 0.35, 0.65, 1]}
             style={StyleSheet.absoluteFill}
             pointerEvents="none"
           />
 
-          {/* Ações Sociais Topo Direito */}
-          <View style={styles.heroTopActions}>
-            <TouchableOpacity
-              onPress={() => handleOpenExternalUrl('https://www.instagram.com/ultras_grupo39')}
-              style={styles.heroActionCircle}
-              accessibilityLabel="Instagram Grupo 39"
-            >
-              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                <Rect x={2.5} y={2.5} width={19} height={19} rx={5.5} stroke="#FFFFFF" strokeWidth={2} />
-                <Circle cx={12} cy={12} r={4.2} stroke="#FFFFFF" strokeWidth={2} />
-                <Circle cx={17.5} cy={6.5} r={1.2} fill="#FFFFFF" />
-              </Svg>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => handleOpenExternalUrl('https://maps.google.com/?q=Estadio+do+Rio+Ave+FC')}
-              style={styles.heroActionCircle}
-              accessibilityLabel="Sede Grupo 39"
-            >
-              <MapPin size={18} color="#FFFFFF" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Barra Inferior Hero */}
-          <View style={[styles.heroBottomBar, isCompactPhone && { paddingHorizontal: 12, paddingVertical: 12 }]}>
-            <View style={styles.heroBrandCluster}>
-              <View style={[styles.heroAvatarRing, isCompactPhone && { width: 38, height: 38, borderRadius: 19 }]}>
-                <Image
-                  source={require('../../assets/logo_39.png')}
-                  style={styles.heroAvatarImg}
-                  resizeMode="contain"
-                />
-              </View>
-              <Text style={[styles.heroTitle, isCompactPhone && { fontSize: 15 }]}>
-                LOJA <Text style={{ color: '#34D399' }}>OFICIAL</Text>
+          {/* Topo: Coleção + Contador + Ações Sociais */}
+          <View style={styles.heroTopRow}>
+            <View style={styles.heroCollectionPill}>
+              <View style={styles.heroGoldDot} />
+              <Text style={styles.heroCollectionText}>
+                COLEÇÃO 26/27 · {String(coverIndex + 1).padStart(2, '0')}/{String(COVER_LOOKBOOK.length).padStart(2, '0')}
               </Text>
             </View>
 
-            <View style={styles.heroDotsRow}>
-              {COVER_SLIDES.map((_, idx) => (
-                <TouchableOpacity
-                  key={idx}
-                  onPress={() => setCoverIndex(idx)}
-                  hitSlop={6}
-                  style={[styles.heroDot, idx === coverIndex && styles.heroDotActive]}
-                />
-              ))}
+            <View style={styles.heroTopActions}>
+              <TouchableOpacity
+                onPress={() => handleOpenExternalUrl('https://www.instagram.com/ultras_grupo39')}
+                style={styles.heroActionCircle}
+                accessibilityLabel="Instagram Grupo 39"
+              >
+                <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
+                  <Rect x={2.5} y={2.5} width={19} height={19} rx={5.5} stroke="#FFFFFF" strokeWidth={2} />
+                  <Circle cx={12} cy={12} r={4.2} stroke="#FFFFFF" strokeWidth={2} />
+                  <Circle cx={17.5} cy={6.5} r={1.2} fill="#FFFFFF" />
+                </Svg>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => handleOpenExternalUrl('https://maps.google.com/?q=Estadio+do+Rio+Ave+FC')}
+                style={styles.heroActionCircle}
+                accessibilityLabel="Sede Grupo 39"
+              >
+                <MapPin size={17} color="#FFFFFF" />
+              </TouchableOpacity>
             </View>
           </View>
+
+          {/* Setas Laterais Glass */}
+          <TouchableOpacity
+            onPress={() => goToHeroSlide(coverIndex - 1)}
+            style={[styles.heroNavArrow, styles.heroNavLeft]}
+            accessibilityLabel="Slide anterior"
+          >
+            <ChevronLeft size={20} color="#FFFFFF" />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => goToHeroSlide(coverIndex + 1)}
+            style={[styles.heroNavArrow, styles.heroNavRight]}
+            accessibilityLabel="Slide seguinte"
+          >
+            <ChevronRight size={20} color="#FFFFFF" />
+          </TouchableOpacity>
+
+          {/* Cartão Editorial Glass no Fundo */}
+          {(() => {
+            const activeSlide = COVER_LOOKBOOK[coverIndex] || COVER_LOOKBOOK[0];
+            const linkedProd = products.find((p) => p.id === activeSlide?.productId);
+            return (
+              <View style={[styles.heroBottomBar, isCompactPhone && { paddingHorizontal: 10, paddingBottom: 10 }]}>
+                <Animated.View style={[styles.heroEditorialCard, { opacity: cardFadeAnim }]}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={styles.heroEditorialTag} numberOfLines={1}>
+                      {activeSlide?.tag || 'LOJA OFICIAL'}
+                    </Text>
+                    <Text style={[styles.heroEditorialTitle, isCompactPhone && { fontSize: 14 }]} numberOfLines={1}>
+                      {activeSlide?.title || 'Grupo 39'}
+                      {linkedProd && !linkedProd.comingSoon ? (
+                        <Text style={styles.heroEditorialPrice}> · {formatEuro(linkedProd.price)}</Text>
+                      ) : null}
+                    </Text>
+                  </View>
+
+                  {linkedProd && (
+                    <TouchableOpacity
+                      onPress={() => {
+                        triggerHaptic('light');
+                        setDetailProductId(linkedProd.id);
+                      }}
+                      activeOpacity={0.88}
+                      style={styles.heroExploreBtn}
+                    >
+                      <Text style={styles.heroExploreBtnText}>Ver</Text>
+                      <ChevronRight size={13} color="#062112" strokeWidth={2.6} />
+                    </TouchableOpacity>
+                  )}
+                </Animated.View>
+
+                <View style={styles.heroDotsRow}>
+                  {COVER_LOOKBOOK.map((_, idx) => (
+                    <TouchableOpacity
+                      key={idx}
+                      onPress={() => goToHeroSlide(idx)}
+                      hitSlop={6}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Ver foto ${idx + 1}`}
+                      style={[styles.heroDot, idx === coverIndex && styles.heroDotActive]}
+                    />
+                  ))}
+                </View>
+              </View>
+            );
+          })()}
         </View>
 
-        {/* 2. CABEÇALHO CATÁLOGO */}
-        <View style={[styles.catalogCue, isSmallScreen && { marginTop: 12, marginBottom: 10 }]}>
+        {/* 2. CABEÇALHO CATÁLOGO + FILTROS POR CATEGORIA */}
+        <View style={[styles.catalogCue, isSmallScreen && { marginTop: 12, marginBottom: 8 }]}>
           <Text style={[styles.catalogCueText, isCompactPhone && { fontSize: 16 }, !isDark && styles.textDark]}>Ver Artigos</Text>
           <View style={[styles.catalogCueArrow, isCompactPhone && { width: 26, height: 26, borderRadius: 13 }]}>
             <ChevronDown size={isCompactPhone ? 15 : 17} color="#FFFFFF" strokeWidth={2.8} />
           </View>
         </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={[styles.categoryRow, isCompactPhone && { paddingHorizontal: 10 }]}
+        >
+          {STORE_CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat.id;
+            return (
+              <TouchableOpacity
+                key={cat.id}
+                onPress={() => {
+                  triggerHaptic('light');
+                  setSelectedCategory(cat.id);
+                }}
+                activeOpacity={0.85}
+                style={[
+                  styles.categoryPill,
+                  !isDark && styles.categoryPillLight,
+                  active && styles.categoryPillActive,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.categoryPillText,
+                    !isDark && styles.textMutedDark,
+                    active && styles.categoryPillTextActive,
+                  ]}
+                >
+                  {cat.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
 
         {/* 3. GRELHA DE PRODUTOS */}
         <View style={[styles.gridWrap, isCompactPhone && { paddingHorizontal: 10, rowGap: 10 }]}>
@@ -887,6 +1114,7 @@ function StoreScreen({ isDark = true, isActive = false }) {
         visible={waConfirm.visible}
         refText={waConfirm.refText}
         messageText={waConfirm.msgText}
+        showIbanCopy={waConfirm.showIbanCopy}
         isDark={isDark}
         onOpenWhatsApp={() => {
           if (waConfirm.url) handleOpenExternalUrl(waConfirm.url);
@@ -914,86 +1142,172 @@ const styles = StyleSheet.create({
   },
   heroWrap: {
     width: '100%',
-    height: 360,
+    height: 440,
     backgroundColor: '#0A0E0B',
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
     overflow: 'hidden',
     position: 'relative',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(16, 185, 129, 0.28)',
+    borderBottomColor: 'rgba(16, 185, 129, 0.3)',
   },
   heroImage: {
     width: '100%',
     height: '100%',
   },
-  heroTopActions: {
+  heroTopRow: {
     position: 'absolute',
     top: 14,
+    left: 14,
     right: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    zIndex: 6,
+  },
+  heroCollectionPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: 'rgba(10, 16, 12, 0.62)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+    ...Platform.select({
+      web: {
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+      },
+    }),
+  },
+  heroGoldDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#34D399',
+  },
+  heroCollectionText: {
+    color: '#F1F5F9',
+    fontSize: 10.5,
+    fontWeight: '800',
+    letterSpacing: 0.9,
+  },
+  heroTopActions: {
     flexDirection: 'row',
     gap: 8,
   },
   heroActionCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(13, 17, 14, 0.62)',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(10, 16, 12, 0.62)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderColor: 'rgba(255, 255, 255, 0.22)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...Platform.select({
+      web: {
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+      },
+    }),
+  },
+  heroNavArrow: {
+    position: 'absolute',
+    top: '43%',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(10, 16, 12, 0.5)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 6,
+  },
+  heroNavLeft: {
+    left: 12,
+  },
+  heroNavRight: {
+    right: 12,
   },
   heroBottomBar: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: 10,
+    paddingHorizontal: 14,
+    paddingBottom: 12,
+    gap: 8,
+    zIndex: 6,
   },
-  heroBrandCluster: {
+  heroEditorialCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 15,
+    backgroundColor: 'rgba(10, 18, 13, 0.72)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    ...Platform.select({
+      web: {
+        backdropFilter: 'blur(18px) saturate(160%)',
+        WebkitBackdropFilter: 'blur(18px) saturate(160%)',
+        boxShadow: '0 10px 24px rgba(0, 0, 0, 0.42)',
+      },
+    }),
   },
-  heroAvatarRing: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#0D110E',
-    padding: 4,
-    borderWidth: 2,
-    borderColor: 'rgba(16, 185, 129, 0.65)',
+  heroEditorialTag: {
+    color: '#34D399',
+    fontSize: 8.5,
+    fontWeight: '800',
+    letterSpacing: 0.85,
+    textTransform: 'uppercase',
   },
-  heroAvatarImg: {
-    width: '100%',
-    height: '100%',
-  },
-  heroTitle: {
+  heroEditorialTitle: {
     color: '#FFFFFF',
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: '900',
     letterSpacing: -0.2,
+    marginTop: 1,
+  },
+  heroEditorialPrice: {
+    color: '#A7F3D0',
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
+  heroExploreBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: '#34D399',
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 999,
+  },
+  heroExploreBtnText: {
+    color: '#062112',
+    fontSize: 11,
+    fontWeight: '900',
   },
   heroDotsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingBottom: 4,
+    justifyContent: 'center',
+    gap: 6,
   },
   heroDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.4)',
+    width: 14,
+    height: 3.5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255, 255, 255, 0.28)',
   },
   heroDotActive: {
-    width: 20,
+    width: 28,
     backgroundColor: '#34D399',
   },
   catalogCue: {
@@ -1016,6 +1330,40 @@ const styles = StyleSheet.create({
     backgroundColor: '#00A859',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  categoryRow: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    paddingBottom: 12,
+    gap: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  categoryPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 999,
+    backgroundColor: '#121E17',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  categoryPillLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 135, 78, 0.18)',
+  },
+  categoryPillActive: {
+    backgroundColor: '#00A859',
+    borderColor: '#34D399',
+  },
+  categoryPillText: {
+    color: '#CBD5E1',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  categoryPillTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '800',
   },
   gridWrap: {
     paddingHorizontal: 14,
