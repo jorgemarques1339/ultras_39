@@ -102,7 +102,12 @@ function parseEquipaTecnica(html: string) {
 
   for (const m of slice.matchAll(/<a[^>]*href="\/treinador\/[^"]+"[^>]*>([\s\S]*?)<\/a>/gi)) {
     const rawName = stripTags(m[1]);
-    if (rawName && rawName.length > 2 && !staff.some((s) => s.name === rawName)) {
+    if (
+      rawName &&
+      rawName.length > 2 &&
+      !/sotiris/i.test(rawName) &&
+      !staff.some((s) => s.name === rawName)
+    ) {
       const ctx = stripTags(slice.slice(Math.max(0, (m.index || 0) - 40), (m.index || 0) + 220));
       let role = 'Equipa Técnica';
       if (/Treinador guarda-redes/i.test(ctx)) role = 'Treinador de Guarda-Redes';
@@ -117,48 +122,56 @@ function parseEquipaTecnica(html: string) {
 }
 
 function parseSquad(html: string) {
-  const sections: Array<[string, string]> = [
-    ['Guarda Redes', 'GR'],
-    ['Defesa', 'DEF'],
-    ['Médio', 'MED'],
-    ['Avançado', 'AVA'],
+  const sections: Array<[string, string, string]> = [
+    ['Guarda Redes', 'Guarda-Redes', 'GR'],
+    ['Defesa', 'Defesas', 'DEF'],
+    ['Médio', 'Médios', 'MED'],
+    ['Avançado', 'Avançados', 'AVA'],
   ];
 
-  const players: Array<{
-    number: string;
-    name: string;
-    pos: string;
-    age: string;
-    marketValue: string;
-    photo: string | null;
-  }> = [];
+  const grouped: Array<{ group: string; players: any[] }> = [];
 
   for (let i = 0; i < sections.length; i += 1) {
-    const [heading, posCode] = sections[i];
-    const start = html.indexOf(heading);
+    const [heading, groupLabel, posCode] = sections[i];
+    const start = html.indexOf(`${heading}</div>`);
     if (start === -1) continue;
-    const nextHeading = i + 1 < sections.length ? html.indexOf(sections[i + 1][0], start + 10) : html.indexOf('Top Jogos', start);
-    const block = html.slice(start, nextHeading !== -1 ? nextHeading : start + 18000);
-
-    for (const m of block.matchAll(/<div class="staff"[\s\S]*?<\/div>\s*<\/div>/gi)) {
-      const chunk = m[0];
-      const photoMatch = chunk.match(/url\('([^']+)'\)/i);
-      const text = stripTags(chunk);
-      const numMatch = text.match(/^(\d{1,2})\s+(.+?)\s+(\d{2})\s+anos(?:\s*-\s*([^\n]+))?/i);
-      if (numMatch) {
-        players.push({
-          number: numMatch[1],
-          name: numMatch[2].trim(),
+    const nextHeading =
+      i + 1 < sections.length
+        ? html.indexOf(`${sections[i + 1][0]}</div>`, start + 10)
+        : html.indexOf('Top Jogos', start);
+    const block = html.slice(start, nextHeading !== -1 ? nextHeading : start + 30000);
+    const chunks = block.split('<div class="staff">').slice(1);
+    const players = chunks
+      .map((chunk) => {
+        const numM = chunk.match(/<div class="number">([^<]*)<\/div>/i);
+        const photoM = chunk.match(/background-image:\s*url\('([^']+)'\)/i);
+        const natM = chunk.match(/<a title="([^"]+)" href="\/pais\//i);
+        const nameM = chunk.match(/<a href="\/jogador\/[^"]+">([^<]+)<\/a>/i);
+        const ageM = chunk.match(/<span>(\d{2}\s+anos[^<]*)<\/span>/i);
+        if (!nameM) return null;
+        const name = decodeEntities(nameM[1]);
+        return {
+          id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          number: numM && numM[1].trim() ? numM[1].trim() : '-',
+          name,
+          nat: natM ? decodeEntities(natM[1]) : 'Portugal',
+          age: ageM ? decodeEntities(ageM[1]).split('-')[0].trim() : '',
+          marketValue:
+            ageM && ageM[1].includes('-')
+              ? decodeEntities(ageM[1].split('-').slice(1).join('-'))
+              : '',
           pos: posCode,
-          age: `${numMatch[3]} anos`,
-          marketValue: numMatch[4]?.trim() || '',
-          photo: photoMatch ? photoMatch[1] : null,
-        });
-      }
+          photo: photoM ? photoM[1] : null,
+        };
+      })
+      .filter(Boolean);
+
+    if (players.length > 0) {
+      grouped.push({ group: groupLabel, players });
     }
   }
 
-  return players;
+  return grouped;
 }
 
 Deno.serve(async (req) => {

@@ -10,7 +10,6 @@ export const ZEROZERO_TEAM_URL = 'https://www.zerozero.pt/equipa/rio-ave/31';
 
 export const STAFF_PHOTOS = {
   'vasco seabra': 'https://cdn-img.staticzz.com/img/treinadores/841/15841_pri__20260808161906_vasco_seabra.png',
-  'sotiris sylaidopoulos': 'https://cdn-img.staticzz.com/img/treinadores/619/47619_pri__20260812121445_sotiris_sylaidopoulos.jpg',
   'augusto gama': 'https://cdn-img.staticzz.com/img/treinadores/756/2756_pri__20251217201821_augusto_gama.jpg',
   'claudio botelho': 'https://cdn-img.staticzz.com/img/treinadores/772/32772_pri__20260808150745_claudio_botelho.png',
   'nuno diogo': 'https://cdn-img.staticzz.com/img/treinadores/824/38824_pri__20260808160042_nuno_diogo.png',
@@ -33,7 +32,6 @@ export function getStaffPhoto(name) {
 export const ZEROZERO_FALLBACK = {
   equipaTecnica: [
     { name: 'Vasco Seabra', role: 'Treinador Principal', age: '43 anos', nat: 'Portugal', photo: STAFF_PHOTOS['vasco seabra'] },
-    { name: 'Sotiris Sylaidopoulos', role: 'Treinador', age: '47 anos', nat: 'Grécia', photo: STAFF_PHOTOS['sotiris sylaidopoulos'] },
     { name: 'Augusto Gama', role: 'Treinador-Adjunto', nat: 'Portugal', photo: STAFF_PHOTOS['augusto gama'] },
     { name: 'Cláudio Botelho', role: 'Treinador-Adjunto', nat: 'Portugal', photo: STAFF_PHOTOS['claudio botelho'] },
     { name: 'Nuno Diogo', role: 'Treinador-Adjunto', nat: 'Portugal', photo: STAFF_PHOTOS['nuno diogo'] },
@@ -168,15 +166,22 @@ export async function fetchRioAveZeroZeroData(force = false) {
     source: ZEROZERO_TEAM_URL,
     isLiveZeroZero: Boolean(zzLive),
     fetchedAt: zzLive?.fetchedAt || new Date().toISOString(),
-    plantel: Array.isArray(roster) && roster.length > 0 ? roster : zzLive?.plantel || [],
+    plantel:
+      Array.isArray(zzLive?.plantel) && zzLive.plantel.length > 0
+        ? zzLive.plantel
+        : Array.isArray(roster) && roster.length > 0
+        ? roster
+        : [],
     equipaTecnica: (
       Array.isArray(zzLive?.equipaTecnica) && zzLive.equipaTecnica.length > 0
         ? zzLive.equipaTecnica
         : ZEROZERO_FALLBACK.equipaTecnica
-    ).map((st) => ({
-      ...st,
-      photo: st.photo || getStaffPhoto(st.name),
-    })),
+    )
+      .filter((st) => !String(st.name || '').toLowerCase().includes('sotiris'))
+      .map((st) => ({
+        ...st,
+        photo: st.photo || getStaffPhoto(st.name),
+      })),
     osTop: {
       topJogos:
         Array.isArray(zzLive?.osTop?.topJogos) && zzLive.osTop.topJogos.length > 0
