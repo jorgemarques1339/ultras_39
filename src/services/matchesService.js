@@ -536,6 +536,8 @@ export async function fetchLigaStandings(force = false) {
       v: Number(statsMap.wins?.value ?? 0),
       e: Number(statsMap.ties?.value ?? 0),
       d: Number(statsMap.losses?.value ?? 0),
+      gm: Number(statsMap.pointsFor?.value ?? 0),
+      gs: Number(statsMap.pointsAgainst?.value ?? 0),
       dg: statsMap.pointDifferential?.displayValue ?? '0',
       pts: Number(statsMap.points?.value ?? 0),
       zone,

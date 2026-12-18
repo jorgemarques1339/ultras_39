@@ -146,7 +146,7 @@ export function AlertsProvider({ children }) {
 
   const refreshAlerts = useCallback(async () => {
     const remote = await fetchActiveAlerts();
-    if (Array.isArray(remote) && remote.length > 0) {
+    if (Array.isArray(remote)) {
       setRawAlerts(remote);
     }
   }, []);
@@ -157,15 +157,23 @@ export function AlertsProvider({ children }) {
     const appStateSub = AppState.addEventListener('change', (state) => {
       if (state === 'active') refreshAlerts();
     });
-    const onWebFocus = () => refreshAlerts();
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      window.addEventListener('focus', onWebFocus);
+    const onWebVisibleOrFocus = () => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        refreshAlerts();
+      }
+    };
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onWebVisibleOrFocus);
+      window.addEventListener('focus', onWebVisibleOrFocus);
+      window.addEventListener('pageshow', onWebVisibleOrFocus);
     }
     return () => {
       clearInterval(timer);
       appStateSub?.remove?.();
-      if (Platform.OS === 'web' && typeof window !== 'undefined') {
-        window.removeEventListener('focus', onWebFocus);
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onWebVisibleOrFocus);
+        window.removeEventListener('focus', onWebVisibleOrFocus);
+        window.removeEventListener('pageshow', onWebVisibleOrFocus);
       }
     };
   }, [refreshAlerts]);

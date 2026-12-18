@@ -1,5 +1,5 @@
 import React from 'react';
-import Svg, { Path, Rect, Circle } from 'react-native-svg';
+import Svg, { Path, Rect, Circle, Line } from 'react-native-svg';
 
 export function RioAveTrophyIcon({ size = 22 }) {
   return (
@@ -116,6 +116,107 @@ export function RioAveEventsIcon({ size = 22 }) {
       <Rect x="17" y="41" width="7" height="6" rx="1.8" fill="#D1F2E0" stroke="#008751" strokeWidth="1.4" />
       <Rect x="28.5" y="41" width="7" height="6" rx="1.8" fill="#FACC15" stroke="#008751" strokeWidth="1.4" />
       <Rect x="40" y="41" width="7" height="6" rx="1.8" fill="#D1F2E0" stroke="#008751" strokeWidth="1.4" />
+    </Svg>
+  );
+}
+
+export function RioAveSquadIcon({ size = 28 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+      {/* Camisola listada verde e branca do Rio Ave */}
+      <Path
+        d="M22 12 L10 18 L14 29 L20 27 V52 H44 V27 L50 29 L54 18 L42 12 C40 16, 24 16, 22 12 Z"
+        fill="#FFFFFF"
+        stroke="#008751"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      {/* Listas verticais verdes Rio Ave */}
+      <Rect x="23" y="15.5" width="5.5" height="35" fill="#008751" />
+      <Rect x="35.5" y="15.5" width="5.5" height="35" fill="#008751" />
+      {/* Mangas verdes */}
+      <Path d="M12.5 18 L18.5 15 L20 25.5 L15 27.5 Z" fill="#008751" />
+      <Path d="M51.5 18 L45.5 15 L44 25.5 L49 27.5 Z" fill="#008751" />
+      {/* Gola verde escura */}
+      <Path
+        d="M22 12 C24.5 17.5, 39.5 17.5, 42 12"
+        stroke="#005D35"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      {/* Escudo dourado no peito */}
+      <Circle cx="37.5" cy="25.5" r="4" fill="#FACC15" stroke="#005D35" strokeWidth="1.6" />
+    </Svg>
+  );
+}
+
+export function RioAveStatsIcon({ size = 28 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+      {/* Cartão base */}
+      <Rect
+        x="10"
+        y="12"
+        width="44"
+        height="40"
+        rx="8"
+        fill="#FFFFFF"
+        stroke="#008751"
+        strokeWidth="2.6"
+      />
+      {/* Faixa superior verde */}
+      <Path
+        d="M11 20 C11 16.1, 14.1 13, 18 13 H46 C49.9 13, 53 16.1, 53 20 V22 H11 Z"
+        fill="#008751"
+      />
+      {/* Barras de estatística */}
+      <Rect x="17" y="34" width="7" height="12" rx="2" fill="#D1F2E0" stroke="#008751" strokeWidth="1.6" />
+      <Rect x="28.5" y="28" width="7" height="18" rx="2" fill="#00B368" stroke="#008751" strokeWidth="1.6" />
+      <Rect x="40" y="24" width="7" height="22" rx="2" fill="#008751" stroke="#005D35" strokeWidth="1.6" />
+      {/* Linha de tendência e destaque dourado */}
+      <Path
+        d="M18 30 L31 24 L43.5 19.5"
+        stroke="#005D35"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx="43.5" cy="19.5" r="3" fill="#FACC15" stroke="#005D35" strokeWidth="1.4" />
+    </Svg>
+  );
+}
+
+export function RioAveStaffIcon({ size = 28 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+      {/* Prancheta tática */}
+      <Rect
+        x="12"
+        y="13"
+        width="40"
+        height="42"
+        rx="7"
+        fill="#FFFFFF"
+        stroke="#008751"
+        strokeWidth="2.6"
+      />
+      {/* Clipe superior */}
+      <Rect x="23" y="8" width="18" height="8" rx="3" fill="#008751" stroke="#005D35" strokeWidth="2" />
+      <Circle cx="32" cy="12" r="1.8" fill="#FACC15" />
+      {/* Campo tático verde dentro da prancheta */}
+      <Rect x="17" y="20" width="30" height="29" rx="4" fill="#E6F7EE" stroke="#008751" strokeWidth="1.8" />
+      <Line x1="17" y1="34.5" x2="47" y2="34.5" stroke="#008751" strokeWidth="1.5" />
+      <Circle cx="32" cy="34.5" r="4.5" stroke="#008751" strokeWidth="1.5" fill="none" />
+      {/* Símbolos táticos X e O + seta */}
+      <Circle cx="24" cy="27" r="2.6" fill="#008751" />
+      <Circle cx="40" cy="41.5" r="2.6" fill="#FACC15" stroke="#005D35" strokeWidth="1.3" />
+      <Path
+        d="M26 28.5 C31 31, 34 35, 37.5 39"
+        stroke="#005D35"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeDasharray="2.5 2.5"
+      />
     </Svg>
   );
 }

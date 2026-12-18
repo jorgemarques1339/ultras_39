@@ -37,6 +37,7 @@ import {
   fetchLigaStandings,
   OFFICIAL_PLAYER_PHOTOS,
 } from '../services/matchesService';
+import { fetchRioAveZeroZeroData } from '../services/zerozeroService';
 import ClubBadge from '../components/ClubBadge';
 import JogosModal from '../components/JogosModal';
 import ResultadoModal from '../components/ResultadoModal';
@@ -143,6 +144,8 @@ function HomeScreen({
             }
           })
           .catch(() => {}),
+
+        fetchRioAveZeroZeroData(force).catch(() => {}),
       ]);
     };
 

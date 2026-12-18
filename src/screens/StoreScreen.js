@@ -10,6 +10,7 @@ import {
   RefreshControl,
   Animated,
   Platform,
+  AppState,
   Linking,
   useWindowDimensions,
 } from 'react-native';
@@ -263,9 +264,30 @@ function StoreScreen({ isDark = true, isActive = false }) {
   }, [showToast]);
 
   useEffect(() => {
-    if (isActive) {
-      runStockSync();
+    if (!isActive) return undefined;
+    runStockSync();
+
+    const appStateSub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') runStockSync();
+    });
+    const onWebVisibleOrFocus = () => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        runStockSync();
+      }
+    };
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onWebVisibleOrFocus);
+      window.addEventListener('focus', onWebVisibleOrFocus);
+      window.addEventListener('pageshow', onWebVisibleOrFocus);
     }
+    return () => {
+      appStateSub?.remove?.();
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onWebVisibleOrFocus);
+        window.removeEventListener('focus', onWebVisibleOrFocus);
+        window.removeEventListener('pageshow', onWebVisibleOrFocus);
+      }
+    };
   }, [isActive, runStockSync]);
 
   // Slideshow Lookbook Hero

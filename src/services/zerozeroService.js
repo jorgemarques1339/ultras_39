@@ -162,6 +162,20 @@ export async function fetchRioAveZeroZeroData(force = false) {
     ? standings.find((row) => String(row.team || '').toLowerCase().includes('rio ave')) || null
     : null;
 
+  const normalizedLiga = rioAveStanding
+    ? {
+        pos: rioAveStanding.pos ?? '—',
+        pts: rioAveStanding.pts ?? 0,
+        played: rioAveStanding.j ?? rioAveStanding.played ?? 0,
+        wins: rioAveStanding.v ?? rioAveStanding.wins ?? 0,
+        draws: rioAveStanding.e ?? rioAveStanding.draws ?? 0,
+        losses: rioAveStanding.d ?? rioAveStanding.losses ?? 0,
+        gf: rioAveStanding.gm ?? rioAveStanding.gf ?? 0,
+        ga: rioAveStanding.gs ?? rioAveStanding.ga ?? 0,
+        gd: rioAveStanding.dg ?? rioAveStanding.gd ?? '0',
+      }
+    : null;
+
   const result = {
     source: ZEROZERO_TEAM_URL,
     isLiveZeroZero: Boolean(zzLive),
@@ -193,7 +207,7 @@ export async function fetchRioAveZeroZeroData(force = false) {
           : ZEROZERO_FALLBACK.osTop.topGolos,
     },
     estatistica: {
-      liga: rioAveStanding,
+      liga: normalizedLiga,
       medias:
         Array.isArray(zzLive?.estatistica?.medias) && zzLive.estatistica.medias.length > 0
           ? zzLive.estatistica.medias

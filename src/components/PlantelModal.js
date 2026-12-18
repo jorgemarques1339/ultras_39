@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { X, Users, Shield, RefreshCw, WifiOff, Trophy, BarChart3, Award, ExternalLink, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react-native';
-import Svg, { Path, Rect, Defs, ClipPath, G } from 'react-native-svg';
+import Svg, { Path, Rect, Defs, ClipPath, G, Circle } from 'react-native-svg';
 import { COLORS } from '../theme/colors';
 import { OFFICIAL_PLAYER_PHOTOS } from '../services/matchesService';
 import {
@@ -24,7 +24,16 @@ import {
 } from '../services/zerozeroService';
 import ClubBadge from './ClubBadge';
 import SwipeDownSheet from './SwipeDownSheet';
+import {
+  RioAveSquadIcon,
+  RioAveTrophyIcon,
+  RioAveStatsIcon,
+  RioAveStaffIcon,
+} from './QuickShortcutsIcons';
 import { triggerHaptic } from '../utils/haptics';
+
+const STADIUM_IMAGE_URL =
+  'https://cdn-img.staticzz.com/img/estadios/201/347201_estadio_do_rio_ave_futebol_clube_arcos_.jpg.jpg';
 
 const getOfficialPhoto = (name) => {
   const key = String(name || '')
@@ -314,9 +323,6 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                     ? 'Equipa Técnica'
                     : 'Equipa Rio-Ave'}
                 </Text>
-                <Text style={[styles.subtitle, !isDark && styles.textMutedDark]} maxFontSizeMultiplier={1.2}>
-                  zerozero.pt · Época 2026/2027
-                </Text>
               </View>
             </View>
             <View style={styles.headerRightActions}>
@@ -400,122 +406,172 @@ function PlantelModal({ visible, onClose, isDark = true }) {
             removeClippedSubviews={Platform.OS !== 'web'}
           >
             {activeSection === null && (
-              <View style={styles.bentoGrid}>
-                {[
-                  {
-                    id: 'plantel',
-                    title: 'Plantel',
-                    sub: 'Guarda-Redes, Defesas, Médios e Avançados',
-                    badge: `${totalPlayers}`,
-                    Icon: Users,
-                    accent: '#34D399',
-                    gradDark: ['rgba(16, 48, 30, 0.95)', 'rgba(13, 24, 18, 0.98)'],
-                    gradLight: ['#ECFDF5', '#FFFFFF'],
-                    borderDark: 'rgba(52, 211, 153, 0.35)',
-                  },
-                  {
-                    id: 'top',
-                    title: 'Os Top',
-                    sub: 'Top Jogos e Top Golos da época 26/27',
-                    badge: 'TOP',
-                    Icon: Trophy,
-                    accent: '#FBBF24',
-                    gradDark: ['rgba(46, 34, 14, 0.95)', 'rgba(16, 20, 17, 0.98)'],
-                    gradLight: ['#FFFBEB', '#FFFFFF'],
-                    borderDark: 'rgba(251, 191, 36, 0.38)',
-                  },
-                  {
-                    id: 'stats',
-                    title: 'Estatísticas',
-                    sub: 'Liga Betclic, Médias e Dados do Clube',
-                    badge: '26/27',
-                    Icon: BarChart3,
-                    accent: '#38BDF8',
-                    gradDark: ['rgba(14, 34, 48, 0.95)', 'rgba(13, 20, 22, 0.98)'],
-                    gradLight: ['#F0F9FF', '#FFFFFF'],
-                    borderDark: 'rgba(56, 189, 248, 0.35)',
-                  },
-                  {
-                    id: 'staff',
-                    title: 'Equipa Técnica',
-                    sub: 'Treinador Principal e Staff Técnico',
-                    badge: `${equipaTecnica.length}`,
-                    Icon: Shield,
-                    accent: '#A78BFA',
-                    gradDark: ['rgba(30, 24, 52, 0.95)', 'rgba(15, 18, 22, 0.98)'],
-                    gradLight: ['#F5F3FF', '#FFFFFF'],
-                    borderDark: 'rgba(167, 139, 250, 0.35)',
-                  },
-                ].map((opt) => {
-                  const OptIcon = opt.Icon;
-                  return (
-                    <TouchableOpacity
-                      key={opt.id}
-                      onPress={() => {
-                        triggerHaptic('light');
-                        setActiveSection(opt.id);
-                      }}
-                      activeOpacity={0.85}
-                      style={styles.bentoCardWrap}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Abrir ${opt.title}`}
-                    >
-                      <LinearGradient
-                        colors={isDark ? opt.gradDark : opt.gradLight}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={[
-                          styles.bentoCard,
-                          { borderColor: isDark ? opt.borderDark : 'rgba(0, 135, 81, 0.16)' },
-                        ]}
+              <>
+                <View style={styles.bentoGrid}>
+                  {[
+                    {
+                      id: 'plantel',
+                      title: 'Plantel',
+                      sub: 'Guarda-Redes, Defesas, Médios e Avançados',
+                      badge: `${totalPlayers}`,
+                      Icon: RioAveSquadIcon,
+                      accent: '#34D399',
+                      gradDark: ['rgba(16, 48, 30, 0.95)', 'rgba(13, 24, 18, 0.98)'],
+                      gradLight: ['#ECFDF5', '#FFFFFF'],
+                      borderDark: 'rgba(52, 211, 153, 0.35)',
+                    },
+                    {
+                      id: 'top',
+                      title: 'Os Top',
+                      sub: 'Top Jogos e Top Golos da época 26/27',
+                      badge: 'TOP',
+                      Icon: RioAveTrophyIcon,
+                      accent: '#FBBF24',
+                      gradDark: ['rgba(46, 34, 14, 0.95)', 'rgba(16, 20, 17, 0.98)'],
+                      gradLight: ['#FFFBEB', '#FFFFFF'],
+                      borderDark: 'rgba(251, 191, 36, 0.38)',
+                    },
+                    {
+                      id: 'stats',
+                      title: 'Estatísticas',
+                      sub: 'Liga Betclic, Médias e Dados do Clube',
+                      badge: '26/27',
+                      Icon: RioAveStatsIcon,
+                      accent: '#38BDF8',
+                      gradDark: ['rgba(14, 34, 48, 0.95)', 'rgba(13, 20, 22, 0.98)'],
+                      gradLight: ['#F0F9FF', '#FFFFFF'],
+                      borderDark: 'rgba(56, 189, 248, 0.35)',
+                    },
+                    {
+                      id: 'staff',
+                      title: 'Equipa Técnica',
+                      sub: 'Treinador Principal e Staff Técnico',
+                      badge: `${equipaTecnica.length}`,
+                      Icon: RioAveStaffIcon,
+                      accent: '#A78BFA',
+                      gradDark: ['rgba(30, 24, 52, 0.95)', 'rgba(15, 18, 22, 0.98)'],
+                      gradLight: ['#F5F3FF', '#FFFFFF'],
+                      borderDark: 'rgba(167, 139, 250, 0.35)',
+                    },
+                  ].map((opt) => {
+                    const OptIcon = opt.Icon;
+                    return (
+                      <TouchableOpacity
+                        key={opt.id}
+                        onPress={() => {
+                          triggerHaptic('light');
+                          setActiveSection(opt.id);
+                        }}
+                        activeOpacity={0.85}
+                        style={styles.bentoCardWrap}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Abrir ${opt.title}`}
                       >
-                        <View style={styles.bentoTopRow}>
-                          <View
-                            style={[
-                              styles.bentoIconWrap,
-                              {
-                                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#E8F7F0',
-                                borderColor: isDark ? opt.borderDark : 'rgba(0, 135, 81, 0.2)',
-                              },
-                            ]}
-                          >
-                            <OptIcon size={21} color={isDark ? opt.accent : '#008751'} strokeWidth={2.2} />
+                        <View
+                          style={[
+                            styles.bentoCard,
+                            !isDark && styles.bentoCardLight,
+                          ]}
+                        >
+                          <View style={styles.bentoTopRow}>
+                            <View
+                              style={[
+                                styles.bentoIconWrap,
+                                !isDark && styles.bentoIconWrapLight,
+                              ]}
+                            >
+                              <OptIcon size={34} />
+                            </View>
+                            <View
+                              style={[
+                                styles.bentoCountPill,
+                                {
+                                  backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#EDF5F0',
+                                  borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 135, 81, 0.18)',
+                                },
+                              ]}
+                            >
+                              <Text style={[styles.bentoCountText, { color: isDark ? opt.accent : '#008751' }]}>
+                                {opt.badge}
+                              </Text>
+                            </View>
                           </View>
-                          <View
-                            style={[
-                              styles.bentoCountPill,
-                              {
-                                backgroundColor: isDark ? 'rgba(255, 255, 255, 0.08)' : '#EDF5F0',
-                                borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 135, 81, 0.18)',
-                              },
-                            ]}
-                          >
-                            <Text style={[styles.bentoCountText, { color: isDark ? opt.accent : '#008751' }]}>
-                              {opt.badge}
+
+                          <View style={styles.bentoBody}>
+                            <Text style={[styles.bentoTitle, !isDark && styles.textDark]} numberOfLines={1}>
+                              {opt.title}
                             </Text>
                           </View>
-                        </View>
 
-                        <View style={styles.bentoBody}>
-                          <Text style={[styles.bentoTitle, !isDark && styles.textDark]} numberOfLines={1}>
-                            {opt.title}
-                          </Text>
-                          <Text style={[styles.bentoSub, !isDark && styles.textMutedDark]} numberOfLines={2}>
-                            {opt.sub}
-                          </Text>
+                          <View style={styles.bentoFooter}>
+                            <Text style={[styles.bentoOpenText, { color: isDark ? opt.accent : '#008751' }]}>
+                              Explorar
+                            </Text>
+                            <ArrowUpRight size={14} color={isDark ? opt.accent : '#008751'} strokeWidth={2.4} />
+                          </View>
                         </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
 
-                        <View style={styles.bentoFooter}>
-                          <Text style={[styles.bentoOpenText, { color: isDark ? opt.accent : '#008751' }]}>
-                            Explorar
-                          </Text>
-                          <ArrowUpRight size={14} color={isDark ? opt.accent : '#008751'} strokeWidth={2.4} />
+                {/* Cartão Estádio do Rio Ave FC (Arcos) */}
+                <View style={[styles.stadiumOuterCard, !isDark && styles.stadiumOuterCardLight]}>
+                  <View style={styles.stadiumTopHeader}>
+                    <View style={styles.stadiumTopAccent} />
+                    <Text style={[styles.stadiumSectionLabel, !isDark && styles.textDark]}>
+                      ESTÁDIO
+                    </Text>
+                  </View>
+
+                  <View style={styles.stadiumImageWrap}>
+                    <Image
+                      source={{ uri: STADIUM_IMAGE_URL }}
+                      style={StyleSheet.absoluteFill}
+                      resizeMode="cover"
+                    />
+                    <LinearGradient
+                      colors={[
+                        'rgba(0, 0, 0, 0.08)',
+                        'rgba(8, 14, 11, 0.52)',
+                        'rgba(8, 14, 11, 0.96)',
+                      ]}
+                      locations={[0, 0.45, 1]}
+                      style={StyleSheet.absoluteFill}
+                    />
+
+                    <View style={styles.stadiumOverlayContent}>
+                      <Text style={styles.stadiumTitle}>
+                        Estádio do Rio Ave FC (Arcos)
+                      </Text>
+
+                      <View style={styles.stadiumLocationRow}>
+                        <Svg width={18} height={12} viewBox="0 0 18 12" style={styles.ptFlag}>
+                          <Rect x="0" y="0" width="7" height="12" rx="1" fill="#006600" />
+                          <Rect x="7" y="0" width="11" height="12" rx="1" fill="#D52B1E" />
+                          <Circle cx="7" cy="6" r="2.2" fill="#FFCC00" />
+                        </Svg>
+                        <Text style={styles.stadiumLocationText}>Vila do Conde</Text>
+                      </View>
+
+                      <View style={styles.stadiumMetaRow}>
+                        <View style={styles.stadiumMetaCol}>
+                          <Text style={styles.stadiumMetaLabel}>LOTAÇÃO</Text>
+                          <Text style={styles.stadiumMetaValue}>5300</Text>
                         </View>
-                      </LinearGradient>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+                        <View style={styles.stadiumMetaCol}>
+                          <Text style={styles.stadiumMetaLabel}>MEDIDAS</Text>
+                          <Text style={styles.stadiumMetaValue}>105x68</Text>
+                        </View>
+                        <View style={styles.stadiumMetaCol}>
+                          <Text style={styles.stadiumMetaLabel}>INAUGURAÇÃO</Text>
+                          <Text style={styles.stadiumMetaValue}>1984</Text>
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </>
             )}
 
             {activeSection === 'plantel' && (
@@ -701,14 +757,17 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                     </View>
                     <View style={styles.statsGrid}>
                       {[
-                        { label: 'Posição', value: `${estatistica.liga.pos}º` },
-                        { label: 'Pontos', value: String(estatistica.liga.pts) },
-                        { label: 'Jogos', value: String(estatistica.liga.played) },
-                        { label: 'Vitórias', value: String(estatistica.liga.wins) },
-                        { label: 'Empates', value: String(estatistica.liga.draws) },
-                        { label: 'Derrotas', value: String(estatistica.liga.losses) },
-                        { label: 'Golos', value: `${estatistica.liga.gf}:${estatistica.liga.ga}` },
-                        { label: 'Diferença', value: String(estatistica.liga.gd) },
+                        { label: 'Posição', value: estatistica.liga.pos != null ? `${estatistica.liga.pos}º` : '—' },
+                        { label: 'Pontos', value: String(estatistica.liga.pts ?? 0) },
+                        { label: 'Jogos', value: String(estatistica.liga.played ?? estatistica.liga.j ?? 0) },
+                        { label: 'Vitórias', value: String(estatistica.liga.wins ?? estatistica.liga.v ?? 0) },
+                        { label: 'Empates', value: String(estatistica.liga.draws ?? estatistica.liga.e ?? 0) },
+                        { label: 'Derrotas', value: String(estatistica.liga.losses ?? estatistica.liga.d ?? 0) },
+                        {
+                          label: 'Golos',
+                          value: `${estatistica.liga.gf ?? estatistica.liga.gm ?? 0}:${estatistica.liga.ga ?? estatistica.liga.gs ?? 0}`,
+                        },
+                        { label: 'Diferença', value: String(estatistica.liga.gd ?? estatistica.liga.dg ?? '0') },
                       ].map((st) => (
                         <View key={st.label} style={[styles.statBox, !isDark && styles.statBoxLight]}>
                           <Text style={[styles.statBoxVal, !isDark && styles.textDark]}>{st.value}</Text>
@@ -770,18 +829,6 @@ function PlantelModal({ visible, onClose, isDark = true }) {
               </>
             )}
           </ScrollView>
-
-          <View style={[styles.footer, !isDark && styles.footerLight]}>
-            <View style={styles.footerInfo}>
-              <Users size={13} color={isDark ? '#8FA89B' : '#556A5E'} />
-              <Text style={[styles.footerInfoText, !isDark && styles.textMutedDark]}>
-                {totalPlayers} jogadores · 2026/2027
-              </Text>
-            </View>
-            <TouchableOpacity style={styles.doneBtn} onPress={handleCloseOrBack} activeOpacity={0.85}>
-              <Text style={styles.doneBtnText}>{activeSection ? 'Voltar' : 'Fechar'}</Text>
-            </TouchableOpacity>
-          </View>
         </SwipeDownSheet>
 
         {/* Modal de Ficha do Jogador / Elemento */}
@@ -1421,11 +1468,29 @@ const styles = StyleSheet.create({
   },
   bentoCard: {
     padding: 15,
-    borderRadius: 20,
-    borderWidth: 1,
-    minHeight: 152,
+    borderRadius: 18,
+    backgroundColor: '#000000',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.42)',
+    minHeight: 124,
     justifyContent: 'space-between',
     gap: 10,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 12px 28px rgba(0, 0, 0, 0.48), 0 0 16px rgba(0, 230, 118, 0.16)',
+      },
+      default: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.42,
+        shadowRadius: 14,
+        elevation: 8,
+      },
+    }),
+  },
+  bentoCardLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 135, 78, 0.30)',
   },
   bentoTopRow: {
     flexDirection: 'row',
@@ -1433,12 +1498,30 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   bentoIconWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    borderWidth: 1,
+    width: 50,
+    height: 50,
+    borderRadius: 15,
+    backgroundColor: 'rgba(0, 179, 104, 0.24)',
+    borderWidth: 1.4,
+    borderColor: 'rgba(0, 230, 118, 0.58)',
     alignItems: 'center',
     justifyContent: 'center',
+    ...Platform.select({
+      web: {
+        boxShadow: '0 4px 14px rgba(0, 230, 118, 0.24)',
+      },
+      default: {
+        shadowColor: '#00E676',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+        elevation: 4,
+      },
+    }),
+  },
+  bentoIconWrapLight: {
+    backgroundColor: '#DFF4E8',
+    borderColor: 'rgba(0, 135, 81, 0.42)',
   },
   bentoCountPill: {
     paddingHorizontal: 9,
@@ -1473,6 +1556,101 @@ const styles = StyleSheet.create({
   bentoOpenText: {
     fontSize: 11.5,
     fontWeight: '800',
+  },
+  stadiumOuterCard: {
+    marginTop: 36,
+    backgroundColor: '#000000',
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.42)',
+    padding: 12,
+    gap: 10,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 12px 28px rgba(0, 0, 0, 0.48), 0 0 16px rgba(0, 230, 118, 0.14)',
+      },
+      default: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.42,
+        shadowRadius: 14,
+        elevation: 8,
+      },
+    }),
+  },
+  stadiumOuterCardLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 135, 78, 0.30)',
+  },
+  stadiumTopHeader: {
+    gap: 5,
+  },
+  stadiumTopAccent: {
+    width: 44,
+    height: 3.5,
+    borderRadius: 2,
+    backgroundColor: '#008751',
+  },
+  stadiumSectionLabel: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '900',
+    letterSpacing: 0.8,
+  },
+  stadiumImageWrap: {
+    height: 185,
+    borderRadius: 14,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+    backgroundColor: '#0A120D',
+  },
+  stadiumOverlayContent: {
+    padding: 14,
+    gap: 6,
+  },
+  stadiumTitle: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '900',
+    letterSpacing: -0.2,
+    lineHeight: 21,
+  },
+  stadiumLocationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+  },
+  ptFlag: {
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  stadiumLocationText: {
+    color: '#E2ECE6',
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  stadiumMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 20,
+    marginTop: 6,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.14)',
+  },
+  stadiumMetaCol: {
+    gap: 1,
+  },
+  stadiumMetaLabel: {
+    color: '#9EB3A7',
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  stadiumMetaValue: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '900',
   },
   personOverlay: {
     ...StyleSheet.absoluteFillObject,

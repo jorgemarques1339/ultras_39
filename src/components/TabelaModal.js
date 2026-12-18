@@ -270,9 +270,6 @@ function TabelaModal({ visible, onClose, isDark = true }) {
                 <Text style={[styles.legendText, !isDark && styles.textMutedDark]}>Descida</Text>
               </View>
             </View>
-            <TouchableOpacity style={styles.doneBtn} onPress={onClose} activeOpacity={0.85}>
-              <Text style={styles.doneBtnText}>Fechar</Text>
-            </TouchableOpacity>
           </View>
         </SwipeDownSheet>
       </View>

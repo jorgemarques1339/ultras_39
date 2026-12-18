@@ -75,6 +75,7 @@ export async function fetchActiveAlerts() {
       `${SUPABASE_URL}/rest/v1/alertas?ativo=eq.true&order=pinned.desc,created_at.desc`,
       {
         method: 'GET',
+        cache: 'no-store',
         headers: {
           apikey: SUPABASE_ANON_KEY,
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
