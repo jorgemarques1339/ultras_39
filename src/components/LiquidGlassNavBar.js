@@ -74,9 +74,9 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
     if (slotWidth <= 0) return;
     Animated.spring(indicatorX, {
       toValue: horizontalPadding + activeIndex * slotWidth + 4,
-      useNativeDriver: true,
-      tension: 190,
-      friction: 22,
+      useNativeDriver: Platform.OS !== 'web',
+      tension: 240,
+      friction: 24,
     }).start();
   }, [activeIndex, slotWidth, horizontalPadding, indicatorX]);
 

@@ -263,16 +263,29 @@ function StoreScreen({ isDark = true, isActive = false }) {
     }
   }, [showToast]);
 
+  const lastStockSyncRef = useRef(0);
+
   useEffect(() => {
     if (!isActive) return undefined;
-    runStockSync();
+    const now = Date.now();
+    if (now - lastStockSyncRef.current > 30000) {
+      lastStockSyncRef.current = now;
+      runStockSync();
+    }
 
     const appStateSub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') runStockSync();
+      if (state === 'active') {
+        lastStockSyncRef.current = Date.now();
+        runStockSync();
+      }
     });
     const onWebVisibleOrFocus = () => {
       if (typeof document === 'undefined' || !document.hidden) {
-        runStockSync();
+        const ts = Date.now();
+        if (ts - lastStockSyncRef.current > 15000) {
+          lastStockSyncRef.current = ts;
+          runStockSync();
+        }
       }
     };
     if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof document !== 'undefined') {

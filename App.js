@@ -42,32 +42,18 @@ import {
   syncPushSubscriptionSocio,
 } from './src/services/pushService';
 
-function AnimatedTabPane({ isActive, children }) {
-  const opacity = useRef(new Animated.Value(isActive ? 1 : 0.85)).current;
-
-  useEffect(() => {
-    if (isActive) {
-      opacity.setValue(0.84);
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 130,
-        useNativeDriver: true,
-      }).start();
-    }
-  }, [isActive, opacity]);
-
+const AnimatedTabPane = React.memo(function AnimatedTabPane({ isActive, children }) {
   return (
-    <Animated.View
+    <View
       style={[
         styles.tabContentPane,
         !isActive && styles.hiddenPane,
-        isActive && { opacity },
       ]}
     >
       {children}
-    </Animated.View>
+    </View>
   );
-}
+});
 
 function MainApp() {
   const { width } = useWindowDimensions();

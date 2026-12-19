@@ -107,10 +107,11 @@ function HomeScreen({
   const mainScrollRef = useRef(null);
   const hasPrefetchedRef = useRef(false);
   const syncMatchesRef = useRef(null);
+  const isActiveRef = useRef(isActive);
+  isActiveRef.current = isActive;
 
   // Carregar dados oficiais do próximo jogo, resultados e pré-carregar Plantel/Tabela em tempo real
   useEffect(() => {
-    if (!isActive) return;
     let isMounted = true;
     let lastSyncTrigger = 0;
 
@@ -162,7 +163,9 @@ function HomeScreen({
           }
         }, 1500)
       : null;
-    const interval = setInterval(() => syncMatches(true), 60000);
+    const interval = setInterval(() => {
+      if (isActiveRef.current) syncMatches(true);
+    }, 60000);
 
     const appStateSub = AppState.addEventListener('change', (state) => {
       if (state === 'active') syncMatches(true);
@@ -191,7 +194,7 @@ function HomeScreen({
         window.removeEventListener('pageshow', handleVisibilityOrFocus);
       }
     };
-  }, [isActive]);
+  }, []);
 
   const handleRefresh = useCallback(async () => {
     if (refreshing) return;

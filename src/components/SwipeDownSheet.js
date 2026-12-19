@@ -45,12 +45,12 @@ function SwipeDownSheet({
         mode === 'right'
           ? Animated.timing(translateX, {
               toValue: 380,
-              duration: 170,
+              duration: 105,
               useNativeDriver,
             })
           : Animated.timing(translateY, {
               toValue: mode === 'up' ? -360 : 340,
-              duration: 170,
+              duration: 105,
               useNativeDriver,
             });
 
