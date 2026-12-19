@@ -32,20 +32,27 @@ function QuickShortcutsSection({
 
   const eventPulseScale = useRef(new Animated.Value(1)).current;
   const eventDotOpacity = useRef(new Animated.Value(1)).current;
+  const eventIconTilt = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (!hasActiveEvent) return undefined;
+    if (!hasActiveEvent) {
+      eventPulseScale.setValue(1);
+      eventDotOpacity.setValue(1);
+      eventIconTilt.setValue(0);
+      return undefined;
+    }
+    const useNative = Platform.OS !== 'web';
     const scaleLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(eventPulseScale, {
-          toValue: 1.024,
-          duration: 1150,
-          useNativeDriver: true,
+          toValue: 1.032,
+          duration: 950,
+          useNativeDriver: useNative,
         }),
         Animated.timing(eventPulseScale, {
           toValue: 1,
-          duration: 1150,
-          useNativeDriver: true,
+          duration: 950,
+          useNativeDriver: useNative,
         }),
       ])
     );
@@ -53,23 +60,39 @@ function QuickShortcutsSection({
       Animated.sequence([
         Animated.timing(eventDotOpacity, {
           toValue: 0.25,
-          duration: 750,
-          useNativeDriver: true,
+          duration: 650,
+          useNativeDriver: useNative,
         }),
         Animated.timing(eventDotOpacity, {
           toValue: 1,
-          duration: 750,
-          useNativeDriver: true,
+          duration: 650,
+          useNativeDriver: useNative,
         }),
+      ])
+    );
+    const tiltLoop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(1400),
+        Animated.timing(eventIconTilt, { toValue: -1, duration: 130, useNativeDriver: useNative }),
+        Animated.timing(eventIconTilt, { toValue: 1, duration: 200, useNativeDriver: useNative }),
+        Animated.timing(eventIconTilt, { toValue: -0.6, duration: 160, useNativeDriver: useNative }),
+        Animated.timing(eventIconTilt, { toValue: 0, duration: 160, useNativeDriver: useNative }),
       ])
     );
     scaleLoop.start();
     dotLoop.start();
+    tiltLoop.start();
     return () => {
       scaleLoop.stop();
       dotLoop.stop();
+      tiltLoop.stop();
     };
-  }, [hasActiveEvent, eventPulseScale, eventDotOpacity]);
+  }, [hasActiveEvent, eventPulseScale, eventDotOpacity, eventIconTilt]);
+
+  const eventIconRotate = eventIconTilt.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: ['-8deg', '0deg', '8deg'],
+  });
   return (
     <View style={[styles.section, isSmallScreen && styles.sectionSmall]}>
       <LinearGradient
@@ -89,51 +112,59 @@ function QuickShortcutsSection({
         <View style={styles.grid}>
         <View style={styles.row}>
           {isEventosUnlocked ? (
-            <Pressable
-              style={({ pressed }) => [
-                styles.card,
-                hasActiveEvent && (isDark ? styles.cardEventActiveDark : styles.cardEventActiveLight),
-                isSmallScreen && styles.cardSmall,
-                !isDark && styles.cardLight,
-                pressed && styles.cardPressed,
-              ]}
-              onPress={() => {
-                triggerHaptic('light');
-                onOpenEventos();
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Abrir Eventos Grupo 39"
-            >
-              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-                <RioAveEventsIcon size={30} />
-              </View>
-              <View style={styles.textCol}>
-                <Text
-                  style={[styles.title, !isDark && styles.textDark]}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.25}
+            <Animated.View style={[{ flex: 1 }, hasActiveEvent && { transform: [{ scale: eventPulseScale }] }]}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.card,
+                  hasActiveEvent && (isDark ? styles.cardEventActiveDark : styles.cardEventActiveLight),
+                  isSmallScreen && styles.cardSmall,
+                  !isDark && styles.cardLight,
+                  pressed && styles.cardPressed,
+                ]}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onOpenEventos();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Abrir Eventos Grupo 39"
+              >
+                <Animated.View
+                  style={[
+                    styles.cardIconBox,
+                    !isDark && styles.cardIconBoxLight,
+                    hasActiveEvent && { transform: [{ rotate: eventIconRotate }] },
+                  ]}
                 >
-                  Eventos
-                </Text>
-                <Text
-                  style={[styles.sub, !isDark && styles.subLight]}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.2}
-                >
-                  {nextEvent
-                    ? `${nextEvent.day} ${nextEvent.month} · ${nextEvent.shortLocation || nextEvent.location || nextEvent.title}`
-                    : 'Sem eventos'}
-                </Text>
-              </View>
-              {hasActiveEvent && (
-                <View style={[styles.eventLivePill, !isDark && styles.eventLivePillLight]}>
-                  <Animated.View style={[styles.eventLiveDot, { opacity: eventDotOpacity }]} />
-                  <Text style={[styles.eventLiveText, !isDark && styles.eventLiveTextLight]}>
-                    NOVO
+                  <RioAveEventsIcon size={30} />
+                </Animated.View>
+                <View style={styles.textCol}>
+                  <Text
+                    style={[styles.title, !isDark && styles.textDark]}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={1.25}
+                  >
+                    Eventos
+                  </Text>
+                  <Text
+                    style={[styles.sub, !isDark && styles.subLight]}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={1.2}
+                  >
+                    {nextEvent
+                      ? `${nextEvent.day} ${nextEvent.month} · ${nextEvent.shortLocation || nextEvent.location || nextEvent.title}`
+                      : 'Sem eventos'}
                   </Text>
                 </View>
-              )}
-            </Pressable>
+                {hasActiveEvent && (
+                  <View style={[styles.eventLivePill, !isDark && styles.eventLivePillLight]}>
+                    <Animated.View style={[styles.eventLiveDot, { opacity: eventDotOpacity }]} />
+                    <Text style={[styles.eventLiveText, !isDark && styles.eventLiveTextLight]}>
+                      NOVO
+                    </Text>
+                  </View>
+                )}
+              </Pressable>
+            </Animated.View>
           ) : (
             <View
               style={[

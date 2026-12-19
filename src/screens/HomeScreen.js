@@ -338,6 +338,7 @@ function HomeScreen({
           isDark={isDark}
           isSmallScreen={isSmallScreen}
           isActive={isActive}
+          onOpenEventos={() => setEventosModalVisible(true)}
         />
 
         {/* ACESSO LIVRE AOS CÂNTICOS DA BANCADA (MESMO SEM LOGIN) */}

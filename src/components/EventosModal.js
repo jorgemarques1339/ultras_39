@@ -25,10 +25,29 @@ import {
 } from 'lucide-react-native';
 import { triggerHaptic } from '../utils/haptics';
 import SwipeDownSheet from './SwipeDownSheet';
+import ClubBadge from './ClubBadge';
 
 const GRUPO39_INSTAGRAM_URL = 'https://www.instagram.com/ultras_grupo39';
 
-export const GROUP_EVENTS = [];
+export const GROUP_EVENTS = [
+  {
+    id: 'rio-ave-benfica-21-12',
+    title: 'Rio Ave FC vs SL Benfica',
+    match: 'Concentração 1h15 antes (17:15)',
+    homeTeam: 'Rio Ave FC',
+    awayTeam: 'SL Benfica',
+    image: 'https://cdn-img.staticzz.com/img/estadios/201/347201_estadio_do_rio_ave_futebol_clube_arcos_.jpg.jpg',
+    month: 'DEZ',
+    day: '21',
+    dateLabel: '21 Dez · 18:45',
+    location: 'Contentor da Claque',
+    shortLocation: 'Contentor G39',
+    eyebrow: 'CONCENTRAÇÃO · CONTENTOR G39',
+    tag: 'EVENTO DE JOGO',
+    description:
+      'Ponto de encontro no contentor da claque 1 hora e 15 minutos antes do jogo (17:15). Marca presença com as nossas cores para entrar juntos na bancada!',
+  },
+];
 
 export function prefetchEventImages() {
   GROUP_EVENTS.forEach((ev) => {
@@ -185,9 +204,13 @@ function EventosModal({ visible, onClose, isDark = true }) {
                 {ev.image ? (
                   <View style={styles.heroMediaWrap}>
                     <Image
-                      source={{ uri: ev.image }}
+                      source={typeof ev.image === 'string' ? { uri: ev.image } : ev.image}
                       style={styles.heroMediaImage}
                       resizeMode="cover"
+                    />
+                    <LinearGradient
+                      colors={['rgba(5, 12, 8, 0.45)', 'rgba(5, 12, 8, 0.62)', 'rgba(5, 10, 7, 0.94)']}
+                      style={StyleSheet.absoluteFill}
                     />
                     <View style={styles.heroMediaOverlay}>
                       <View style={styles.heroOverlayTop}>
@@ -202,6 +225,16 @@ function EventosModal({ visible, onClose, isDark = true }) {
                           <Text style={styles.appleDateDay}>{ev.day}</Text>
                         </View>
                       </View>
+
+                      {ev.homeTeam && ev.awayTeam && (
+                        <View style={styles.heroMatchupRow}>
+                          <ClubBadge name={ev.homeTeam} size="lg" />
+                          <View style={styles.heroVsPill}>
+                            <Text style={styles.heroVsText}>VS</Text>
+                          </View>
+                          <ClubBadge name={ev.awayTeam} size="lg" />
+                        </View>
+                      )}
 
                       <View style={styles.heroOverlayBottom}>
                         <Text style={styles.heroEyebrow}>
@@ -520,6 +553,27 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     lineHeight: 22,
     marginTop: 2,
+  },
+  heroMatchupRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 18,
+    marginVertical: 4,
+  },
+  heroVsPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(0, 168, 89, 0.25)',
+    borderWidth: 1,
+    borderColor: 'rgba(110, 231, 183, 0.45)',
+  },
+  heroVsText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '900',
+    letterSpacing: 1,
   },
   heroOverlayBottom: {
     gap: 3,

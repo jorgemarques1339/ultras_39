@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, memo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, memo } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import {
   ChevronRight,
 } from 'lucide-react-native';
 import { useAlerts } from '../context/AlertsContext';
+import { GROUP_EVENTS } from './EventosModal';
 import { triggerHaptic } from '../utils/haptics';
 
 const PRIORITY_THEMES = {
@@ -60,7 +61,7 @@ const PRIORITY_THEMES = {
   },
 };
 
-function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive = true }) {
+function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive = true, onOpenEventos }) {
   const { width } = useWindowDimensions();
   const isNarrowPhone = width < 370;
   const { activeBannerAlerts, unreadCount, openAlertsModal } = useAlerts();
@@ -68,9 +69,23 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
-  const total = activeBannerAlerts.length;
+  const combinedAlerts = useMemo(() => {
+    const eventItems = (GROUP_EVENTS || []).map((ev) => ({
+      id: `event-${ev.id}`,
+      isEvent: true,
+      category: 'evento',
+      priority: 'normal',
+      badge: 'EVENTO',
+      bannerTitle: ev.title,
+      bannerSubtitle: `${ev.dateLabel} · ${ev.match || ev.location}`,
+      timeLabel: `${ev.day} ${ev.month}`,
+    }));
+    return [...eventItems, ...activeBannerAlerts];
+  }, [activeBannerAlerts]);
+
+  const total = combinedAlerts.length;
   const safeIndex = total > 0 ? currentIndex % total : 0;
-  const currentAlert = total > 0 ? activeBannerAlerts[safeIndex] : null;
+  const currentAlert = total > 0 ? combinedAlerts[safeIndex] : null;
 
   // Pulso discreto no indicador ao vivo
   useEffect(() => {
@@ -121,6 +136,10 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
 
   const handleOpen = () => {
     triggerHaptic('light');
+    if (currentAlert.isEvent && onOpenEventos) {
+      onOpenEventos();
+      return;
+    }
     openAlertsModal(currentAlert.category || 'all');
   };
 
