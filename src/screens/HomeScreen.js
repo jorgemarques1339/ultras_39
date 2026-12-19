@@ -33,7 +33,6 @@ import {
   getNextMatchData,
   fetchLiveSchedule,
   fetchLiveResults,
-  fetchRioAveRoster,
   fetchLigaStandings,
   OFFICIAL_PLAYER_PHOTOS,
 } from '../services/matchesService';
@@ -155,7 +154,6 @@ function HomeScreen({
       ? setTimeout(() => {
           if (!isMounted) return;
           hasPrefetchedRef.current = true;
-          fetchRioAveRoster(false).catch(() => {});
           fetchLigaStandings(false).catch(() => {});
           if (Platform.OS !== 'web') {
             Object.values(OFFICIAL_PLAYER_PHOTOS).forEach((uri) => {

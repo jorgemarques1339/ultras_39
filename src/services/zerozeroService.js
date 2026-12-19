@@ -1,7 +1,6 @@
 // Serviço de dados Equipa Rio-Ave (ZeroZero.pt + Estatísticas Liga Portugal Betclic)
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config/supabase';
 import {
-  fetchRioAveRoster,
   fetchLigaStandings,
   OFFICIAL_PLAYER_PHOTOS,
 } from './matchesService';
@@ -27,9 +26,75 @@ export function getStaffPhoto(name) {
   return STAFF_PHOTOS[key] || null;
 }
 
+export function getZeroZeroPlayerPhoto(name) {
+  const key = String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+  return OFFICIAL_PLAYER_PHOTOS[key] || null;
+}
+
 // Snapshot verificado de https://www.zerozero.pt/equipa/rio-ave/31 (Época 2026/27)
 // Usado como fallback instantâneo caso a Edge Function ainda não esteja publicada ou sem rede.
 export const ZEROZERO_FALLBACK = {
+  plantel: [
+    {
+      group: 'Guarda-Redes',
+      players: [
+        { id: '1', number: 1, name: 'Cezary Miszta', nat: 'Polónia', age: '25 anos', pos: 'GR', photo: getZeroZeroPlayerPhoto('Cezary Miszta') },
+        { id: '22', number: 22, name: 'Kevin Chamorro', nat: 'Costa Rica', age: '26 anos', pos: 'GR', photo: getZeroZeroPlayerPhoto('Kevin Chamorro') },
+        { id: '32', number: 32, name: 'Vitor Hugo', nat: 'Brasil', age: '25 anos', pos: 'GR', photo: getZeroZeroPlayerPhoto('Vitor Hugo') },
+        { id: '98', number: 98, name: 'Rodrigo Real', nat: 'Portugal', age: '18 anos', pos: 'GR', photo: getZeroZeroPlayerPhoto('Rodrigo Real') },
+        { id: '99', number: 99, name: 'Ennio van der Gouw', nat: 'Países Baixos', age: '26 anos', pos: 'GR', photo: getZeroZeroPlayerPhoto('Ennio van der Gouw') },
+      ],
+    },
+    {
+      group: 'Defesas',
+      players: [
+        { id: '2', number: 2, name: 'Zé Carlos', nat: 'Portugal', age: '28 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('Zé Carlos') },
+        { id: '3', number: 3, name: 'Simon Garcia', nat: 'Colômbia', age: '21 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('Simon Garcia') },
+        { id: '5', number: 5, name: 'Andreas Ntoi', nat: 'Grécia', age: '23 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('Andreas Ntoi') },
+        { id: '6', number: 6, name: 'Nelson Abbey', nat: 'Inglaterra', age: '23 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('Nelson Abbey') },
+        { id: '13', number: 13, name: 'Julien Lomboto', nat: 'França', age: '24 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('Julien Lomboto') },
+        { id: '14', number: 14, name: 'Jakub Brabec', nat: 'Chéquia', age: '34 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('Jakub Brabec') },
+        { id: '17', number: 17, name: 'Marious Vrousai', nat: 'Grécia', age: '28 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('Marious Vrousai') },
+        { id: '20', number: 20, name: 'João Tomé', nat: 'Portugal', age: '23 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('João Tomé') },
+        { id: '23', number: 23, name: 'Pancho Petrasso', nat: 'Argentina', age: '24 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('Pancho Petrasso') },
+        { id: '24', number: 24, name: 'Pedro Amaral', nat: 'Portugal', age: '29 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('Pedro Amaral') },
+        { id: '39', number: 39, name: 'Gustavo Mancha', nat: 'Brasil', age: '22 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('Gustavo Mancha') },
+        { id: '68', number: 68, name: 'Caike', nat: 'Brasil', age: '21 anos', pos: 'DEF', photo: getZeroZeroPlayerPhoto('Caike') },
+      ],
+    },
+    {
+      group: 'Médios',
+      players: [
+        { id: '8', number: 8, name: 'Ryan Guilherme', nat: 'Brasil', age: '24 anos', pos: 'MED', photo: getZeroZeroPlayerPhoto('Ryan Guilherme') },
+        { id: '10', number: 10, name: 'Brandon Aguilera', nat: 'Costa Rica', age: '23 anos', pos: 'MED', photo: getZeroZeroPlayerPhoto('Brandon Aguilera') },
+        { id: '19', number: 19, name: 'Malik Sellouki', nat: 'França', age: '26 anos', pos: 'MED', photo: getZeroZeroPlayerPhoto('Malik Sellouki') },
+        { id: '44', number: 44, name: 'Tamás Nikitscher', nat: 'Hungria', age: '27 anos', pos: 'MED', photo: getZeroZeroPlayerPhoto('Tamás Nikitscher') },
+        { id: '54', number: 54, name: 'Georgios Liavas', nat: 'Grécia', age: '25 anos', pos: 'MED', photo: getZeroZeroPlayerPhoto('Georgios Liavas') },
+        { id: '70', number: 70, name: 'Antoine Wenck', nat: 'Senegal', age: '20 anos', pos: 'MED', photo: getZeroZeroPlayerPhoto('Antoine Wenck') },
+        { id: '79', number: 79, name: 'Miguel Patrício', nat: 'Portugal', age: '19 anos', pos: 'MED', photo: getZeroZeroPlayerPhoto('Miguel Patrício') },
+        { id: '83', number: 83, name: 'Dai Baldé', nat: 'Portugal', age: '20 anos', pos: 'MED', photo: getZeroZeroPlayerPhoto('Dai Baldé') },
+        { id: '90', number: 90, name: 'Diogo Nascimento', nat: 'Portugal', age: '24 anos', pos: 'MED', photo: getZeroZeroPlayerPhoto('Diogo Nascimento') },
+      ],
+    },
+    {
+      group: 'Avançados',
+      players: [
+        { id: '7', number: 7, name: 'Diogo Bezerra', nat: 'Brasil', age: '24 anos', pos: 'AVA', photo: getZeroZeroPlayerPhoto('Diogo Bezerra') },
+        { id: '9', number: 9, name: 'Tamble Monteiro', nat: 'Guiné-Bissau', age: '26 anos', pos: 'AVA', photo: getZeroZeroPlayerPhoto('Tamble Monteiro') },
+        { id: '11', number: 11, name: 'Jalen Blesa', nat: 'Espanha', age: '25 anos', pos: 'AVA', photo: getZeroZeroPlayerPhoto('Jalen Blesa') },
+        { id: '21', number: 21, name: 'Radek Siler', nat: 'Chéquia', age: '22 anos', pos: 'AVA', photo: getZeroZeroPlayerPhoto('Radek Siler') },
+        { id: '27', number: 27, name: 'Tobías Medina', nat: 'Argentina', age: '22 anos', pos: 'AVA', photo: getZeroZeroPlayerPhoto('Tobías Medina') },
+        { id: '30', number: 30, name: 'Roland Galcík', nat: 'Eslováquia', age: '25 anos', pos: 'AVA', photo: getZeroZeroPlayerPhoto('Roland Galcík') },
+        { id: '67', number: 67, name: 'Samuel Alves', nat: 'Brasil', age: '18 anos', pos: 'AVA', photo: getZeroZeroPlayerPhoto('Samuel Alves') },
+        { id: '77', number: 77, name: 'Dario Spikic', nat: 'Croácia', age: '27 anos', pos: 'AVA', photo: getZeroZeroPlayerPhoto('Dario Spikic') },
+        { id: '80', number: 80, name: 'Sebastian Clemmensen', nat: 'Dinamarca', age: '23 anos', pos: 'AVA', photo: getZeroZeroPlayerPhoto('Sebastian Clemmensen') },
+      ],
+    },
+  ],
   equipaTecnica: [
     { name: 'Vasco Seabra', role: 'Treinador Principal', age: '43 anos', nat: 'Portugal', photo: STAFF_PHOTOS['vasco seabra'] },
     { name: 'Augusto Gama', role: 'Treinador-Adjunto', nat: 'Portugal', photo: STAFF_PHOTOS['augusto gama'] },
@@ -107,7 +172,7 @@ export const ZEROZERO_FALLBACK = {
       { label: 'Média de Peso', value: '77 Kg' },
     ],
     dadosGerais: [
-      { label: 'Fundação', value: '18 Jan 1939' },
+      { label: 'Aniversário', value: '10 de maio 1939' },
       { label: 'Estádio', value: 'Estádio dos Arcos' },
       { label: 'Cidade', value: 'Vila do Conde' },
       { label: 'Títulos Nacionais', value: '5 Troféus' },
@@ -152,9 +217,8 @@ export async function fetchRioAveZeroZeroData(force = false) {
     return cachedTeamData;
   }
 
-  const [zzLive, roster, standings] = await Promise.all([
+  const [zzLive, standings] = await Promise.all([
     fetchZeroZeroEdge(),
-    fetchRioAveRoster(force).catch(() => []),
     fetchLigaStandings(force).catch(() => []),
   ]);
 
@@ -176,16 +240,24 @@ export async function fetchRioAveZeroZeroData(force = false) {
       }
     : null;
 
+  const rawPlantel =
+    Array.isArray(zzLive?.plantel) && zzLive.plantel.length > 0
+      ? zzLive.plantel
+      : ZEROZERO_FALLBACK.plantel;
+
+  const normalizedPlantel = rawPlantel.map((group) => ({
+    ...group,
+    players: (group.players || []).map((p) => ({
+      ...p,
+      photo: p.photo || getZeroZeroPlayerPhoto(p.name),
+    })),
+  }));
+
   const result = {
     source: ZEROZERO_TEAM_URL,
     isLiveZeroZero: Boolean(zzLive),
     fetchedAt: zzLive?.fetchedAt || new Date().toISOString(),
-    plantel:
-      Array.isArray(zzLive?.plantel) && zzLive.plantel.length > 0
-        ? zzLive.plantel
-        : Array.isArray(roster) && roster.length > 0
-        ? roster
-        : [],
+    plantel: normalizedPlantel,
     equipaTecnica: (
       Array.isArray(zzLive?.equipaTecnica) && zzLive.equipaTecnica.length > 0
         ? zzLive.equipaTecnica

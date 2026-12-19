@@ -15,12 +15,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { X, Users, Shield, RefreshCw, WifiOff, Trophy, BarChart3, Award, ExternalLink, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react-native';
 import Svg, { Path, Rect, Defs, ClipPath, G, Circle } from 'react-native-svg';
 import { COLORS } from '../theme/colors';
-import { OFFICIAL_PLAYER_PHOTOS } from '../services/matchesService';
 import {
   fetchRioAveZeroZeroData,
   ZEROZERO_FALLBACK,
   ZEROZERO_TEAM_URL,
   getStaffPhoto,
+  getZeroZeroPlayerPhoto,
 } from '../services/zerozeroService';
 import ClubBadge from './ClubBadge';
 import SwipeDownSheet from './SwipeDownSheet';
@@ -34,73 +34,6 @@ import { triggerHaptic } from '../utils/haptics';
 
 const STADIUM_IMAGE_URL =
   'https://cdn-img.staticzz.com/img/estadios/201/347201_estadio_do_rio_ave_futebol_clube_arcos_.jpg.jpg';
-
-const getOfficialPhoto = (name) => {
-  const key = String(name || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-  return OFFICIAL_PLAYER_PHOTOS[key] || null;
-};
-
-const FALLBACK_SQUAD = [
-  {
-    group: 'Guarda-Redes',
-    players: [
-      { id: '1', number: 1, name: 'Cezary Miszta', nat: 'Polónia', age: '25 anos', pos: 'GR', photo: getOfficialPhoto('Cezary Miszta') },
-      { id: '22', number: 22, name: 'Kevin Chamorro', nat: 'Costa Rica', age: '26 anos', pos: 'GR', photo: getOfficialPhoto('Kevin Chamorro') },
-      { id: '32', number: 32, name: 'Vitor Hugo', nat: 'Brasil', age: '25 anos', pos: 'GR', photo: getOfficialPhoto('Vitor Hugo') },
-      { id: '98', number: 98, name: 'Rodrigo Real', nat: 'Portugal', age: '18 anos', pos: 'GR', photo: getOfficialPhoto('Rodrigo Real') },
-      { id: '99', number: 99, name: 'Ennio van der Gouw', nat: 'Países Baixos', age: '26 anos', pos: 'GR', photo: getOfficialPhoto('Ennio van der Gouw') },
-    ],
-  },
-  {
-    group: 'Defesas',
-    players: [
-      { id: '2', number: 2, name: 'Zé Carlos', nat: 'Portugal', age: '28 anos', pos: 'DEF', photo: getOfficialPhoto('Zé Carlos') },
-      { id: '3', number: 3, name: 'Simon Garcia', nat: 'Colômbia', age: '21 anos', pos: 'DEF', photo: getOfficialPhoto('Simon Garcia') },
-      { id: '5', number: 5, name: 'Andreas Ntoi', nat: 'Grécia', age: '23 anos', pos: 'DEF', photo: getOfficialPhoto('Andreas Ntoi') },
-      { id: '6', number: 6, name: 'Nelson Abbey', nat: 'Inglaterra', age: '23 anos', pos: 'DEF', photo: getOfficialPhoto('Nelson Abbey') },
-      { id: '13', number: 13, name: 'Julien Lomboto', nat: 'França', age: '24 anos', pos: 'DEF', photo: getOfficialPhoto('Julien Lomboto') },
-      { id: '14', number: 14, name: 'Jakub Brabec', nat: 'Chéquia', age: '34 anos', pos: 'DEF', photo: getOfficialPhoto('Jakub Brabec') },
-      { id: '17', number: 17, name: 'Marious Vrousai', nat: 'Grécia', age: '28 anos', pos: 'DEF', photo: getOfficialPhoto('Marious Vrousai') },
-      { id: '20', number: 20, name: 'João Tomé', nat: 'Portugal', age: '23 anos', pos: 'DEF', photo: getOfficialPhoto('João Tomé') },
-      { id: '23', number: 23, name: 'Pancho Petrasso', nat: 'Argentina', age: '24 anos', pos: 'DEF', photo: getOfficialPhoto('Pancho Petrasso') },
-      { id: '24', number: 24, name: 'Pedro Amaral', nat: 'Portugal', age: '29 anos', pos: 'DEF', photo: getOfficialPhoto('Pedro Amaral') },
-      { id: '39', number: 39, name: 'Gustavo Mancha', nat: 'Brasil', age: '22 anos', pos: 'DEF', photo: getOfficialPhoto('Gustavo Mancha') },
-      { id: '68', number: 68, name: 'Caike', nat: 'Brasil', age: '21 anos', pos: 'DEF', photo: getOfficialPhoto('Caike') },
-    ],
-  },
-  {
-    group: 'Médios',
-    players: [
-      { id: '8', number: 8, name: 'Ryan Guilherme', nat: 'Brasil', age: '24 anos', pos: 'MED', photo: getOfficialPhoto('Ryan Guilherme') },
-      { id: '10', number: 10, name: 'Brandon Aguilera', nat: 'Costa Rica', age: '23 anos', pos: 'MED', photo: getOfficialPhoto('Brandon Aguilera') },
-      { id: '19', number: 19, name: 'Malik Sellouki', nat: 'França', age: '26 anos', pos: 'MED', photo: getOfficialPhoto('Malik Sellouki') },
-      { id: '44', number: 44, name: 'Tamás Nikitscher', nat: 'Hungria', age: '27 anos', pos: 'MED', photo: getOfficialPhoto('Tamás Nikitscher') },
-      { id: '54', number: 54, name: 'Georgios Liavas', nat: 'Grécia', age: '25 anos', pos: 'MED', photo: getOfficialPhoto('Georgios Liavas') },
-      { id: '70', number: 70, name: 'Antoine Wenck', nat: 'Senegal', age: '20 anos', pos: 'MED', photo: getOfficialPhoto('Antoine Wenck') },
-      { id: '79', number: 79, name: 'Miguel Patrício', nat: 'Portugal', age: '19 anos', pos: 'MED', photo: getOfficialPhoto('Miguel Patrício') },
-      { id: '83', number: 83, name: 'Dai Baldé', nat: 'Portugal', age: '20 anos', pos: 'MED', photo: getOfficialPhoto('Dai Baldé') },
-      { id: '90', number: 90, name: 'Diogo Nascimento', nat: 'Portugal', age: '24 anos', pos: 'MED', photo: getOfficialPhoto('Diogo Nascimento') },
-    ],
-  },
-  {
-    group: 'Avançados',
-    players: [
-      { id: '7', number: 7, name: 'Diogo Bezerra', nat: 'Brasil', age: '24 anos', pos: 'AVA', photo: getOfficialPhoto('Diogo Bezerra') },
-      { id: '9', number: 9, name: 'Tamble Monteiro', nat: 'Guiné-Bissau', age: '26 anos', pos: 'AVA', photo: getOfficialPhoto('Tamble Monteiro') },
-      { id: '11', number: 11, name: 'Jalen Blesa', nat: 'Espanha', age: '25 anos', pos: 'AVA', photo: getOfficialPhoto('Jalen Blesa') },
-      { id: '21', number: 21, name: 'Radek Siler', nat: 'Chéquia', age: '22 anos', pos: 'AVA', photo: getOfficialPhoto('Radek Siler') },
-      { id: '27', number: 27, name: 'Tobías Medina', nat: 'Argentina', age: '22 anos', pos: 'AVA', photo: getOfficialPhoto('Tobías Medina') },
-      { id: '30', number: 30, name: 'Roland Galcík', nat: 'Eslováquia', age: '25 anos', pos: 'AVA', photo: getOfficialPhoto('Roland Galcík') },
-      { id: '67', number: 67, name: 'Samuel Alves', nat: 'Brasil', age: '18 anos', pos: 'AVA', photo: getOfficialPhoto('Samuel Alves') },
-      { id: '77', number: 77, name: 'Dario Spikic', nat: 'Croácia', age: '27 anos', pos: 'AVA', photo: getOfficialPhoto('Dario Spikic') },
-      { id: '80', number: 80, name: 'Sebastian Clemmensen', nat: 'Dinamarca', age: '23 anos', pos: 'AVA', photo: getOfficialPhoto('Sebastian Clemmensen') },
-    ],
-  },
-];
 
 export function RioAveJerseyIcon({ size = 28 }) {
   return (
@@ -179,7 +112,7 @@ const POS_FILTERS = [
 function PlantelModal({ visible, onClose, isDark = true }) {
   const [activeSection, setActiveSection] = useState(null); // null (menu) | 'plantel' | 'top' | 'stats' | 'staff'
   const [selectedPerson, setSelectedPerson] = useState(null);
-  const [squad, setSquad] = useState(FALLBACK_SQUAD);
+  const [squad, setSquad] = useState(ZEROZERO_FALLBACK.plantel);
   const [equipaTecnica, setEquipaTecnica] = useState(ZEROZERO_FALLBACK.equipaTecnica);
   const [osTop, setOsTop] = useState(ZEROZERO_FALLBACK.osTop);
   const [estatistica, setEstatistica] = useState({
@@ -587,7 +520,7 @@ function PlantelModal({ visible, onClose, isDark = true }) {
 
                     <View style={styles.playersList}>
                       {section.players.map((p) => {
-                        const resolvedPhoto = getOfficialPhoto(p.name) || p.photo;
+                        const resolvedPhoto = p.photo || getZeroZeroPlayerPhoto(p.name);
                         return (
                           <TouchableOpacity
                             key={`${section.group}-${p.id || p.name}`}
@@ -691,7 +624,7 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                       <View key={`topj-${idx}-${item.name}`} style={[styles.playerRow, !isDark && styles.playerRowLight]}>
                         <PlayerAvatar
                           name={item.name}
-                          photo={item.photo || getOfficialPhoto(item.name)}
+                          photo={item.photo || getZeroZeroPlayerPhoto(item.name)}
                           number={`${item.rank}º`}
                           isDark={isDark}
                         />
@@ -723,7 +656,7 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                       <View key={`topg-${idx}-${item.name}`} style={[styles.playerRow, !isDark && styles.playerRowLight]}>
                         <PlayerAvatar
                           name={item.name}
-                          photo={item.photo || getOfficialPhoto(item.name)}
+                          photo={item.photo || getZeroZeroPlayerPhoto(item.name)}
                           number={`${item.rank}º`}
                           isDark={isDark}
                         />

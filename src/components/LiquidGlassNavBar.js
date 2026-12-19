@@ -18,6 +18,52 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
   const isSmallPhone = width < 360;
   const [barWidth, setBarWidth] = useState(0);
   const indicatorX = useRef(new Animated.Value(0)).current;
+  const apoioPulse = useRef(new Animated.Value(0)).current;
+  const apoioTilt = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (activeTab === 'apoio') {
+      apoioPulse.setValue(0);
+      apoioTilt.setValue(0);
+      return undefined;
+    }
+
+    const useNative = Platform.OS !== 'web';
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(1400),
+        Animated.parallel([
+          Animated.sequence([
+            Animated.timing(apoioPulse, { toValue: 1, duration: 320, useNativeDriver: useNative }),
+            Animated.timing(apoioPulse, { toValue: 0.25, duration: 240, useNativeDriver: useNative }),
+            Animated.timing(apoioPulse, { toValue: 1, duration: 280, useNativeDriver: useNative }),
+            Animated.timing(apoioPulse, { toValue: 0, duration: 420, useNativeDriver: useNative }),
+          ]),
+          Animated.sequence([
+            Animated.timing(apoioTilt, { toValue: -1, duration: 160, useNativeDriver: useNative }),
+            Animated.timing(apoioTilt, { toValue: 1, duration: 260, useNativeDriver: useNative }),
+            Animated.timing(apoioTilt, { toValue: -0.6, duration: 200, useNativeDriver: useNative }),
+            Animated.timing(apoioTilt, { toValue: 0, duration: 220, useNativeDriver: useNative }),
+          ]),
+        ]),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [activeTab, apoioPulse, apoioTilt]);
+
+  const apoioScale = apoioPulse.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 1.18],
+  });
+  const apoioRotate = apoioTilt.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: ['-10deg', '0deg', '10deg'],
+  });
+  const apoioAuraOpacity = apoioPulse.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.18, 0.72],
+  });
 
   const horizontalPadding = isTablet ? 12 : 6;
   const innerWidth = Math.max(0, barWidth - horizontalPadding * 2);
@@ -96,12 +142,30 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
                   isItemLocked && (isDark ? styles.iconCapsuleLockedDark : styles.iconCapsuleLockedLight),
                 ]}
               >
+                {item.id === 'apoio' && !isActive && (
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[
+                      styles.apoioGlowRing,
+                      !isDark && styles.apoioGlowRingLight,
+                      { opacity: apoioAuraOpacity, transform: [{ scale: apoioScale }] },
+                    ]}
+                  />
+                )}
                 {isActive ? (
                   <Image
                     source={require('../../assets/logo_39.png')}
                     style={styles.activeTabLogo}
                     resizeMode="contain"
                   />
+                ) : item.id === 'apoio' ? (
+                  <Animated.View style={{ transform: [{ scale: apoioScale }, { rotate: apoioRotate }] }}>
+                    <IconComponent
+                      size={22}
+                      color={isDark ? '#34D399' : '#008751'}
+                      strokeWidth={2.2}
+                    />
+                  </Animated.View>
                 ) : (
                   <IconComponent
                     size={22}
@@ -115,6 +179,13 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
                         : '#5A6E63'
                     }
                     strokeWidth={1.9}
+                  />
+                )}
+
+                {item.id === 'apoio' && !isActive && (
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[styles.apoioPulseDot, { opacity: apoioAuraOpacity }]}
                   />
                 )}
 
@@ -404,6 +475,30 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontSize: 9,
     fontWeight: '900',
+  },
+  apoioGlowRing: {
+    position: 'absolute',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(0, 230, 118, 0.16)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(52, 211, 153, 0.65)',
+  },
+  apoioGlowRingLight: {
+    backgroundColor: 'rgba(0, 135, 81, 0.12)',
+    borderColor: 'rgba(0, 135, 81, 0.45)',
+  },
+  apoioPulseDot: {
+    position: 'absolute',
+    top: -1,
+    right: -1,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#00E676',
+    borderWidth: 1.5,
+    borderColor: '#0C1410',
   },
 });
 
