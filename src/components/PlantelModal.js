@@ -10,6 +10,7 @@ import {
   Image,
   Animated,
   Linking,
+  useWindowDimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { X, Users, Shield, RefreshCw, WifiOff, Trophy, BarChart3, Award, ExternalLink, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react-native';
@@ -110,6 +111,9 @@ const POS_FILTERS = [
 ];
 
 function PlantelModal({ visible, onClose, isDark = true }) {
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const isCompactPhone = screenWidth < 380;
+  const isShortPhone = screenHeight < 700;
   const [activeSection, setActiveSection] = useState(null); // null (menu) | 'plantel' | 'top' | 'stats' | 'staff'
   const [selectedPerson, setSelectedPerson] = useState(null);
   const [squad, setSquad] = useState(ZEROZERO_FALLBACK.plantel);
@@ -264,6 +268,7 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                 style={[styles.refreshBtn, !isDark && styles.refreshBtnLight]}
                 activeOpacity={0.7}
                 disabled={isLoading}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 accessibilityRole="button"
                 accessibilityLabel="Atualizar plantel"
               >
@@ -334,8 +339,12 @@ function PlantelModal({ visible, onClose, isDark = true }) {
 
           <ScrollView
             style={styles.body}
-            contentContainerStyle={styles.bodyContent}
+            contentContainerStyle={[
+              styles.bodyContent,
+              isCompactPhone && styles.bodyContentCompact,
+            ]}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             removeClippedSubviews={Platform.OS !== 'web'}
           >
             {activeSection === null && (
@@ -431,7 +440,17 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                           </View>
 
                           <View style={styles.bentoBody}>
-                            <Text style={[styles.bentoTitle, !isDark && styles.textDark]} numberOfLines={1}>
+                            <Text
+                              style={[
+                                styles.bentoTitle,
+                                isCompactPhone && styles.bentoTitleCompact,
+                                !isDark && styles.textDark,
+                              ]}
+                              numberOfLines={1}
+                              adjustsFontSizeToFit
+                              minimumFontScale={0.82}
+                              maxFontSizeMultiplier={1.15}
+                            >
                               {opt.title}
                             </Text>
                           </View>
@@ -449,7 +468,13 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                 </View>
 
                 {/* Cartão Estádio do Rio Ave FC (Arcos) */}
-                <View style={[styles.stadiumOuterCard, !isDark && styles.stadiumOuterCardLight]}>
+                <View
+                  style={[
+                    styles.stadiumOuterCard,
+                    isShortPhone && styles.stadiumOuterCardCompact,
+                    !isDark && styles.stadiumOuterCardLight,
+                  ]}
+                >
                   <View style={styles.stadiumTopHeader}>
                     <View style={styles.stadiumTopAccent} />
                     <Text style={[styles.stadiumSectionLabel, !isDark && styles.textDark]}>
@@ -518,7 +543,7 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                       </Text>
                     </View>
 
-                    <View style={styles.playersList}>
+                    <View style={styles.playersGrid}>
                       {section.players.map((p) => {
                         const resolvedPhoto = p.photo || getZeroZeroPlayerPhoto(p.name);
                         return (
@@ -534,26 +559,34 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                                 kind: 'player',
                               });
                             }}
-                            style={[styles.playerRow, !isDark && styles.playerRowLight]}
+                            style={[styles.playerGridCard, !isDark && styles.playerGridCardLight]}
                             accessibilityRole="button"
                             accessibilityLabel={`Ver informações de ${p.name}`}
                           >
+                            <View style={[styles.gridPosBadge, !isDark && styles.posPillLight]}>
+                              <Text style={[styles.posText, !isDark && styles.posTextLight]}>{p.pos}</Text>
+                            </View>
                             <PlayerAvatar
                               name={p.name}
                               photo={resolvedPhoto}
                               number={p.number}
                               isDark={isDark}
                             />
-                            <View style={styles.playerInfo}>
-                              <Text style={[styles.playerName, !isDark && styles.textDark]} numberOfLines={1}>
+                            <View style={styles.gridPlayerInfo}>
+                              <Text
+                                style={[styles.gridPlayerName, !isDark && styles.textDark]}
+                                numberOfLines={1}
+                                maxFontSizeMultiplier={1.18}
+                              >
                                 {p.name}
                               </Text>
-                              <Text style={[styles.playerNat, !isDark && styles.textMutedDark]} numberOfLines={1}>
-                                {p.nat || p.age || 'Rio Ave FC'} · Toca para detalhes
+                              <Text
+                                style={[styles.gridPlayerNat, !isDark && styles.textMutedDark]}
+                                numberOfLines={1}
+                                maxFontSizeMultiplier={1.18}
+                              >
+                                {p.nat || p.age || 'Rio Ave FC'}
                               </Text>
-                            </View>
-                            <View style={[styles.posPill, !isDark && styles.posPillLight]}>
-                              <Text style={[styles.posText, !isDark && styles.posTextLight]}>{p.pos}</Text>
                             </View>
                           </TouchableOpacity>
                         );
@@ -564,119 +597,179 @@ function PlantelModal({ visible, onClose, isDark = true }) {
               </>
             )}
 
-            {activeSection === 'staff' && (
-              <View style={styles.groupBlock}>
-                <View style={styles.groupHeader}>
-                  <Users size={13} color={isDark ? '#00E676' : '#008751'} />
-                  <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
-                    Equipa Técnica ({equipaTecnica.length})
-                  </Text>
-                </View>
-                <View style={styles.playersList}>
-                  {equipaTecnica.map((st, idx) => {
-                    const resolvedStaffPhoto = st.photo || getStaffPhoto(st.name);
-                    return (
-                      <TouchableOpacity
-                        key={`staff-${idx}-${st.name}`}
-                        activeOpacity={0.78}
-                        onPress={() => {
-                          triggerHaptic('light');
-                          setSelectedPerson({
-                            ...st,
-                            photo: resolvedStaffPhoto,
-                            number: 'CT',
-                            pos: 'TEC',
-                            kind: 'staff',
-                          });
-                        }}
-                        style={[styles.playerRow, !isDark && styles.playerRowLight]}
+            {activeSection === 'staff' && (() => {
+              const headCoach =
+                equipaTecnica.find((st) =>
+                  String(st.role || '').toLowerCase().includes('treinador principal')
+                ) || equipaTecnica[0];
+              const restStaff = headCoach
+                ? equipaTecnica.filter((st) => st !== headCoach)
+                : equipaTecnica;
+
+              const renderStaffCard = (st, idx, isFeatured = false) => {
+                const resolvedStaffPhoto = st.photo || getStaffPhoto(st.name);
+                return (
+                  <TouchableOpacity
+                    key={`staff-${idx}-${st.name}`}
+                    activeOpacity={0.78}
+                    onPress={() => {
+                      triggerHaptic('light');
+                      setSelectedPerson({
+                        ...st,
+                        photo: resolvedStaffPhoto,
+                        number: 'CT',
+                        pos: isFeatured ? 'TREINADOR' : 'TEC',
+                        kind: 'staff',
+                      });
+                    }}
+                    style={[
+                      styles.playerGridCard,
+                      isFeatured && styles.playerGridCardFull,
+                      isFeatured && styles.headCoachCard,
+                      !isDark && styles.playerGridCardLight,
+                      isFeatured && !isDark && styles.headCoachCardLight,
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Ver informações de ${st.name}`}
+                  >
+                    {!isFeatured && (
+                      <View style={[styles.gridPosBadge, !isDark && styles.posPillLight]}>
+                        <Text style={[styles.posText, !isDark && styles.posTextLight]}>TEC</Text>
+                      </View>
+                    )}
+                    <PlayerAvatar name={st.name} photo={resolvedStaffPhoto} number="CT" isDark={isDark} />
+                    <View style={styles.gridPlayerInfo}>
+                      <Text
+                        style={[
+                          styles.gridPlayerName,
+                          isFeatured && styles.headCoachName,
+                          !isDark && styles.textDark,
+                        ]}
+                        numberOfLines={1}
+                        maxFontSizeMultiplier={1.18}
                       >
-                        <PlayerAvatar name={st.name} photo={resolvedStaffPhoto} number="CT" isDark={isDark} />
-                        <View style={styles.playerInfo}>
-                          <Text style={[styles.playerName, !isDark && styles.textDark]} numberOfLines={1}>
-                            {st.name}
-                          </Text>
-                          <Text style={[styles.playerNat, !isDark && styles.textMutedDark]} numberOfLines={1}>
-                            {st.role}{st.age ? ` · ${st.age}` : ''}
-                          </Text>
-                        </View>
-                        <View style={[styles.posPill, !isDark && styles.posPillLight]}>
-                          <Text style={[styles.posText, !isDark && styles.posTextLight]}>TEC</Text>
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
-            )}
+                        {st.name}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.gridPlayerNat,
+                          isFeatured && styles.headCoachRole,
+                          !isDark && styles.textMutedDark,
+                        ]}
+                        numberOfLines={1}
+                        maxFontSizeMultiplier={1.18}
+                      >
+                        {st.role}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              };
 
-            {activeSection === 'top' && (
-              <>
+              return (
                 <View style={styles.groupBlock}>
                   <View style={styles.groupHeader}>
-                    <Trophy size={13} color={isDark ? '#FBBF24' : '#B45309'} />
+                    <Users size={13} color={isDark ? '#00E676' : '#008751'} />
                     <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
-                      Top Jogos (2026/27)
+                      Equipa Técnica ({equipaTecnica.length})
                     </Text>
                   </View>
-                  <View style={styles.playersList}>
-                    {(osTop?.topJogos || []).map((item, idx) => (
-                      <View key={`topj-${idx}-${item.name}`} style={[styles.playerRow, !isDark && styles.playerRowLight]}>
-                        <PlayerAvatar
-                          name={item.name}
-                          photo={item.photo || getZeroZeroPlayerPhoto(item.name)}
-                          number={`${item.rank}º`}
-                          isDark={isDark}
-                        />
-                        <View style={styles.playerInfo}>
-                          <Text style={[styles.playerName, !isDark && styles.textDark]} numberOfLines={1}>
-                            {item.name}
-                          </Text>
-                          <Text style={[styles.playerNat, !isDark && styles.textMutedDark]}>
-                            Ranking #{item.rank} em jogos oficiais
-                          </Text>
-                        </View>
-                        <View style={[styles.topValuePill, !isDark && styles.topValuePillLight]}>
-                          <Text style={[styles.topValueText, !isDark && { color: '#00874E' }]}>{item.value}</Text>
-                        </View>
-                      </View>
-                    ))}
-                  </View>
+                  {headCoach && renderStaffCard(headCoach, 'head', true)}
+                  {restStaff.length > 0 && (
+                    <View style={styles.playersGrid}>
+                      {restStaff.map((st, idx) => renderStaffCard(st, idx, false))}
+                    </View>
+                  )}
                 </View>
+              );
+            })()}
 
-                <View style={styles.groupBlock}>
-                  <View style={styles.groupHeader}>
-                    <Award size={13} color={isDark ? '#34D399' : '#008751'} />
-                    <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
-                      Top Golos (2026/27)
+            {activeSection === 'top' && (() => {
+              const renderTopCard = (item, idx, keyPrefix, isLeader = false) => (
+                <View
+                  key={`${keyPrefix}-${idx}-${item.name}`}
+                  style={[
+                    styles.playerGridCard,
+                    isLeader && styles.playerGridCardFull,
+                    isLeader && styles.headCoachCard,
+                    !isDark && styles.playerGridCardLight,
+                    isLeader && !isDark && styles.headCoachCardLight,
+                  ]}
+                >
+                  <View style={[styles.gridPosBadge, !isDark && styles.posPillLight]}>
+                    <Text style={[styles.posText, !isDark && styles.posTextLight]}>#{item.rank}</Text>
+                  </View>
+                  <PlayerAvatar
+                    name={item.name}
+                    photo={item.photo || getZeroZeroPlayerPhoto(item.name)}
+                    number={`${item.rank}º`}
+                    isDark={isDark}
+                  />
+                  <View style={styles.gridPlayerInfo}>
+                    <Text
+                      style={[
+                        styles.gridPlayerName,
+                        isLeader && styles.headCoachName,
+                        !isDark && styles.textDark,
+                      ]}
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={1.18}
+                    >
+                      {item.name}
                     </Text>
                   </View>
-                  <View style={styles.playersList}>
-                    {(osTop?.topGolos || []).map((item, idx) => (
-                      <View key={`topg-${idx}-${item.name}`} style={[styles.playerRow, !isDark && styles.playerRowLight]}>
-                        <PlayerAvatar
-                          name={item.name}
-                          photo={item.photo || getZeroZeroPlayerPhoto(item.name)}
-                          number={`${item.rank}º`}
-                          isDark={isDark}
-                        />
-                        <View style={styles.playerInfo}>
-                          <Text style={[styles.playerName, !isDark && styles.textDark]} numberOfLines={1}>
-                            {item.name}
-                          </Text>
-                          <Text style={[styles.playerNat, !isDark && styles.textMutedDark]}>
-                            Ranking #{item.rank} melhores marcadores
-                          </Text>
-                        </View>
-                        <View style={[styles.topValuePill, !isDark && styles.topValuePillLight]}>
-                          <Text style={[styles.topValueText, !isDark && { color: '#00874E' }]}>{item.value}</Text>
-                        </View>
-                      </View>
-                    ))}
+                  <View style={[styles.topValuePill, !isDark && styles.topValuePillLight]}>
+                    <Text
+                      style={[styles.topValueText, !isDark && { color: '#00874E' }]}
+                      maxFontSizeMultiplier={1.18}
+                    >
+                      {item.value}
+                    </Text>
                   </View>
                 </View>
-              </>
-            )}
+              );
+
+              const renderTopCategory = (title, IconComp, iconColor, list, keyPrefix) => {
+                const top3 = (list || []).slice(0, 3);
+                const leader = top3[0];
+                const rest = top3.slice(1);
+                return (
+                  <View style={styles.groupBlock}>
+                    <View style={styles.groupHeader}>
+                      <IconComp size={13} color={iconColor} />
+                      <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
+                        {title}
+                      </Text>
+                    </View>
+                    {leader && renderTopCard(leader, 0, keyPrefix, true)}
+                    {rest.length > 0 && (
+                      <View style={styles.playersGrid}>
+                        {rest.map((item, idx) => renderTopCard(item, idx + 1, keyPrefix, false))}
+                      </View>
+                    )}
+                  </View>
+                );
+              };
+
+              return (
+                <>
+                  {renderTopCategory(
+                    'Top Golos (2026/27)',
+                    Award,
+                    isDark ? '#34D399' : '#008751',
+                    osTop?.topGolos,
+                    'topg'
+                  )}
+                  {renderTopCategory(
+                    'Top Jogos (2026/27)',
+                    Trophy,
+                    isDark ? '#FBBF24' : '#B45309',
+                    osTop?.topJogos,
+                    'topj'
+                  )}
+                </>
+              );
+            })()}
 
             {activeSection === 'stats' && (() => {
               const liga = estatistica?.liga;
@@ -896,7 +989,7 @@ function PlantelModal({ visible, onClose, isDark = true }) {
                   style={[styles.zzLinkBtn, { width: '100%', marginTop: 10, marginBottom: 0 }]}
                 >
                   <ExternalLink size={15} color="#FFFFFF" />
-                  <Text style={styles.zzLinkBtnText}>Ver perfil completo no zerozero.pt</Text>
+                  <Text style={styles.zzLinkBtnText}>Ver perfil completo</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -959,7 +1052,8 @@ const styles = StyleSheet.create({
   },
   filterPill: {
     flex: 1,
-    paddingVertical: 6,
+    minHeight: 34,
+    paddingVertical: 7,
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1029,9 +1123,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   refreshBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: 'rgba(0, 179, 104, 0.12)',
     borderWidth: 1,
     borderColor: 'rgba(0, 179, 104, 0.3)',
@@ -1043,9 +1137,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0, 135, 78, 0.22)',
   },
   closeBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1077,7 +1171,17 @@ const styles = StyleSheet.create({
   },
   bodyContent: {
     padding: 16,
+    paddingBottom: Platform.OS === 'ios' ? 38 : 28,
+    ...Platform.select({
+      web: {
+        paddingBottom: 'max(28px, calc(env(safe-area-inset-bottom, 0px) + 20px))',
+      },
+    }),
     gap: 16,
+  },
+  bodyContentCompact: {
+    paddingHorizontal: 12,
+    gap: 14,
   },
   groupBlock: {
     gap: 8,
@@ -1099,6 +1203,105 @@ const styles = StyleSheet.create({
   },
   playersList: {
     gap: 8,
+  },
+  playersGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 10,
+  },
+  playerGridCard: {
+    width: '48.5%',
+    alignItems: 'center',
+    backgroundColor: '#0E1612',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: 16,
+    paddingTop: 14,
+    paddingBottom: 12,
+    paddingHorizontal: 10,
+    gap: 8,
+    position: 'relative',
+  },
+  playerGridCardFull: {
+    width: '100%',
+  },
+  headCoachCard: {
+    backgroundColor: '#112219',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.48)',
+    paddingTop: 18,
+    paddingBottom: 15,
+    marginBottom: 2,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 8px 22px rgba(0, 230, 118, 0.14)',
+      },
+      default: {
+        shadowColor: '#00E676',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.18,
+        shadowRadius: 10,
+        elevation: 5,
+      },
+    }),
+  },
+  headCoachCardLight: {
+    backgroundColor: '#F2FBF6',
+    borderColor: 'rgba(0, 135, 81, 0.36)',
+  },
+  headCoachBadge: {
+    backgroundColor: 'rgba(0, 230, 118, 0.22)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.45)',
+    paddingHorizontal: 8,
+  },
+  headCoachBadgeLight: {
+    backgroundColor: '#DFF4E8',
+    borderColor: 'rgba(0, 135, 81, 0.3)',
+  },
+  headCoachBadgeText: {
+    color: '#00E676',
+    letterSpacing: 0.4,
+  },
+  headCoachName: {
+    fontSize: 15.5,
+    fontWeight: '900',
+  },
+  headCoachRole: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#34D399',
+  },
+  playerGridCardLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(15, 31, 22, 0.08)',
+  },
+  gridPosBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: 'rgba(0, 179, 104, 0.16)',
+  },
+  gridPlayerInfo: {
+    width: '100%',
+    alignItems: 'center',
+    gap: 2,
+  },
+  gridPlayerName: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  gridPlayerNat: {
+    color: '#8FA89B',
+    fontSize: 11,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   playerRow: {
     flexDirection: 'row',
@@ -1311,7 +1514,8 @@ const styles = StyleSheet.create({
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    justifyContent: 'space-between',
+    rowGap: 10,
   },
   statBox: {
     width: '23%',
@@ -1358,11 +1562,14 @@ const styles = StyleSheet.create({
     color: '#8FA89B',
     fontSize: 12.5,
     fontWeight: '600',
+    flexShrink: 0,
   },
   dgVal: {
     color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '800',
+    flexShrink: 1,
+    textAlign: 'right',
   },
   kpiHeroRow: {
     flexDirection: 'row',
@@ -1492,6 +1699,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 12,
     paddingVertical: 13,
     paddingHorizontal: 15,
   },
@@ -1653,6 +1861,9 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: -0.2,
   },
+  bentoTitleCompact: {
+    fontSize: 14.5,
+  },
   bentoSub: {
     color: '#9FB3A7',
     fontSize: 11.5,
@@ -1668,7 +1879,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   stadiumOuterCard: {
-    marginTop: 36,
+    marginTop: 26,
     backgroundColor: '#0E1612',
     borderRadius: 18,
     borderWidth: 1,
@@ -1691,6 +1902,9 @@ const styles = StyleSheet.create({
   stadiumOuterCardLight: {
     backgroundColor: '#FFFFFF',
     borderColor: 'rgba(15, 31, 22, 0.08)',
+  },
+  stadiumOuterCardCompact: {
+    marginTop: 16,
   },
   stadiumTopHeader: {
     gap: 5,
@@ -1742,13 +1956,15 @@ const styles = StyleSheet.create({
   stadiumMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 20,
+    justifyContent: 'space-between',
+    gap: 10,
     marginTop: 6,
     paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.14)',
   },
   stadiumMetaCol: {
+    flex: 1,
     gap: 1,
   },
   stadiumMetaLabel: {
@@ -1773,6 +1989,7 @@ const styles = StyleSheet.create({
   personCard: {
     width: '100%',
     maxWidth: 380,
+    maxHeight: '88%',
     borderRadius: 24,
     padding: 22,
     backgroundColor: '#101B14',

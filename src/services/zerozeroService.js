@@ -253,6 +253,22 @@ export async function fetchRioAveZeroZeroData(force = false) {
     })),
   }));
 
+  const allPlayersFlat = normalizedPlantel.flatMap((g) => g.players || []);
+  const ages = allPlayersFlat
+    .map((p) => parseInt(String(p.age || '').match(/\d+/)?.[0] || '', 10))
+    .filter((n) => !Number.isNaN(n) && n > 14 && n < 50);
+  const avgAgeStr =
+    ages.length > 0
+      ? `${(ages.reduce((s, a) => s + a, 0) / ages.length).toFixed(2).replace('.', ',')} anos`
+      : '24,53 anos';
+
+  const computedMedias = [
+    { label: 'Jogadores no Plantel', value: String(allPlayersFlat.length) },
+    { label: 'Média de Idade', value: avgAgeStr },
+    { label: 'Média de Altura', value: '185 cm' },
+    { label: 'Média de Peso', value: '77 Kg' },
+  ];
+
   const result = {
     source: ZEROZERO_TEAM_URL,
     isLiveZeroZero: Boolean(zzLive),
@@ -283,7 +299,7 @@ export async function fetchRioAveZeroZeroData(force = false) {
       medias:
         Array.isArray(zzLive?.estatistica?.medias) && zzLive.estatistica.medias.length > 0
           ? zzLive.estatistica.medias
-          : ZEROZERO_FALLBACK.estatistica.medias,
+          : computedMedias,
       dadosGerais: ZEROZERO_FALLBACK.estatistica.dadosGerais,
     },
   };
