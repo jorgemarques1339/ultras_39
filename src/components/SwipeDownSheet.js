@@ -14,6 +14,7 @@ function SwipeDownSheet({
   isDark = true,
   showHandle = true,
   allowSwipeUpAnywhere = false,
+  disableSwipeUp = false,
 }) {
   const translateY = useRef(new Animated.Value(0)).current;
   const translateX = useRef(new Animated.Value(0)).current;
@@ -79,11 +80,13 @@ function SwipeDownSheet({
             return true;
           }
 
-          // Deslizar de baixo para cima a partir da zona inferior do ecrã (ou em qualquer ponto se não houver scroll)
-          const startedNearBottom = gesture.y0 >= windowHeight - 130;
-          if ((startedNearBottom || allowSwipeUpAnywhere) && gesture.dy < -12 && absDy > absDx * 1.3) {
-            gestureModeRef.current = 'up';
-            return true;
+          // Deslizar de baixo para cima apenas na borda inferior (ou em qualquer ponto se não houver scroll)
+          if (!disableSwipeUp) {
+            const startedNearBottom = gesture.y0 >= windowHeight - 52;
+            if ((startedNearBottom || allowSwipeUpAnywhere) && gesture.dy < -18 && absDy > absDx * 1.5) {
+              gestureModeRef.current = 'up';
+              return true;
+            }
           }
 
           // Deslizar de cima para baixo a partir do topo do ecrã
@@ -124,7 +127,7 @@ function SwipeDownSheet({
           resetPosition();
         },
       }),
-    [allowSwipeUpAnywhere, dismissAnimated, resetPosition, translateX, translateY]
+    [allowSwipeUpAnywhere, disableSwipeUp, dismissAnimated, resetPosition, translateX, translateY]
   );
 
   // PanResponder dedicado à barra superior (arrastar para baixo)

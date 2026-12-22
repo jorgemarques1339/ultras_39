@@ -77,7 +77,7 @@ function StoreScreen({ isDark = true, isActive = false }) {
   const isCompactPhone = width < 390;
   const isNarrowPhone = width < 350;
   const numCols = isTablet ? 3 : isNarrowPhone ? 1 : 2;
-  const heroHeight = isTablet ? 650 : isSmallScreen ? 490 : isCompactPhone ? 550 : 610;
+  const heroHeight = isTablet ? 540 : isSmallScreen ? 390 : isCompactPhone ? 430 : 480;
   const heroWidth = isTablet ? Math.min(width, 760) : width;
   const heroScrollRef = useRef(null);
   const heroScrollX = useRef(new Animated.Value(0)).current;

@@ -222,6 +222,7 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
           onDismiss={onClose}
           isDark={isDark}
           showHandle={false}
+          disableSwipeUp
           style={[styles.sheet, isDark ? styles.sheetDark : styles.sheetLight]}
         >
           {/* Cabeçalho Estilo Apple Liquid Glass igual a Eventos / Galeria */}
