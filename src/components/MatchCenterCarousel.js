@@ -323,6 +323,8 @@ function MatchCenterCarousel({
   const activeIndexRef = useRef(activeIndex);
   activeIndexRef.current = activeIndex;
   const hasScrolledInitialRef = useRef(false);
+  const userInteractedRef = useRef(false);
+  const lastNextIdRef = useRef(null);
   const isProgrammaticScrollRef = useRef(false);
   const programmaticTimerRef = useRef(null);
 
@@ -384,9 +386,13 @@ function MatchCenterCarousel({
     [defaultIndex, measuredWidth]
   );
 
-  // Garantir foco inicial no Próximo Jogo sem reiniciar quando a lista atualiza em segundo plano
+  // Garantir foco inicial no Próximo Jogo ao abrir e quando os dados reais carregam pela primeira vez
+  const nextSlideId = listData[defaultIndex]?.id || null;
   useEffect(() => {
-    if (!hasScrolledInitialRef.current && cardWidth > 0 && listData.length > 0) {
+    if (cardWidth <= 0 || listData.length === 0) return undefined;
+    const nextChanged = nextSlideId && lastNextIdRef.current !== nextSlideId;
+    if (!hasScrolledInitialRef.current || (nextChanged && !userInteractedRef.current)) {
+      lastNextIdRef.current = nextSlideId;
       const timer = setTimeout(() => {
         scrollToSlide(defaultIndex, false);
         hasScrolledInitialRef.current = true;
@@ -396,20 +402,20 @@ function MatchCenterCarousel({
     if (activeIndexRef.current >= listData.length) {
       scrollToSlide(defaultIndex, false);
     }
-  }, [cardWidth, defaultIndex, listData.length, scrollToSlide]);
+  }, [cardWidth, defaultIndex, listData.length, nextSlideId, scrollToSlide]);
 
-  // Deslize automático de 5 em 5 segundos: do próximo jogo até ao último, voltando ao próximo jogo
+  // Deslize automático de 5 em 5 segundos: começa no próximo jogo, vai até ao último e volta ao 1.º slide (2.º último jogo)
   useEffect(() => {
     if (!isActive || isPaused || listData.length <= 1) return;
 
     const timer = setTimeout(() => {
       const current = activeIndexRef.current;
-      const nextIndex = current + 1 >= listData.length ? defaultIndex : current + 1;
+      const nextIndex = current + 1 >= listData.length ? 0 : current + 1;
       scrollToSlide(nextIndex, true);
     }, AUTO_SLIDE_INTERVAL_MS);
 
     return () => clearTimeout(timer);
-  }, [activeIndex, isActive, isPaused, listData.length, defaultIndex, scrollToSlide]);
+  }, [activeIndex, isActive, isPaused, listData.length, scrollToSlide]);
 
   const getItemLayout = useCallback(
     (_, index) => ({
@@ -426,6 +432,7 @@ function MatchCenterCarousel({
       const offsetX = event.nativeEvent.contentOffset.x;
       const idx = Math.round(offsetX / cardWidth);
       if (idx >= 0 && idx < listData.length && idx !== activeIndexRef.current) {
+        userInteractedRef.current = true;
         setActiveIndex(idx);
       }
     },
@@ -448,6 +455,7 @@ function MatchCenterCarousel({
 
   const handleDotPress = useCallback(
     (index) => {
+      userInteractedRef.current = true;
       scrollToSlide(index, true);
     },
     [scrollToSlide]

@@ -251,7 +251,7 @@ function HomeScreen({
         isHome: String(r.home || '').toLowerCase().includes('rio ave'),
       }));
 
-    const nextAndFuture = liveUpcoming.slice(0, 4).map((m, idx) => ({
+    const nextAndFuture = liveUpcoming.slice(0, 3).map((m, idx) => ({
       id: m.id || `mc-up-${idx}`,
       type: idx === 0 ? 'next' : 'future',
       competition: (m.competition || 'LIGA PORTUGAL BETCLIC').toUpperCase(),
