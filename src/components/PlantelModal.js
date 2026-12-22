@@ -678,89 +678,127 @@ function PlantelModal({ visible, onClose, isDark = true }) {
               </>
             )}
 
-            {activeSection === 'stats' && (
-              <>
-                {estatistica?.liga && (
+            {activeSection === 'stats' && (() => {
+              const liga = estatistica?.liga;
+              const played = Number(liga?.played ?? liga?.j ?? 0);
+              const wins = Number(liga?.wins ?? liga?.v ?? 0);
+              const draws = Number(liga?.draws ?? liga?.e ?? 0);
+              const losses = Number(liga?.losses ?? liga?.d ?? 0);
+              const totalWdl = Math.max(1, wins + draws + losses);
+              const wPct = (wins / totalWdl) * 100;
+              const dPct = (draws / totalWdl) * 100;
+              const lPct = (losses / totalWdl) * 100;
+
+              return (
+                <>
+                  {liga && (
+                    <View style={styles.groupBlock}>
+                      <View style={styles.groupHeader}>
+                        <BarChart3 size={13} color={isDark ? '#00E676' : '#008751'} />
+                        <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
+                          Liga Portugal Betclic 26/27
+                        </Text>
+                      </View>
+
+                      {/* KPI Hero Row: Posição + Pontos */}
+                      <View style={styles.kpiHeroRow}>
+                        <View style={[styles.kpiHeroCard, !isDark && styles.kpiHeroCardLight]}>
+                          <Text style={[styles.kpiHeroLabel, !isDark && styles.textMutedDark]}>POSIÇÃO</Text>
+                          <Text style={[styles.kpiHeroValue, !isDark && styles.textDark]}>
+                            {liga.pos != null ? `${liga.pos}º` : '—'}
+                          </Text>
+                        </View>
+                        <View style={[styles.kpiHeroCard, !isDark && styles.kpiHeroCardLight]}>
+                          <Text style={[styles.kpiHeroLabel, !isDark && styles.textMutedDark]}>PONTOS</Text>
+                          <Text style={[styles.kpiHeroValueAccent, !isDark && styles.kpiHeroValueAccentLight]}>
+                            {String(liga.pts ?? 0)}
+                          </Text>
+                        </View>
+                      </View>
+
+                      {/* Cartão Tonal Unificado: V/E/D + Barra Segmentada + Jogos/Golos/Diferença */}
+                      <View style={[styles.ligaUnifiedCard, !isDark && styles.ligaUnifiedCardLight]}>
+                        <View style={styles.wdlHeaderRow}>
+                          <Text style={[styles.wdlLegendText, { color: '#34D399' }]}>{wins} V</Text>
+                          <Text style={[styles.wdlLegendText, { color: '#FBBF24' }]}>{draws} E</Text>
+                          <Text style={[styles.wdlLegendText, { color: '#F87171' }]}>{losses} D</Text>
+                        </View>
+                        <View style={[styles.wdlBarTrack, !isDark && styles.wdlBarTrackLight]}>
+                          {wins > 0 && <View style={[styles.wdlSeg, { width: `${wPct}%`, backgroundColor: '#00E676' }]} />}
+                          {draws > 0 && <View style={[styles.wdlSeg, { width: `${dPct}%`, backgroundColor: '#FBBF24' }]} />}
+                          {losses > 0 && <View style={[styles.wdlSeg, { width: `${lPct}%`, backgroundColor: '#EF4444' }]} />}
+                        </View>
+
+                        <View style={[styles.ligaDivider, !isDark && styles.ligaDividerLight]} />
+
+                        <View style={styles.ligaBottomStrip}>
+                          <View style={styles.ligaBottomCol}>
+                            <Text style={[styles.ligaBottomVal, !isDark && styles.textDark]}>{played}</Text>
+                            <Text style={[styles.ligaBottomLabel, !isDark && styles.textMutedDark]}>JOGOS</Text>
+                          </View>
+                          <View style={[styles.ligaVertSep, !isDark && styles.ligaVertSepLight]} />
+                          <View style={styles.ligaBottomCol}>
+                            <Text style={[styles.ligaBottomVal, !isDark && styles.textDark]}>
+                              {`${liga.gf ?? liga.gm ?? 0}:${liga.ga ?? liga.gs ?? 0}`}
+                            </Text>
+                            <Text style={[styles.ligaBottomLabel, !isDark && styles.textMutedDark]}>GOLOS</Text>
+                          </View>
+                          <View style={[styles.ligaVertSep, !isDark && styles.ligaVertSepLight]} />
+                          <View style={styles.ligaBottomCol}>
+                            <Text style={[styles.ligaBottomVal, !isDark && styles.textDark]}>
+                              {String(liga.gd ?? liga.dg ?? '0')}
+                            </Text>
+                            <Text style={[styles.ligaBottomLabel, !isDark && styles.textMutedDark]}>DIFERENÇA</Text>
+                          </View>
+                        </View>
+                      </View>
+                    </View>
+                  )}
+
+                  {/* Médias do Plantel (Bento 2x2) */}
                   <View style={styles.groupBlock}>
                     <View style={styles.groupHeader}>
-                      <BarChart3 size={13} color={isDark ? '#00E676' : '#008751'} />
+                      <Users size={13} color={isDark ? '#00E676' : '#008751'} />
                       <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
-                        Liga Portugal Betclic 26/27
+                        Médias do Plantel
                       </Text>
                     </View>
                     <View style={styles.statsGrid}>
-                      {[
-                        { label: 'Posição', value: estatistica.liga.pos != null ? `${estatistica.liga.pos}º` : '—' },
-                        { label: 'Pontos', value: String(estatistica.liga.pts ?? 0) },
-                        { label: 'Jogos', value: String(estatistica.liga.played ?? estatistica.liga.j ?? 0) },
-                        { label: 'Vitórias', value: String(estatistica.liga.wins ?? estatistica.liga.v ?? 0) },
-                        { label: 'Empates', value: String(estatistica.liga.draws ?? estatistica.liga.e ?? 0) },
-                        { label: 'Derrotas', value: String(estatistica.liga.losses ?? estatistica.liga.d ?? 0) },
-                        {
-                          label: 'Golos',
-                          value: `${estatistica.liga.gf ?? estatistica.liga.gm ?? 0}:${estatistica.liga.ga ?? estatistica.liga.gs ?? 0}`,
-                        },
-                        { label: 'Diferença', value: String(estatistica.liga.gd ?? estatistica.liga.dg ?? '0') },
-                      ].map((st) => (
-                        <View key={st.label} style={[styles.statBox, !isDark && styles.statBoxLight]}>
-                          <Text style={[styles.statBoxVal, !isDark && styles.textDark]}>{st.value}</Text>
-                          <Text style={[styles.statBoxLabel, !isDark && styles.textMutedDark]}>{st.label}</Text>
+                      {(estatistica?.medias || []).map((m) => (
+                        <View key={m.label} style={[styles.statBox, styles.statBoxWide, !isDark && styles.statBoxLight]}>
+                          <Text style={[styles.statBoxVal, !isDark && styles.textDark]}>{m.value}</Text>
+                          <Text style={[styles.statBoxLabel, !isDark && styles.textMutedDark]}>{m.label}</Text>
                         </View>
                       ))}
                     </View>
                   </View>
-                )}
 
-                <View style={styles.groupBlock}>
-                  <View style={styles.groupHeader}>
-                    <Users size={13} color={isDark ? '#00E676' : '#008751'} />
-                    <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
-                      Médias do Plantel (zerozero.pt)
-                    </Text>
+                  {/* Dados Gerais do Clube (Lista Agrupada Estilo Apple Inset Grouped) */}
+                  <View style={styles.groupBlock}>
+                    <View style={styles.groupHeader}>
+                      <Shield size={13} color={isDark ? '#00E676' : '#008751'} />
+                      <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
+                        Dados Gerais do Clube
+                      </Text>
+                    </View>
+                    <View style={[styles.clubGroupedCard, !isDark && styles.clubGroupedCardLight]}>
+                      {(estatistica?.dadosGerais || []).map((dg, idx, arr) => (
+                        <View
+                          key={dg.label}
+                          style={[
+                            styles.clubGroupedRow,
+                            idx < arr.length - 1 && (isDark ? styles.clubRowBorderDark : styles.clubRowBorderLight),
+                          ]}
+                        >
+                          <Text style={[styles.dgLabel, !isDark && styles.textMutedDark]}>{dg.label}</Text>
+                          <Text style={[styles.dgVal, !isDark && styles.textDark]}>{dg.value}</Text>
+                        </View>
+                      ))}
+                    </View>
                   </View>
-                  <View style={styles.statsGrid}>
-                    {(estatistica?.medias || []).map((m) => (
-                      <View key={m.label} style={[styles.statBox, styles.statBoxWide, !isDark && styles.statBoxLight]}>
-                        <Text style={[styles.statBoxVal, !isDark && styles.textDark]}>{m.value}</Text>
-                        <Text style={[styles.statBoxLabel, !isDark && styles.textMutedDark]}>{m.label}</Text>
-                      </View>
-                    ))}
-                  </View>
-                </View>
-
-                <View style={styles.groupBlock}>
-                  <View style={styles.groupHeader}>
-                    <Shield size={13} color={isDark ? '#00E676' : '#008751'} />
-                    <Text style={[styles.groupTitle, !isDark && styles.groupTitleLight]}>
-                      Dados Gerais do Clube
-                    </Text>
-                  </View>
-                  <View style={styles.playersList}>
-                    {(estatistica?.dadosGerais || []).map((dg) => (
-                      <View key={dg.label} style={[styles.dgRow, !isDark && styles.playerRowLight]}>
-                        <Text style={[styles.dgLabel, !isDark && styles.textMutedDark]}>{dg.label}</Text>
-                        <Text style={[styles.dgVal, !isDark && styles.textDark]}>{dg.value}</Text>
-                      </View>
-                    ))}
-                  </View>
-                </View>
-
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  onPress={() => {
-                    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-                      window.open(ZEROZERO_TEAM_URL, '_blank', 'noopener,noreferrer');
-                    } else {
-                      Linking.openURL(ZEROZERO_TEAM_URL).catch(() => {});
-                    }
-                  }}
-                  style={styles.zzLinkBtn}
-                >
-                  <ExternalLink size={15} color="#FFFFFF" />
-                  <Text style={styles.zzLinkBtnText}>Ver ficha completa no zerozero.pt</Text>
-                </TouchableOpacity>
-              </>
-            )}
+                </>
+              );
+            })()}
           </ScrollView>
         </SwipeDownSheet>
 
@@ -1325,6 +1363,145 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '800',
+  },
+  kpiHeroRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 10,
+  },
+  kpiHeroCard: {
+    flex: 1,
+    backgroundColor: '#0E1612',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    gap: 3,
+  },
+  kpiHeroCardLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(15, 31, 22, 0.08)',
+  },
+  kpiHeroLabel: {
+    color: '#8FA89B',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  kpiHeroValue: {
+    color: '#FFFFFF',
+    fontSize: 26,
+    fontWeight: '900',
+    letterSpacing: -0.5,
+  },
+  kpiHeroValueAccent: {
+    color: '#34D399',
+    fontSize: 26,
+    fontWeight: '900',
+    letterSpacing: -0.5,
+  },
+  kpiHeroValueAccentLight: {
+    color: '#008751',
+  },
+  ligaUnifiedCard: {
+    backgroundColor: '#0E1612',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    padding: 14,
+    gap: 10,
+  },
+  ligaUnifiedCardLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(15, 31, 22, 0.08)',
+  },
+  wdlHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 2,
+  },
+  wdlLegendText: {
+    fontSize: 12,
+    fontWeight: '900',
+  },
+  wdlBarTrack: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    flexDirection: 'row',
+    overflow: 'hidden',
+    gap: 2,
+  },
+  wdlBarTrackLight: {
+    backgroundColor: '#E5EFE9',
+  },
+  wdlSeg: {
+    height: '100%',
+    borderRadius: 2,
+  },
+  ligaDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+    marginVertical: 2,
+  },
+  ligaDividerLight: {
+    backgroundColor: 'rgba(15, 31, 22, 0.07)',
+  },
+  ligaBottomStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  ligaBottomCol: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
+  },
+  ligaBottomVal: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '900',
+  },
+  ligaBottomLabel: {
+    color: '#8FA89B',
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+  },
+  ligaVertSep: {
+    width: 1,
+    height: 26,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  ligaVertSepLight: {
+    backgroundColor: 'rgba(15, 31, 22, 0.08)',
+  },
+  clubGroupedCard: {
+    backgroundColor: '#0E1612',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    overflow: 'hidden',
+  },
+  clubGroupedCardLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(15, 31, 22, 0.08)',
+  },
+  clubGroupedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 13,
+    paddingHorizontal: 15,
+  },
+  clubRowBorderDark: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  clubRowBorderLight: {
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(15, 31, 22, 0.06)',
   },
   zzLinkBtn: {
     flexDirection: 'row',

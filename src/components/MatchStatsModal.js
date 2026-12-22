@@ -616,16 +616,9 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
                             />
                           </Svg>
 
-                          {/* Jogadores Titulares no Campo */}
+                          {/* Jogadores Titulares no Campo (apenas bolinhas) */}
                           {pitchStarters.map((pl) => {
                             const isSel = selectedPitchPlayer?.id === pl.id;
-                            const shortName = String(pl.name || '').split(' ').slice(-1)[0];
-                            const statTag =
-                              pl.saves > 0
-                                ? `${pl.saves} DEF`
-                                : pl.shots > 0
-                                ? `${pl.shots} REM`
-                                : null;
 
                             return (
                               <Animated.View
@@ -645,7 +638,10 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
                                     triggerHaptic('light');
                                     setSelectedPitchPlayer(pl);
                                   }}
+                                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                                   style={styles.pitchNodeTouch}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Jogador ${pl.name}, camisola ${pl.jersey}`}
                                 >
                                   <View
                                     style={[
@@ -675,16 +671,6 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
                                       />
                                     )}
                                   </View>
-
-                                  <View style={styles.pitchNamePill}>
-                                    <Text style={styles.pitchNameText} numberOfLines={1}>
-                                      {shortName}
-                                    </Text>
-                                  </View>
-
-                                  {statTag && (
-                                    <Text style={styles.pitchMicroStat}>{statTag}</Text>
-                                  )}
                                 </TouchableOpacity>
                               </Animated.View>
                             );
@@ -1213,9 +1199,9 @@ const styles = StyleSheet.create({
   },
   pitchPlayerNode: {
     position: 'absolute',
-    width: 68,
-    marginLeft: -34,
-    marginTop: -26,
+    width: 44,
+    marginLeft: -22,
+    marginTop: -17,
     alignItems: 'center',
   },
   pitchNodeTouch: {
