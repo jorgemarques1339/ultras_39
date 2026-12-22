@@ -34,6 +34,7 @@ import {
   fetchLiveSchedule,
   fetchLiveResults,
   fetchLigaStandings,
+  fetchMatchStats,
 } from '../services/matchesService';
 import { fetchRioAveZeroZeroData } from '../services/zerozeroService';
 import ClubBadge from '../components/ClubBadge';
@@ -140,6 +141,16 @@ function HomeScreen({
           .then((results) => {
             if (isMounted && Array.isArray(results) && results.length > 0) {
               setLiveResults(results);
+              // Pré-carregar automaticamente as estatísticas dos últimos 2 jogos terminados
+              results.slice(0, 2).forEach((r) => {
+                if (r?.id) {
+                  fetchMatchStats(r.id, {
+                    homeName: r.home,
+                    awayName: r.away,
+                    force: false,
+                  }).catch(() => {});
+                }
+              });
             }
           })
           .catch(() => {}),

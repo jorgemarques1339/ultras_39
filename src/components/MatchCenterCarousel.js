@@ -259,12 +259,17 @@ const MatchSlide = memo(function MatchSlide({
             <TouchableOpacity
               activeOpacity={0.84}
               onPress={() => onPressStats && onPressStats(item)}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               style={[styles.actionBtn, styles.actionBtnStats, !isDark && styles.actionBtnStatsLight]}
               accessibilityRole="button"
               accessibilityLabel={`Ver estatísticas de ${item.homeTeam?.name} vs ${item.awayTeam?.name}`}
             >
               <BarChart3 size={12} color={isDark ? '#34D399' : '#008751'} />
-              <Text style={[styles.actionBtnStatsText, !isDark && styles.actionBtnStatsTextLight]}>
+              <Text
+                style={[styles.actionBtnStatsText, !isDark && styles.actionBtnStatsTextLight]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.15}
+              >
                 ESTATÍSTICAS
               </Text>
             </TouchableOpacity>

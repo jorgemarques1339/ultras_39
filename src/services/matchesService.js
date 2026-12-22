@@ -406,6 +406,7 @@ export async function fetchLigaStandings(force = false) {
 
 const MATCH_STATS_CACHE = new Map();
 const MATCH_STATS_TTL_MS = 10 * 60 * 1000;
+const MATCH_STATS_PARTIAL_TTL_MS = 30 * 1000;
 
 function parseMinuteNumber(clockStr) {
   const m = String(clockStr || '').match(/(\d+)/);
@@ -463,7 +464,7 @@ export async function fetchMatchStats(eventId, { homeName = 'Casa', awayName = '
 
   const cached = MATCH_STATS_CACHE.get(cleanId);
   const now = Date.now();
-  if (!force && cached && now - cached.ts < MATCH_STATS_TTL_MS) {
+  if (!force && cached && now - cached.ts < (cached.ttlMs || MATCH_STATS_TTL_MS)) {
     return cached.data;
   }
 
@@ -694,7 +695,9 @@ export async function fetchMatchStats(eventId, { homeName = 'Casa', awayName = '
       ],
     };
 
-    MATCH_STATS_CACHE.set(cleanId, { ts: now, data });
+    const hasPlayerStats = playerStats.home.length > 0 || playerStats.away.length > 0;
+    const ttlMs = hasPlayerStats ? MATCH_STATS_TTL_MS : MATCH_STATS_PARTIAL_TTL_MS;
+    MATCH_STATS_CACHE.set(cleanId, { ts: now, ttlMs, data });
     return data;
   } catch (err) {
     console.warn('Erro ao obter estatísticas do jogo:', err);

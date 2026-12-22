@@ -17,12 +17,19 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
   const isTablet = width >= 650;
   const isSmallPhone = width < 360;
   const [barWidth, setBarWidth] = useState(0);
+  const [hasVisitedApoio, setHasVisitedApoio] = useState(activeTab === 'apoio');
   const indicatorX = useRef(new Animated.Value(0)).current;
   const apoioPulse = useRef(new Animated.Value(0)).current;
   const apoioTilt = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (activeTab === 'apoio') {
+      setHasVisitedApoio(true);
+      apoioPulse.setValue(0);
+      apoioTilt.setValue(0);
+      return undefined;
+    }
+    if (hasVisitedApoio) {
       apoioPulse.setValue(0);
       apoioTilt.setValue(0);
       return undefined;
@@ -31,7 +38,7 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
     const useNative = Platform.OS !== 'web';
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.delay(1400),
+        Animated.delay(3800),
         Animated.parallel([
           Animated.sequence([
             Animated.timing(apoioPulse, { toValue: 1, duration: 320, useNativeDriver: useNative }),
@@ -50,7 +57,7 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
     );
     loop.start();
     return () => loop.stop();
-  }, [activeTab, apoioPulse, apoioTilt]);
+  }, [activeTab, hasVisitedApoio, apoioPulse, apoioTilt]);
 
   const apoioScale = apoioPulse.interpolate({
     inputRange: [0, 1],
@@ -142,7 +149,7 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
                   isItemLocked && (isDark ? styles.iconCapsuleLockedDark : styles.iconCapsuleLockedLight),
                 ]}
               >
-                {item.id === 'apoio' && !isActive && (
+                {item.id === 'apoio' && !isActive && !hasVisitedApoio && (
                   <Animated.View
                     pointerEvents="none"
                     style={[
@@ -182,7 +189,7 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
                   />
                 )}
 
-                {item.id === 'apoio' && !isActive && (
+                {item.id === 'apoio' && !isActive && !hasVisitedApoio && (
                   <Animated.View
                     pointerEvents="none"
                     style={[styles.apoioPulseDot, { opacity: apoioAuraOpacity }]}

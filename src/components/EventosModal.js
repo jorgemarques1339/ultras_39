@@ -98,6 +98,7 @@ function EventosModal({ visible, onClose, isDark = true }) {
         >
           {/* Cabeçalho Apple Liquid Glass (iOS 27) */}
           <View style={[styles.glassHeader, !isDark && styles.glassHeaderLight]}>
+            <View style={[styles.grabberPill, !isDark && styles.grabberPillLight]} />
             <View style={styles.headerTopRow}>
               <View style={styles.headerTitleGroup}>
                 <View style={[styles.appleIconPill, !isDark && styles.appleIconPillLight]}>
@@ -365,6 +366,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
+  },
+  grabberPill: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    alignSelf: 'center',
+    marginBottom: 10,
+  },
+  grabberPillLight: {
+    backgroundColor: 'rgba(15, 31, 22, 0.18)',
   },
   headerTitleGroup: {
     flexDirection: 'row',
