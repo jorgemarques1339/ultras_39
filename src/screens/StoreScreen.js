@@ -339,12 +339,12 @@ function StoreScreen({ isDark = true, isActive = false }) {
     const kb = Animated.timing(kenBurnsAnim, {
       toValue: 1.06,
       duration: 4400,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     });
     const cf = Animated.timing(cardFadeAnim, {
       toValue: 1,
       duration: 320,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     });
     kb.start();
     cf.start();
@@ -616,7 +616,7 @@ function StoreScreen({ isDark = true, isActive = false }) {
             scrollEventThrottle={16}
             onScroll={Animated.event(
               [{ nativeEvent: { contentOffset: { x: heroScrollX } } }],
-              { useNativeDriver: true }
+              { useNativeDriver: Platform.OS !== 'web' }
             )}
             onMomentumScrollEnd={(e) => {
               const offsetX = e.nativeEvent.contentOffset?.x || 0;

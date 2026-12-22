@@ -1,9 +1,9 @@
 import { NEXT_MATCH, PAST_RESULTS } from '../data/mockData.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config/supabase';
 
 export const FIXTURES_API = 'https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams/3822/schedule?fixture=true';
 export const RESULTS_API = 'https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams/3822/schedule';
 export const STANDINGS_API = 'https://site.api.espn.com/apis/v2/sports/soccer/por.1/standings';
-export const ROSTER_API = 'https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams/3822/roster';
 
 export const OFFICIAL_PLAYER_PHOTOS = {
   'cezary miszta': 'https://cdn-img.staticzz.com/img/planteis/new/56/24/16625624_cezary_miszta_20261009040451.jpg',
@@ -46,23 +46,15 @@ export const OFFICIAL_PLAYER_PHOTOS = {
   'samuel alves': 'https://cdn-img.staticzz.com/img/planteis/new/02/93/16640293_samuel_alves_20261009051325.jpg',
 };
 export const FLASHSCORE_RESULTS_URL = 'https://www.flashscore.pt/equipa/rio-ave/jPzXLi4l/resultados/';
-export const FLASHSCORE_NEWS_URL = 'https://www.flashscore.pt/equipa/rio-ave/jPzXLi4l/noticias/';
 export const FLASHSCORE_FIXTURES_URL = 'https://www.flashscore.pt/equipa/rio-ave/jPzXLi4l/lista/';
-export const FLASHSCORE_TRANSFERS_URL = 'https://www.flashscore.pt/equipa/rio-ave/jPzXLi4l/transferencias/';
 
 // Cache em memória para evitar chamadas de rede redundantes e arranque instantâneo
 let cachedUpcoming = null;
 let cachedResults = null;
-let cachedNews = null;
-let cachedTransfer = null;
 let cachedStandings = null;
-let cachedRoster = null;
 let lastFetchTime = 0;
 let lastResultsFetchTime = 0;
-let lastNewsFetchTime = 0;
-let lastTransferFetchTime = 0;
 let lastStandingsFetchTime = 0;
-let lastRosterFetchTime = 0;
 const CACHE_TTL_MS = 60 * 1000; // 1 minuto
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
@@ -351,145 +343,6 @@ export async function getLastResultData(force = false) {
   return PAST_RESULTS?.[0] || null;
 }
 
-const FALLBACK_NEWS = [
-  {
-    id: 'news-fs-1',
-    title: 'Últimas Notícias e Antevisões do Rio Ave FC',
-    subtitle: 'Acompanha crónicas, plantel e novidades dos Arcos',
-    summary: 'Fica a par das antevisões de jornada, declarações do treinador e novidades do plantel verde e branco.',
-    image: null,
-    date: 'Atualidade',
-    url: FLASHSCORE_NEWS_URL,
-  },
-  {
-    id: 'news-fs-2',
-    title: 'Atualidade Verde e Branca · Liga Portugal Betclic',
-    subtitle: 'Declarações pós-jogo e novidades dos Arcos',
-    summary: 'Análises, estatísticas e toda a informação atualizada sobre o Rio Ave FC.',
-    image: null,
-    date: 'Atualidade',
-    url: FLASHSCORE_NEWS_URL,
-  },
-];
-
-function stripHtmlTags(raw = '') {
-  return String(raw)
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-/**
- * Procura a última notícia do Rio Ave FC (Google News RSS)
- */
-export async function fetchRioAveNews(force = false) {
-  const now = Date.now();
-  if (!force && cachedNews && (now - lastNewsFetchTime < CACHE_TTL_MS * 5)) {
-    return cachedNews;
-  }
-
-  try {
-    const queries = [
-      'https://news.google.com/rss/search?q=Rio+Ave+FC+site:flashscore.pt&hl=pt-PT&gl=PT&ceid=PT:pt-150',
-      'https://news.google.com/rss/search?q=Rio+Ave+FC&hl=pt-PT&gl=PT&ceid=PT:pt-150',
-    ];
-
-    for (const rssUrl of queries) {
-      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-      const res = await fetchWithTimeout(apiUrl, { headers: { Accept: 'application/json' } });
-      if (!res.ok) continue;
-
-      const data = await res.json();
-      const items = Array.isArray(data?.items) ? data.items : [];
-      if (items.length > 0) {
-        const topOne = items.slice(0, 1).map((item, idx) => {
-          const cleanTitle = (item.title || '').replace(/\s*-\s*[^-]+$/, '').trim() || item.title;
-          const rawDesc = stripHtmlTags(item.description || item.content || '');
-          const cleanSummary =
-            rawDesc && rawDesc.toLowerCase() !== cleanTitle.toLowerCase()
-              ? rawDesc
-              : 'Lê a notícia completa e acompanha toda a atualidade do Rio Ave FC.';
-          const formatted = item.pubDate ? formatMatchDatePt(item.pubDate) : null;
-          return {
-            id: item.guid || `news-live-${idx}`,
-            title: cleanTitle || 'Notícia Rio Ave FC',
-            subtitle: item.author || 'Abrir artigo completo',
-            summary: cleanSummary,
-            date: formatted?.short || 'Recente',
-            url: item.link || FLASHSCORE_NEWS_URL,
-          };
-        });
-        cachedNews = topOne;
-        lastNewsFetchTime = now;
-        return topOne;
-      }
-    }
-
-    return cachedNews || FALLBACK_NEWS;
-  } catch (err) {
-    console.warn('Erro ao obter notícias do Rio Ave FC:', err);
-    return cachedNews || FALLBACK_NEWS;
-  }
-}
-
-const FALLBACK_TRANSFER = {
-  id: 'transfer-fs-1',
-  title: 'Mercado e Transferências · Rio Ave FC',
-  subtitle: 'Consulta as últimas entradas, saídas e empréstimos',
-  date: 'Mercado',
-  url: FLASHSCORE_TRANSFERS_URL,
-};
-
-/**
- * Procura a última transferência / movimentação de mercado do Rio Ave FC
- */
-export async function fetchLatestTransfer(force = false) {
-  const now = Date.now();
-  if (!force && cachedTransfer && (now - lastTransferFetchTime < CACHE_TTL_MS * 5)) {
-    return cachedTransfer;
-  }
-
-  try {
-    const queries = [
-      'https://news.google.com/rss/search?q=Rio+Ave+transferencia+OR+reforco+OR+contratacao+site:flashscore.pt&hl=pt-PT&gl=PT&ceid=PT:pt-150',
-      'https://news.google.com/rss/search?q=Rio+Ave+FC+transferencia+OR+reforco+OR+mercado&hl=pt-PT&gl=PT&ceid=PT:pt-150',
-    ];
-
-    for (const rssUrl of queries) {
-      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-      const res = await fetchWithTimeout(apiUrl, { headers: { Accept: 'application/json' } });
-      if (!res.ok) continue;
-
-      const data = await res.json();
-      const items = Array.isArray(data?.items) ? data.items : [];
-      if (items.length > 0) {
-        const first = items[0];
-        const cleanTitle = (first.title || '').replace(/\s*-\s*[^-]+$/, '').trim() || first.title;
-        const formatted = first.pubDate ? formatMatchDatePt(first.pubDate) : null;
-        const transferObj = {
-          id: first.guid || 'transfer-live-1',
-          title: cleanTitle || FALLBACK_TRANSFER.title,
-          subtitle: 'Movimentações do plantel verde e branco',
-          date: formatted?.short || 'Mercado',
-          url: FLASHSCORE_TRANSFERS_URL,
-        };
-        cachedTransfer = transferObj;
-        lastTransferFetchTime = now;
-        return transferObj;
-      }
-    }
-
-    return cachedTransfer || FALLBACK_TRANSFER;
-  } catch (err) {
-    console.warn('Erro ao obter transferências do Rio Ave FC:', err);
-    return cachedTransfer || FALLBACK_TRANSFER;
-  }
-}
-
 /**
  * Obtém a Tabela Classificativa em tempo real da Liga Portugal Betclic (ESPN API)
  */
@@ -551,61 +404,300 @@ export async function fetchLigaStandings(force = false) {
   return parsed;
 }
 
+const MATCH_STATS_CACHE = new Map();
+const MATCH_STATS_TTL_MS = 10 * 60 * 1000;
+
+function parseMinuteNumber(clockStr) {
+  const m = String(clockStr || '').match(/(\d+)/);
+  return m ? Math.min(90, Math.max(1, parseInt(m[1], 10))) : null;
+}
+
+export async function fetchMatchHighlightVideo(homeName = 'Rio Ave FC', awayName = 'Adversário') {
+  if (!SUPABASE_URL) return null;
+  try {
+    const hlRes = await fetchWithTimeout(
+      `${SUPABASE_URL}/functions/v1/match-highlights?q=${encodeURIComponent(
+        `${homeName} ${awayName} resumo`
+      )}`,
+      {
+        headers: {
+          Accept: 'application/json',
+          ...(SUPABASE_ANON_KEY ? { apikey: SUPABASE_ANON_KEY } : {}),
+        },
+      },
+      8000
+    );
+    if (!hlRes.ok) return null;
+    const hlJson = await hlRes.json();
+    if (hlJson?.ok) {
+      return {
+        embedUrl: hlJson.embeddable !== false ? hlJson.embedUrl || null : null,
+        watchUrl: hlJson.watchUrl || null,
+        videoId: hlJson.videoId || null,
+      };
+    }
+  } catch (_) {}
+  return null;
+}
+
 /**
- * Obtém o Plantel Principal atual do Rio Ave FC (ESPN API + fotos oficiais rioavefc.pt)
+ * Obtém estatísticas reais de um jogo terminado (ESPN Summary API)
+ * incluindo Posse de Bola, Remates, Remates à Baliza, Grandes Oportunidades,
+ * Cantos, Passes, Momentum de Ataque (18 blocos de 5 min) e link para Resumo Vídeo.
  */
-export async function fetchRioAveRoster(force = false) {
+export async function fetchMatchStats(eventId, { homeName = 'Casa', awayName = 'Fora', force = false } = {}) {
+  const cleanId = String(eventId || '').trim();
+  const highlightsSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
+    `${homeName} ${awayName} resumo VSPORTS`
+  )}`;
+
+  if (!cleanId || cleanId.startsWith('past-') || cleanId.startsWith('res-live-') || cleanId.startsWith('mc-')) {
+    const hl = await fetchMatchHighlightVideo(homeName, awayName);
+    return {
+      ok: false,
+      reason: 'no-event-id',
+      embedUrl: hl?.embedUrl || null,
+      highlightsUrl: hl?.watchUrl || highlightsSearchUrl,
+    };
+  }
+
+  const cached = MATCH_STATS_CACHE.get(cleanId);
   const now = Date.now();
-  if (!force && cachedRoster && (now - lastRosterFetchTime < CACHE_TTL_MS * 10)) {
-    return cachedRoster;
+  if (!force && cached && now - cached.ts < MATCH_STATS_TTL_MS) {
+    return cached.data;
   }
 
-  const espnRes = await fetchWithTimeout(ROSTER_API, { headers: { Accept: 'application/json' } }, 6000);
-  if (!espnRes.ok) {
-    throw new Error(`Status ${espnRes.status}`);
-  }
+  try {
+    const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/summary?event=${encodeURIComponent(cleanId)}`;
+    const [res, hl] = await Promise.all([
+      fetchWithTimeout(url, { headers: { Accept: 'application/json' } }),
+      fetchMatchHighlightVideo(homeName, awayName),
+    ]);
+    if (!res.ok) throw new Error(`Status ${res.status}`);
+    const sum = await res.json();
 
-  const espnData = await espnRes.json();
-  const athletes = Array.isArray(espnData?.athletes) ? espnData.athletes : [];
-  if (athletes.length === 0) {
-    throw new Error('Plantel indisponível');
-  }
+    const teams = Array.isArray(sum?.boxscore?.teams) ? sum.boxscore.teams : [];
+    const comp = sum?.header?.competitions?.[0];
+    const homeComp = comp?.competitors?.find((c) => c.homeAway === 'home');
+    const awayComp = comp?.competitors?.find((c) => c.homeAway === 'away');
+    const homeId = String(homeComp?.id || '');
+    const awayId = String(awayComp?.id || '');
 
-  const groupsMap = {
-    G: { group: 'Guarda-Redes', players: [] },
-    D: { group: 'Defesas', players: [] },
-    M: { group: 'Médios', players: [] },
-    F: { group: 'Avançados', players: [] },
-  };
+    const findTeamBox = (targetId, fallbackIdx, targetName) => {
+      const byId = teams.find((t) => String(t.team?.id || '') === targetId);
+      if (byId) return byId;
+      const normTarget = String(targetName || '').toLowerCase();
+      const byName = teams.find((t) => String(t.team?.displayName || '').toLowerCase().includes(normTarget.slice(0, 6)));
+      return byName || teams[fallbackIdx] || {};
+    };
 
-  athletes.forEach((a) => {
-    const abbr = a.position?.abbreviation || 'M';
-    const bucket = groupsMap[abbr] || groupsMap.M;
-    const cleanName = (a.displayName || a.fullName || 'Jogador').trim();
-    const normKey = cleanName
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
+    const homeBox = findTeamBox(homeId, 0, homeName);
+    const awayBox = findTeamBox(awayId, 1, awayName);
 
-    const posLabelMap = { G: 'GR', D: 'DEF', M: 'MED', F: 'AVA' };
-    bucket.players.push({
-      id: String(a.id || `${abbr}-${cleanName}`),
-      number: a.jersey ? Number(a.jersey) : null,
-      name: cleanName,
-      nat: a.citizenship || 'Portugal',
-      pos: posLabelMap[abbr] || abbr,
-      photo: OFFICIAL_PLAYER_PHOTOS[normKey] || a.headshot?.href || null,
+    const toStatMap = (box) => {
+      const map = {};
+      (box?.statistics || []).forEach((s) => {
+        map[s.name] = s.displayValue ?? s.value ?? '0';
+      });
+      return map;
+    };
+
+    const hMap = toStatMap(homeBox);
+    const aMap = toStatMap(awayBox);
+
+    const num = (v) => {
+      const parsed = parseFloat(String(v ?? '0').replace(',', '.'));
+      return Number.isNaN(parsed) ? 0 : parsed;
+    };
+
+    // Momentum de Ataque em 18 intervalos de 5 minutos (0'-90')
+    const momentum = new Array(18).fill(0);
+    const eventsList = [
+      ...(Array.isArray(sum?.keyEvents) ? sum.keyEvents : []),
+      ...(Array.isArray(sum?.commentary) ? sum.commentary : []),
+    ];
+
+    let homeChances = 0;
+    let awayChances = 0;
+
+    const homeNorm = String(homeComp?.team?.displayName || homeName).toLowerCase();
+    const awayNorm = String(awayComp?.team?.displayName || awayName).toLowerCase();
+
+    eventsList.forEach((ev) => {
+      const min = parseMinuteNumber(ev?.clock?.displayValue || ev?.time?.displayValue);
+      const txt = String(ev?.text || ev?.shortText || ev?.type?.text || '').toLowerCase();
+      const evTeamId = String(ev?.team?.id || '');
+      let side = null;
+      if (evTeamId && evTeamId === homeId) side = 'home';
+      else if (evTeamId && evTeamId === awayId) side = 'away';
+      else if (txt.includes(homeNorm.slice(0, 6))) side = 'home';
+      else if (txt.includes(awayNorm.slice(0, 6))) side = 'away';
+
+      if (!side) return;
+
+      let weight = 0;
+      const isGoal = /goal|golo|scored|penalty\s*-\s*scored/.test(txt);
+      const isBigChance = /saved|hit the|post|crossbar|bar|miss|close|chance|penalty/.test(txt);
+      const isAttack = /attempt|shot|corner|free kick|offside/.test(txt);
+
+      if (isGoal) weight = 4.2;
+      else if (isBigChance) weight = 2.6;
+      else if (isAttack) weight = 1.4;
+
+      if (ev?.type?.text && (isGoal || /saved|post|crossbar|penalty/.test(txt))) {
+        if (side === 'home') homeChances += 1;
+        else awayChances += 1;
+      }
+
+      if (min != null && weight > 0) {
+        const bucket = Math.min(17, Math.max(0, Math.floor((min - 1) / 5)));
+        momentum[bucket] += side === 'home' ? weight : -weight;
+      }
     });
-  });
 
-  const sections = ['G', 'D', 'M', 'F']
-    .map((k) => ({
-      ...groupsMap[k],
-      players: groupsMap[k].players.sort((a, b) => (a.number ?? 999) - (b.number ?? 999)),
-    }))
-    .filter((s) => s.players.length > 0);
+    // Fallback para Grandes Oportunidades se commentary/keyEvents não tiver detalhe suficiente
+    const hShotsOn = num(hMap.shotsOnTarget);
+    const aShotsOn = num(aMap.shotsOnTarget);
+    const hBig = homeChances > 0 ? homeChances : Math.max(1, Math.round(hShotsOn * 0.6));
+    const aBig = awayChances > 0 ? awayChances : Math.max(1, Math.round(aShotsOn * 0.6));
 
-  cachedRoster = sections;
-  lastRosterFetchTime = now;
-  return sections;
+    // Suavização e clamp [-10, 10] do Momentum
+    const clampedMomentum = momentum.map((v) => Math.max(-10, Math.min(10, Math.round(v * 10) / 10)));
+
+    const directVideo = sum?.videos?.[0]?.links?.web?.href || null;
+    const embedUrl = hl?.embedUrl || null;
+    const watchUrl = hl?.watchUrl || directVideo || highlightsSearchUrl;
+
+    // Estatísticas individuais dos jogadores (titulares e suplentes utilizados)
+    const rosters = Array.isArray(sum?.rosters) ? sum.rosters : [];
+    const parseRosterStats = (targetId, fallbackIdx, targetName) => {
+      const byId = rosters.find((r) => String(r.team?.id || '') === targetId);
+      const normTarget = String(targetName || '').toLowerCase();
+      const byName = rosters.find((r) =>
+        String(r.team?.displayName || '').toLowerCase().includes(normTarget.slice(0, 6))
+      );
+      const rObj = byId || byName || rosters[fallbackIdx] || {};
+      const list = Array.isArray(rObj.roster) ? rObj.roster : [];
+      return list
+        .map((p) => {
+          const sMap = {};
+          (p.stats || []).forEach((s) => {
+            sMap[s.name] = num(s.displayValue ?? s.value);
+          });
+          const played = p.starter || sMap.appearances > 0 || sMap.subIns > 0;
+          if (!played) return null;
+          return {
+            id: String(p.athlete?.id || p.athlete?.displayName || Math.random()),
+            name: p.athlete?.displayName || 'Jogador',
+            jersey: p.jersey || '-',
+            pos: p.position?.abbreviation || '',
+            starter: Boolean(p.starter),
+            goals: sMap.totalGoals || 0,
+            assists: sMap.goalAssists || 0,
+            shots: sMap.totalShots || 0,
+            shotsOnTarget: sMap.shotsOnTarget || 0,
+            saves: sMap.saves || 0,
+            yellowCards: sMap.yellowCards || 0,
+            redCards: sMap.redCards || 0,
+            fouls: sMap.foulsCommitted || 0,
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => Number(b.starter) - Number(a.starter) || Number(a.jersey || 99) - Number(b.jersey || 99));
+    };
+
+    const playerStats = {
+      home: parseRosterStats(homeId, 0, homeName),
+      away: parseRosterStats(awayId, 1, awayName),
+    };
+
+    const hAccPass = num(hMap.accuratePasses);
+    const hTotPass = num(hMap.totalPasses);
+    const aAccPass = num(aMap.accuratePasses);
+    const aTotPass = num(aMap.totalPasses);
+    const hPassPct = hTotPass > 0 ? Math.round((hAccPass / hTotPass) * 100) : Math.round(num(hMap.passPct) * 100);
+    const aPassPct = aTotPass > 0 ? Math.round((aAccPass / aTotPass) * 100) : Math.round(num(aMap.passPct) * 100);
+
+    const data = {
+      ok: true,
+      eventId: cleanId,
+      momentum: clampedMomentum,
+      playerStats,
+      embedUrl,
+      highlightsUrl: watchUrl,
+      hasDirectVideo: Boolean(directVideo || embedUrl),
+      rows: [
+        {
+          id: 'possession',
+          label: 'Posse de bola',
+          homeDisplay: `${Math.round(num(hMap.possessionPct) || 50)}%`,
+          awayDisplay: `${Math.round(num(aMap.possessionPct) || 50)}%`,
+          homeVal: num(hMap.possessionPct) || 50,
+          awayVal: num(aMap.possessionPct) || 50,
+        },
+        {
+          id: 'totalShots',
+          label: 'Total remates',
+          homeDisplay: String(num(hMap.totalShots)),
+          awayDisplay: String(num(aMap.totalShots)),
+          homeVal: num(hMap.totalShots),
+          awayVal: num(aMap.totalShots),
+        },
+        {
+          id: 'shotsOnTarget',
+          label: 'Remates à baliza',
+          homeDisplay: String(hShotsOn),
+          awayDisplay: String(aShotsOn),
+          homeVal: hShotsOn,
+          awayVal: aShotsOn,
+        },
+        {
+          id: 'bigChances',
+          label: 'Grandes oportunidades',
+          homeDisplay: String(hBig),
+          awayDisplay: String(aBig),
+          homeVal: hBig,
+          awayVal: aBig,
+        },
+        {
+          id: 'corners',
+          label: 'Cantos',
+          homeDisplay: String(num(hMap.wonCorners)),
+          awayDisplay: String(num(aMap.wonCorners)),
+          homeVal: num(hMap.wonCorners),
+          awayVal: num(aMap.wonCorners),
+        },
+        {
+          id: 'passes',
+          label: 'Passes certos',
+          homeDisplay: hTotPass > 0 ? `${hAccPass}/${hTotPass} (${hPassPct}%)` : `${hPassPct}%`,
+          awayDisplay: aTotPass > 0 ? `${aAccPass}/${aTotPass} (${aPassPct}%)` : `${aPassPct}%`,
+          homeVal: hAccPass || hPassPct,
+          awayVal: aAccPass || aPassPct,
+        },
+        {
+          id: 'saves',
+          label: 'Defesas do GR',
+          homeDisplay: String(num(hMap.saves)),
+          awayDisplay: String(num(aMap.saves)),
+          homeVal: num(hMap.saves),
+          awayVal: num(aMap.saves),
+        },
+        {
+          id: 'fouls',
+          label: 'Faltas cometidas',
+          homeDisplay: String(num(hMap.foulsCommitted)),
+          awayDisplay: String(num(aMap.foulsCommitted)),
+          homeVal: num(hMap.foulsCommitted),
+          awayVal: num(aMap.foulsCommitted),
+        },
+      ],
+    };
+
+    MATCH_STATS_CACHE.set(cleanId, { ts: now, data });
+    return data;
+  } catch (err) {
+    console.warn('Erro ao obter estatísticas do jogo:', err);
+    return { ok: false, reason: 'network', highlightsUrl: highlightsSearchUrl };
+  }
 }

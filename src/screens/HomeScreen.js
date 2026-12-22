@@ -34,12 +34,11 @@ import {
   fetchLiveSchedule,
   fetchLiveResults,
   fetchLigaStandings,
-  OFFICIAL_PLAYER_PHOTOS,
 } from '../services/matchesService';
 import { fetchRioAveZeroZeroData } from '../services/zerozeroService';
 import ClubBadge from '../components/ClubBadge';
 import JogosModal from '../components/JogosModal';
-import ResultadoModal from '../components/ResultadoModal';
+import MatchStatsModal from '../components/MatchStatsModal';
 import DeslocacaoModal from '../components/DeslocacaoModal';
 import PlantelModal from '../components/PlantelModal';
 import GaleriaModal, { prefetchGalleryPhotos } from '../components/GaleriaModal';
@@ -73,7 +72,7 @@ function HomeScreen({
   // Modo Dia de Jogo: desativado por agora (só será ativo faltando 1 hora para o jogo)
   const isMatchdayActive = false;
   const [jogosModalVisible, setJogosModalVisible] = useState(false);
-  const [resultadoModalVisible, setResultadoModalVisible] = useState(false);
+  const [statsModalMatch, setStatsModalMatch] = useState(null);
   const [deslocacaoModalVisible, setDeslocacaoModalVisible] = useState(false);
   const [ticketsNoticeVisible, setTicketsNoticeVisible] = useState(false);
   const [ticketsNoticeMode, setTicketsNoticeMode] = useState('deslocacao');
@@ -156,11 +155,6 @@ function HomeScreen({
           if (!isMounted) return;
           hasPrefetchedRef.current = true;
           fetchLigaStandings(false).catch(() => {});
-          if (Platform.OS !== 'web') {
-            Object.values(OFFICIAL_PLAYER_PHOTOS).forEach((uri) => {
-              Image.prefetch(uri).catch(() => {});
-            });
-          }
         }, 1500)
       : null;
     const interval = setInterval(() => {
@@ -242,11 +236,12 @@ function HomeScreen({
     }
 
     const pastThree = (liveResults || [])
-      .slice(0, 3)
+      .slice(0, 2)
       .reverse()
-      .map((r, idx) => ({
+      .map((r, idx, arr) => ({
         id: r.id || `mc-past-${idx}`,
         type: 'past',
+        showStats: idx >= arr.length - 2,
         competition: (r.competition?.split('·')[0] || 'LIGA PORTUGAL BETCLIC').trim().toUpperCase(),
         dateShort: formatShortPt(r.rawDate, (r.date || '').toUpperCase()),
         time: '',
@@ -330,7 +325,7 @@ function HomeScreen({
               }
               setDeslocacaoModalVisible(true);
             }}
-            onPressSummary={() => setResultadoModalVisible(true)}
+            onPressStats={(m) => setStatsModalMatch(m)}
             isDark={isDark}
             isActive={isActive}
           />
@@ -492,10 +487,11 @@ function HomeScreen({
         />
       )}
 
-      {resultadoModalVisible && (
-        <ResultadoModal
-          visible={resultadoModalVisible}
-          onClose={() => setResultadoModalVisible(false)}
+      {statsModalMatch && (
+        <MatchStatsModal
+          visible={Boolean(statsModalMatch)}
+          match={statsModalMatch}
+          onClose={() => setStatsModalMatch(null)}
           isDark={isDark}
         />
       )}

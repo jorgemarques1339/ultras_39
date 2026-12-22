@@ -253,15 +253,10 @@ function AuthModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.82)',
+    backgroundColor: 'rgba(0, 0, 0, 0.84)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
-    ...Platform.select({
-      web: {
-        backdropFilter: 'blur(10px)',
-      },
-    }),
   },
   container: {
     width: '100%',

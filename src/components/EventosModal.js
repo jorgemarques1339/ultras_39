@@ -29,25 +29,7 @@ import ClubBadge from './ClubBadge';
 
 const GRUPO39_INSTAGRAM_URL = 'https://www.instagram.com/ultras_grupo39';
 
-export const GROUP_EVENTS = [
-  {
-    id: 'rio-ave-benfica-21-12',
-    title: 'Rio Ave FC vs SL Benfica',
-    match: 'Concentração 1h15 antes (17:15)',
-    homeTeam: 'Rio Ave FC',
-    awayTeam: 'SL Benfica',
-    image: 'https://cdn-img.staticzz.com/img/estadios/201/347201_estadio_do_rio_ave_futebol_clube_arcos_.jpg.jpg',
-    month: 'DEZ',
-    day: '21',
-    dateLabel: '21 Dez · 18:45',
-    location: 'Contentor da Claque',
-    shortLocation: 'Contentor G39',
-    eyebrow: 'CONCENTRAÇÃO · CONTENTOR G39',
-    tag: 'EVENTO DE JOGO',
-    description:
-      'Ponto de encontro no contentor da claque 1 hora e 15 minutos antes do jogo (17:15). Marca presença com as nossas cores para entrar juntos na bancada!',
-  },
-];
+export const GROUP_EVENTS = [];
 
 export function prefetchEventImages() {
   GROUP_EVENTS.forEach((ev) => {
@@ -72,12 +54,12 @@ function EventosModal({ visible, onClose, isDark = true }) {
         Animated.timing(pulseAnim, {
           toValue: 0.35,
           duration: 900,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
         Animated.timing(pulseAnim, {
           toValue: 1,
           duration: 900,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ])
     );

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, memo } from 'react';
-import { View, Animated, StyleSheet } from 'react-native';
+import { View, Animated, StyleSheet, Platform } from 'react-native';
 
 function SkeletonLoader({ isDark = true, variant = 'card' }) {
   const pulse = useRef(new Animated.Value(0.42)).current;
@@ -10,12 +10,12 @@ function SkeletonLoader({ isDark = true, variant = 'card' }) {
         Animated.timing(pulse, {
           toValue: 0.88,
           duration: 780,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
         Animated.timing(pulse, {
           toValue: 0.42,
           duration: 780,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ])
     );

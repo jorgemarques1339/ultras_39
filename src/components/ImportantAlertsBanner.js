@@ -95,12 +95,12 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
         Animated.timing(pulseAnim, {
           toValue: 0.35,
           duration: 950,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
         Animated.timing(pulseAnim, {
           toValue: 1,
           duration: 950,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ])
     );
@@ -115,13 +115,13 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
       Animated.timing(fadeAnim, {
         toValue: 0.25,
         duration: 180,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       }).start(() => {
         setCurrentIndex((prev) => (prev + 1) % total);
         Animated.timing(fadeAnim, {
           toValue: 1,
           duration: 240,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }).start();
       });
     }, 4500);

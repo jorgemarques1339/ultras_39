@@ -11,7 +11,7 @@ import {
   Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Lock } from 'lucide-react-native';
+import { Lock, BarChart3 } from 'lucide-react-native';
 import ClubBadge from './ClubBadge';
 import { COLORS } from '../theme/colors';
 
@@ -152,6 +152,7 @@ const MatchSlide = memo(function MatchSlide({
   cardWidth,
   isDark,
   onPressTickets,
+  onPressStats,
 }) {
   const isPast = item.type === 'past';
   const isNext = item.type === 'next';
@@ -254,6 +255,19 @@ const MatchSlide = memo(function MatchSlide({
                 </Text>
               </View>
             )
+          ) : item.showStats !== false ? (
+            <TouchableOpacity
+              activeOpacity={0.84}
+              onPress={() => onPressStats && onPressStats(item)}
+              style={[styles.actionBtn, styles.actionBtnStats, !isDark && styles.actionBtnStatsLight]}
+              accessibilityRole="button"
+              accessibilityLabel={`Ver estatísticas de ${item.homeTeam?.name} vs ${item.awayTeam?.name}`}
+            >
+              <BarChart3 size={12} color={isDark ? '#34D399' : '#008751'} />
+              <Text style={[styles.actionBtnStatsText, !isDark && styles.actionBtnStatsTextLight]}>
+                ESTATÍSTICAS
+              </Text>
+            </TouchableOpacity>
           ) : (
             <View style={styles.actionBtnPlaceholder} />
           )}
@@ -280,7 +294,7 @@ const MatchSlide = memo(function MatchSlide({
 function MatchCenterCarousel({
   matches = SAMPLE_MATCH_CENTER_DATA,
   onPressTickets,
-  onPressSummary,
+  onPressStats,
   isDark = true,
   isActive = true,
   containerWidth,
@@ -446,9 +460,10 @@ function MatchCenterCarousel({
         cardWidth={cardWidth}
         isDark={isDark}
         onPressTickets={onPressTickets}
+        onPressStats={onPressStats}
       />
     ),
-    [cardWidth, isDark, onPressTickets]
+    [cardWidth, isDark, onPressTickets, onPressStats]
   );
 
   const keyExtractor = useCallback((item) => item.id, []);
@@ -767,6 +782,27 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.12)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.24)',
+  },
+  actionBtnStats: {
+    backgroundColor: 'rgba(0, 179, 104, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(52, 211, 153, 0.5)',
+    flexDirection: 'row',
+    gap: 5,
+    paddingHorizontal: 14,
+  },
+  actionBtnStatsLight: {
+    backgroundColor: '#E6F5EC',
+    borderColor: 'rgba(0, 135, 81, 0.35)',
+  },
+  actionBtnStatsText: {
+    color: '#6EE7B7',
+    fontSize: 10.5,
+    fontWeight: '900',
+    letterSpacing: 0.7,
+  },
+  actionBtnStatsTextLight: {
+    color: '#008751',
   },
   actionBtnText: {
     color: '#FFFFFF',
