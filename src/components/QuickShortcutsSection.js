@@ -377,7 +377,7 @@ function QuickShortcutsSection({
             accessibilityLabel="Abrir Rio-Ave"
             accessibilityHint="Mostra o plantel, os top, estatísticas e equipa técnica"
           >
-            <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight, { width: 46, height: 46, borderRadius: 4 }]}>
+            <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight, { width: 38, height: 38, borderRadius: 4 }]}>
               <ClubBadge name="Rio Ave FC" size="md" showContainer={false} />
             </View>
             <View style={styles.textColCentered}>
@@ -406,16 +406,16 @@ function QuickShortcutsSection({
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    marginTop: 18,
+    marginTop: 26,
     marginBottom: 0,
   },
   sectionSmall: {
-    marginTop: 14,
+    marginTop: 20,
   },
   panel: {
     width: '100%',
     borderRadius: 20,
-    padding: 12,
+    padding: 10,
     borderWidth: 1,
     ...Platform.select({
       ios: {
@@ -455,11 +455,11 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   grid: {
-    gap: 10,
+    gap: 8,
   },
   row: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
   },
   eventCardWrap: {
     flex: 1,
@@ -567,15 +567,15 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 7,
-    minHeight: 90,
-    paddingVertical: 12,
-    paddingHorizontal: 10,
+    gap: 4,
+    minHeight: 72,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
   },
   cardCenteredSmall: {
-    minHeight: 80,
-    paddingVertical: 9,
-    gap: 5,
+    minHeight: 66,
+    paddingVertical: 6,
+    gap: 3,
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
@@ -602,8 +602,8 @@ const styles = StyleSheet.create({
     opacity: 1,
   },
   cardIconBox: {
-    width: 40,
-    height: 40,
+    width: 34,
+    height: 34,
     borderRadius: 0,
     backgroundColor: 'transparent',
     borderWidth: 0,
@@ -612,8 +612,8 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   cardIconBoxCompact: {
-    width: 40,
-    height: 40,
+    width: 34,
+    height: 34,
     borderRadius: 0,
   },
   cardIconBoxLight: {

@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
     marginTop: 12,
-    marginBottom: 2,
+    marginBottom: 8,
   },
   wrapperSmall: {
     marginTop: 10,
