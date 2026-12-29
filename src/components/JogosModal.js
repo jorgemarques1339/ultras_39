@@ -17,7 +17,7 @@ import {
   RefreshCw,
   WifiOff,
 } from 'lucide-react-native';
-import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import ClubBadge from './ClubBadge';
 import SwipeDownSheet from './SwipeDownSheet';
 import { fetchLiveSchedule as fetchLiveUpcomingFromService } from '../services/matchesService';
@@ -131,22 +131,31 @@ function JogosModal({
 
   // Rotação do ícone de atualização
   const spinAnim = useRef(new Animated.Value(0)).current;
+  const spinLoopRef = useRef(null);
 
   const startSpin = useCallback(() => {
+    if (spinLoopRef.current) spinLoopRef.current.stop();
     spinAnim.setValue(0);
-    Animated.loop(
+    spinLoopRef.current = Animated.loop(
       Animated.timing(spinAnim, {
         toValue: 1,
         duration: 900,
         useNativeDriver: Platform.OS !== 'web',
       })
-    ).start();
+    );
+    spinLoopRef.current.start();
   }, [spinAnim]);
 
   const stopSpin = useCallback(() => {
+    if (spinLoopRef.current) {
+      spinLoopRef.current.stop();
+      spinLoopRef.current = null;
+    }
     spinAnim.stopAnimation();
     spinAnim.setValue(0);
   }, [spinAnim]);
+
+  useEffect(() => () => stopSpin(), [stopSpin]);
 
   const spin = spinAnim.interpolate({
     inputRange: [0, 1],
@@ -437,17 +446,17 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   container: {
-    backgroundColor: '#0D1410',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: '#060907',
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
     maxHeight: '90%',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.3)',
+    borderWidth: 2,
+    borderColor: 'rgba(0, 230, 118, 0.48)',
     overflow: 'hidden',
   },
   containerLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
+    borderColor: '#008751',
   },
   header: {
     flexDirection: 'row',
@@ -455,12 +464,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    borderBottomWidth: 2,
+    borderBottomColor: '#008751',
   },
   headerLight: {
     backgroundColor: '#FFFFFF',
-    borderBottomColor: 'rgba(0, 135, 78, 0.12)',
+    borderBottomColor: '#008751',
   },
   headerLeft: {
     flexDirection: 'row',
@@ -476,7 +485,7 @@ const styles = StyleSheet.create({
   headerIconBox: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 4,
     alignItems: 'center',
     justifyContent: 'center',
     ...DARK_ICON_BOX,
@@ -485,20 +494,26 @@ const styles = StyleSheet.create({
     ...LIGHT_ICON_BOX,
   },
   headerTitle: {
-    color: '#FFF',
-    fontSize: 15.5,
-    fontWeight: '800',
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 19,
+    fontWeight: '400',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+    ...Platform.select({
+      web: { textShadow: '2px 2px 0 #008751' },
+    }),
   },
   liveBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 179, 104, 0.18)',
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.4)',
+    borderColor: 'rgba(0, 230, 118, 0.45)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 2,
   },
   liveBadgeLight: {
     backgroundColor: 'rgba(0, 135, 78, 0.1)',
@@ -552,26 +567,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   refreshBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(0, 179, 104, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.3)',
+    width: 32,
+    height: 32,
+    borderRadius: 4,
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   refreshBtnLight: {
     backgroundColor: '#EDF5F0',
-    borderColor: 'rgba(0, 135, 78, 0.22)',
+    borderColor: '#008751',
   },
   closeBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    width: 32,
+    height: 32,
+    borderRadius: 4,
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(242, 239, 230, 0.24)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -621,38 +636,44 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    borderWidth: 1,
-    borderColor: 'transparent',
+    borderRadius: 2,
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(242, 239, 230, 0.18)',
   },
   tabBtnLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 0, 0, 0.06)',
+    borderColor: 'rgba(0, 135, 81, 0.25)',
   },
   tabBtnActive: {
-    backgroundColor: 'rgba(0, 179, 104, 0.2)',
-    borderColor: 'rgba(0, 179, 104, 0.45)',
+    backgroundColor: '#00E676',
+    borderColor: '#031008',
+    ...Platform.select({
+      web: { boxShadow: '3px 3px 0 #008751' },
+    }),
   },
   tabBtnActiveLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.12)',
-    borderColor: 'rgba(0, 135, 78, 0.35)',
+    backgroundColor: '#008751',
+    borderColor: '#031008',
   },
   tabText: {
-    color: COLORS.textSecondary,
-    fontSize: 11.5,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#B8C8BF',
+    fontSize: 10.5,
     fontWeight: '700',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
   },
   tabTextLight: {
     color: '#556A5E',
   },
   tabTextActive: {
-    color: COLORS.primaryLight,
-    fontWeight: '800',
+    color: '#031008',
+    fontWeight: '900',
   },
   tabTextActiveLight: {
-    color: '#00874E',
-    fontWeight: '800',
+    color: '#FFFFFF',
+    fontWeight: '900',
   },
   scrollBody: {
     paddingHorizontal: 14,
@@ -662,12 +683,15 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   matchCard: {
-    backgroundColor: '#14201A',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#0B110D',
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: 'rgba(242, 239, 230, 0.16)',
     padding: 14,
     marginBottom: 12,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.4)' },
+    }),
   },
   matchCardLight: {
     backgroundColor: '#FFFFFF',
@@ -760,9 +784,11 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   teamNameLabel: {
-    color: '#FFF',
-    fontSize: 12,
-    fontWeight: '700',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#F2EFE6',
+    fontSize: 11,
+    fontWeight: '800',
+    textTransform: 'uppercase',
     textAlign: 'center',
     maxWidth: 100,
   },
@@ -804,17 +830,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#0A100C',
+    backgroundColor: '#060907',
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 2,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.42)',
   },
   scoreText: {
-    color: '#FFF',
-    fontSize: 16,
-    fontWeight: '900',
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 20,
+    fontWeight: '400',
+    letterSpacing: 0.8,
   },
   scoreDivider: {
     color: COLORS.textMuted,
@@ -856,20 +884,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#00874E',
+    ...RETRO_UI.btnPrimary,
     paddingVertical: 9,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#00B368',
   },
   cardActionBtnAway: {
-    backgroundColor: '#0E3A27',
-    borderColor: '#00874E',
+    ...RETRO_UI.btnGhost,
+    borderColor: 'rgba(0, 230, 118, 0.48)',
   },
   cardActionBtnText: {
-    color: '#FFF',
-    fontSize: 12,
-    fontWeight: '800',
+    ...RETRO_UI.btnPrimaryText,
+    fontSize: 11,
   },
   outcomeBadge: {
     flexDirection: 'row',

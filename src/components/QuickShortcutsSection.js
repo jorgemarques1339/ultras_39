@@ -364,7 +364,8 @@ function QuickShortcutsSection({
             style={({ pressed }) => [
               styles.card,
               styles.cardCompact,
-              isSmallScreen && styles.cardCompactSmall,
+              styles.cardCentered,
+              isSmallScreen && styles.cardCenteredSmall,
               !isDark && styles.cardLight,
               pressed && styles.cardPressed,
             ]}
@@ -376,28 +377,21 @@ function QuickShortcutsSection({
             accessibilityLabel="Abrir Rio-Ave"
             accessibilityHint="Mostra o plantel, os top, estatísticas e equipa técnica"
           >
-            <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight, { width: 48, height: 48, borderRadius: 14, marginLeft: isNarrowPhone ? 8 : 16 }]}>
+            <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight, { width: 46, height: 46, borderRadius: 4 }]}>
               <ClubBadge name="Rio Ave FC" size="md" showContainer={false} />
             </View>
-            <View style={[styles.textCol, { alignItems: 'center', paddingRight: isNarrowPhone ? 24 : 36 }]}>
+            <View style={styles.textColCentered}>
               <Text
                 style={[
                   styles.title,
                   styles.titleCompact,
+                  styles.titleCentered,
                   !isDark && styles.textDark,
-                  { textAlign: 'center' },
                 ]}
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.25}
               >
                 Rio-Ave
-              </Text>
-              <Text
-                style={[styles.sub, styles.subCompact, !isDark && styles.subLight, { textAlign: 'center' }]}
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.2}
-              >
-                Plantel · Os Top · Estatísticas · Equipa Técnica
               </Text>
             </View>
           </Pressable>
@@ -610,10 +604,9 @@ const styles = StyleSheet.create({
   cardIconBox: {
     width: 40,
     height: 40,
-    borderRadius: 3,
-    backgroundColor: 'rgba(0, 135, 81, 0.28)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.58)',
+    borderRadius: 0,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -621,11 +614,11 @@ const styles = StyleSheet.create({
   cardIconBoxCompact: {
     width: 40,
     height: 40,
-    borderRadius: 3,
+    borderRadius: 0,
   },
   cardIconBoxLight: {
-    backgroundColor: '#DFF4E8',
-    borderColor: '#008751',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
   },
   textCol: {
     flex: 1,
@@ -642,7 +635,7 @@ const styles = StyleSheet.create({
     fontFamily: RETRO_FONTS.display,
     fontSize: 15.5,
     lineHeight: 18,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
   },

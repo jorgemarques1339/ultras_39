@@ -256,25 +256,10 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
             >
               {currentAlert.bannerSubtitle || currentAlert.summary}
             </Text>
-          </Animated.View>
 
-          {/* Indicador de ação + dots */}
-          <View style={styles.rightCol}>
-            <View
-              style={[
-                styles.chevronBox,
-                !isDark && styles.chevronBoxLight,
-                {
-                  backgroundColor: isDark ? theme.badgeBgDark : theme.badgeBgLight,
-                  borderColor: isDark ? theme.badgeBorderDark : theme.badgeBorderLight,
-                },
-              ]}
-            >
-              <ChevronRight size={18} strokeWidth={2.4} color={isDark ? theme.textDark : theme.textLight} />
-            </View>
             {total > 1 && (
               <View style={styles.dotsRow}>
-                {activeBannerAlerts.map((item, idx) => (
+                {combinedAlerts.map((item, idx) => (
                   <Pressable
                     key={item.id}
                     onPress={(e) => {
@@ -292,6 +277,22 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
                 ))}
               </View>
             )}
+          </Animated.View>
+
+          {/* Indicador de ação simétrico */}
+          <View style={styles.rightCol}>
+            <View
+              style={[
+                styles.chevronBox,
+                !isDark && styles.chevronBoxLight,
+                {
+                  backgroundColor: isDark ? theme.badgeBgDark : theme.badgeBgLight,
+                  borderColor: isDark ? theme.badgeBorderDark : theme.badgeBorderLight,
+                },
+              ]}
+            >
+              <ChevronRight size={18} strokeWidth={2.4} color={isDark ? theme.textDark : theme.textLight} />
+            </View>
           </View>
         </LinearGradient>
       </Pressable>
@@ -374,8 +375,8 @@ const styles = StyleSheet.create({
     width: 5,
   },
   iconBox: {
-    width: 44,
-    height: 44,
+    width: 38,
+    height: 38,
     borderRadius: 3,
     borderWidth: 1.5,
     alignItems: 'center',
@@ -385,11 +386,14 @@ const styles = StyleSheet.create({
   contentCol: {
     flex: 1,
     minWidth: 0,
+    alignItems: 'center',
     gap: 3,
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
     gap: 6,
     marginBottom: 2,
   },
@@ -427,7 +431,6 @@ const styles = StyleSheet.create({
     color: '#B8C8BF',
     fontSize: 10,
     fontWeight: '700',
-    marginLeft: 'auto',
   },
   timeTextLight: {
     color: '#64748B',
@@ -437,9 +440,10 @@ const styles = StyleSheet.create({
     color: '#F2EFE6',
     fontSize: 17,
     lineHeight: 20,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
+    textAlign: 'center',
   },
   titleLight: {
     color: '#0F1F16',
@@ -449,22 +453,23 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     lineHeight: 17,
     fontWeight: '600',
+    textAlign: 'center',
   },
   subtitleLight: {
     color: '#475569',
   },
   rightCol: {
-    alignItems: 'flex-end',
+    width: 38,
+    alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
     flexShrink: 0,
   },
   chevronBox: {
-    width: 28,
-    height: 28,
-    borderRadius: 9,
+    width: 38,
+    height: 38,
+    borderRadius: 3,
     backgroundColor: 'rgba(0, 168, 89, 0.14)',
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: 'rgba(0, 168, 89, 0.25)',
     alignItems: 'center',
     justifyContent: 'center',

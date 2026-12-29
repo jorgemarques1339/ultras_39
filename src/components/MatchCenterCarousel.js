@@ -167,7 +167,7 @@ const MatchSlide = memo(function MatchSlide({
 
   return (
     <View style={[styles.slideWrapper, { width: cardWidth }]}>
-      {/* Topo (Centro): Etiqueta Próximo Jogo + Competição + Data Abreviada */}
+      {/* Topo (Centro): Etiqueta Próximo Jogo + Dia do Jogo */}
       <View style={styles.topCenter}>
         {isNext && (
           <View style={[styles.nextMatchPill, !isDark && styles.nextMatchPillLight]}>
@@ -177,10 +177,7 @@ const MatchSlide = memo(function MatchSlide({
             </Text>
           </View>
         )}
-        <Text style={[styles.competitionText, !isDark && styles.competitionTextLight]} numberOfLines={1}>
-          {item.competition}
-        </Text>
-        <Text style={[styles.dateText, !isDark && styles.textDark]} numberOfLines={1}>
+        <Text style={[styles.dateText, !isDark && styles.dateTextLight]} numberOfLines={1}>
           {item.dateShort}
         </Text>
       </View>
@@ -642,7 +639,7 @@ const styles = StyleSheet.create({
   integratedBrandName: {
     fontFamily: RETRO_FONTS.display,
     fontSize: 22,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 1.8,
     textTransform: 'uppercase',
     color: '#F2EFE6',
@@ -712,23 +709,29 @@ const styles = StyleSheet.create({
   nextMatchPillTextLight: {
     color: RIO_AVE_GREEN,
   },
-  competitionText: {
-    fontFamily: RETRO_FONTS.mono,
-    color: '#B8C8BF',
-    fontSize: 10.5,
-    fontWeight: '700',
-    letterSpacing: 1.6,
-    textTransform: 'uppercase',
-    textAlign: 'center',
-  },
   dateText: {
-    fontFamily: RETRO_FONTS.mono,
+    fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
-    fontSize: 13.5,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-    marginTop: 3,
+    fontSize: 20,
+    lineHeight: 23,
+    fontWeight: '400',
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    marginTop: 0,
     textAlign: 'center',
+    ...Platform.select({
+      web: {
+        textShadow: '2px 2px 0 rgba(0, 135, 81, 0.7)',
+      },
+    }),
+  },
+  dateTextLight: {
+    color: '#0E1712',
+    ...Platform.select({
+      web: {
+        textShadow: 'none',
+      },
+    }),
   },
   matchRow: {
     flexDirection: 'row',
@@ -768,7 +771,7 @@ const styles = StyleSheet.create({
     color: '#F2EFE6',
     fontSize: 36,
     lineHeight: 38,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 1.5,
     textAlign: 'center',
     ...Platform.select({
@@ -898,9 +901,6 @@ const styles = StyleSheet.create({
   },
   textDark: {
     color: '#0E1712',
-  },
-  competitionTextLight: {
-    color: '#4F665B',
   },
   actionBtnSecondaryLight: {
     backgroundColor: 'rgba(0, 135, 81, 0.1)',

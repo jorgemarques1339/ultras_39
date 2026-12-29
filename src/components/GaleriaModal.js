@@ -23,6 +23,8 @@ import {
 } from 'lucide-react-native';
 import { triggerHaptic } from '../utils/haptics';
 import SwipeDownSheet from './SwipeDownSheet';
+import { RioAveGalleryIcon } from './QuickShortcutsIcons';
+import { RETRO_FONTS } from '../theme/colors';
 
 /**
  * Lista de fotografias da Galeria Grupo 39.
@@ -123,7 +125,7 @@ function GaleriaModal({ visible, onClose, isDark = true }) {
             <View style={styles.headerTopRow}>
               <View style={styles.headerTitleGroup}>
                 <View style={[styles.appleIconPill, !isDark && styles.appleIconPillLight]}>
-                  <Images size={17} color={isDark ? '#34D399' : '#00874E'} strokeWidth={2.2} />
+                  <RioAveGalleryIcon size={28} />
                 </View>
                 <View>
                   <Text style={[styles.eyebrow, !isDark && styles.eyebrowLight]}>
@@ -363,7 +365,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   sheetDark: {
-    backgroundColor: '#0A120D',
+    backgroundColor: '#060907',
     borderColor: 'transparent',
   },
   sheetLight: {
@@ -379,9 +381,9 @@ const styles = StyleSheet.create({
     }),
     paddingBottom: 16,
     paddingHorizontal: 18,
-    backgroundColor: 'rgba(16, 28, 21, 0.85)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#060907',
+    borderBottomWidth: 2,
+    borderBottomColor: '#008751',
   },
   glassHeaderLight: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
@@ -412,35 +414,44 @@ const styles = StyleSheet.create({
   appleIconPill: {
     width: 40,
     height: 40,
-    borderRadius: 13,
-    backgroundColor: 'rgba(0, 168, 89, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 168, 89, 0.3)',
+    borderRadius: 0,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
   appleIconPillLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.09)',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
   },
   eyebrow: {
-    color: '#6EE7B7',
-    fontSize: 10,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
+    fontSize: 9.5,
     fontWeight: '800',
-    letterSpacing: 1.1,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
     marginBottom: 1,
   },
   eyebrowLight: {
-    color: '#00874E',
+    color: '#008751',
   },
   largeTitle: {
-    color: '#F8FAFC',
-    fontSize: 24,
-    fontWeight: '900',
-    letterSpacing: -0.5,
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 23,
+    fontWeight: '400',
+    letterSpacing: 1.1,
+    textTransform: 'uppercase',
+    ...Platform.select({
+      web: { textShadow: '3px 3px 0 #008751' },
+    }),
   },
   largeTitleLight: {
     color: '#0F1F16',
+    ...Platform.select({
+      web: { textShadow: '2px 2px 0 rgba(0, 135, 81, 0.25)' },
+    }),
   },
   headerRight: {
     flexDirection: 'row',
@@ -450,30 +461,32 @@ const styles = StyleSheet.create({
   countPill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: 2,
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(0, 230, 118, 0.42)',
   },
   countPillLight: {
-    backgroundColor: 'rgba(15, 31, 22, 0.05)',
-    borderColor: 'rgba(15, 31, 22, 0.1)',
+    backgroundColor: 'rgba(0, 135, 81, 0.08)',
+    borderColor: '#008751',
   },
   countPillText: {
-    color: '#D1FAE5',
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
+    fontSize: 10.5,
+    fontWeight: '800',
+    textTransform: 'uppercase',
   },
   countPillTextLight: {
-    color: '#334155',
+    color: '#008751',
   },
   closeGlassBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderRadius: 4,
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(242, 239, 230, 0.24)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -487,6 +500,9 @@ const styles = StyleSheet.create({
   bodyContent: {
     padding: 16,
     paddingBottom: 38,
+    ...Platform.select({
+      web: { paddingBottom: 'max(38px, calc(env(safe-area-inset-bottom, 0px) + 18px))' },
+    }),
   },
   emptyCard: {
     borderRadius: 24,
@@ -593,14 +609,17 @@ const styles = StyleSheet.create({
   heroCard: {
     width: '100%',
     aspectRatio: 16 / 10,
-    borderRadius: 22,
+    borderRadius: 4,
     overflow: 'hidden',
-    backgroundColor: '#0A120D',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.48)',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #008751' },
+    }),
   },
   heroCardLight: {
-    borderColor: 'rgba(0, 135, 78, 0.18)',
+    borderColor: '#008751',
   },
   cardPressed: {
     opacity: 0.92,
@@ -626,18 +645,26 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 999,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.45)',
+    backgroundColor: 'rgba(6, 9, 7, 0.85)',
   },
   datePillText: {
-    color: '#D1FAE5',
-    fontSize: 10,
-    fontWeight: '700',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
   },
   heroCaption: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '800',
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 18,
+    fontWeight: '400',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   bentoGrid: {
     flexDirection: 'row',
@@ -647,11 +674,14 @@ const styles = StyleSheet.create({
   gridTile: {
     width: '48.4%',
     aspectRatio: 4 / 5,
-    borderRadius: 18,
+    borderRadius: 4,
     overflow: 'hidden',
-    backgroundColor: '#0A120D',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(242, 239, 230, 0.18)',
+    ...Platform.select({
+      web: { boxShadow: '3px 3px 0 rgba(0, 135, 81, 0.42)' },
+    }),
   },
   gridTileCompact: {
     width: '48%',
@@ -714,8 +744,10 @@ const styles = StyleSheet.create({
   lightboxCloseBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    borderRadius: 4,
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(242, 239, 230, 0.28)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -733,10 +765,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 40,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderRadius: 4,
+    backgroundColor: 'rgba(6, 9, 7, 0.85)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.48)',
     alignItems: 'center',
     justifyContent: 'center',
   },

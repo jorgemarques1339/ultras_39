@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
   newsSectionTitle: {
     fontFamily: RETRO_FONTS.display,
     fontSize: 17,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 1,
     textTransform: 'uppercase',
   },
@@ -817,7 +817,7 @@ const styles = StyleSheet.create({
     fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
     fontSize: 15,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
     lineHeight: 19,

@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   brandName: {
     fontFamily: RETRO_FONTS.display,
     fontSize: 22,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 1.8,
     textTransform: 'uppercase',
     color: '#F2EFE6',

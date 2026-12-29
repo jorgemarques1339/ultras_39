@@ -932,7 +932,7 @@ const styles = StyleSheet.create({
     fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
     fontSize: 25,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     ...Platform.select({
@@ -978,6 +978,9 @@ const styles = StyleSheet.create({
   bodyContentSmall: {
     padding: 12,
     paddingBottom: 34,
+    ...Platform.select({
+      web: { paddingBottom: 'max(34px, calc(env(safe-area-inset-bottom, 0px) + 16px))' },
+    }),
     gap: 12,
   },
   loadingBox: {
@@ -1021,7 +1024,7 @@ const styles = StyleSheet.create({
     fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
     fontSize: 17,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 0.9,
     textTransform: 'uppercase',
   },
@@ -1123,7 +1126,7 @@ const styles = StyleSheet.create({
     fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
     fontSize: 15,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 0.5,
     minWidth: 52,
     flexShrink: 0,
@@ -1357,7 +1360,7 @@ const styles = StyleSheet.create({
     fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
     fontSize: 16,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
   },

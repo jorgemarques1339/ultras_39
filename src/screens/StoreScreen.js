@@ -954,6 +954,11 @@ function StoreScreen({ isDark = true, isActive = false }) {
                   <Text style={[styles.cardTitle, isCompactPhone && { fontSize: 13.5 }, !isDark && styles.textDark]} numberOfLines={2}>
                     {product.name}
                   </Text>
+                  <View style={[styles.cardDetailBadge, !isDark && styles.cardDetailBadgeLight]}>
+                    <Text style={[styles.cardDetailHint, !isDark && styles.cardDetailHintLight]} numberOfLines={1}>
+                      Clique para ver Detalhes
+                    </Text>
+                  </View>
                 </TouchableOpacity>
 
                 {product.orderAlert ? (
@@ -963,10 +968,6 @@ function StoreScreen({ isDark = true, isActive = false }) {
                       Fabrico por encomenda · Seleciona o tamanho
                     </Text>
                   </View>
-                ) : !product.hideCardDesc ? (
-                  <Text style={[styles.cardDesc, !isDark && styles.textMutedDark]} numberOfLines={2}>
-                    {product.desc}
-                  </Text>
                 ) : null}
 
                 {/* Tamanhos */}
@@ -1301,7 +1302,7 @@ const styles = StyleSheet.create({
     fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
     fontSize: 18,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     marginTop: 1,
@@ -1352,7 +1353,7 @@ const styles = StyleSheet.create({
     fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
     fontSize: 21,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 1.4,
     textTransform: 'uppercase',
     ...Platform.select({
@@ -1500,16 +1501,46 @@ const styles = StyleSheet.create({
     color: '#F2EFE6',
     fontSize: 15,
     lineHeight: 19,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
     marginBottom: 4,
   },
-  cardDesc: {
-    color: '#9FB3A7',
-    fontSize: 11.5,
-    lineHeight: 16,
+  cardDetailBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.5)',
+    borderRadius: 2,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    marginTop: 2,
     marginBottom: 8,
+    ...Platform.select({
+      web: { boxShadow: '2px 2px 0 #008751' },
+      default: {
+        shadowColor: '#008751',
+        shadowOffset: { width: 2, height: 2 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 2,
+      },
+    }),
+  },
+  cardDetailBadgeLight: {
+    backgroundColor: '#E8F7F0',
+    borderColor: '#008751',
+  },
+  cardDetailHint: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+  },
+  cardDetailHintLight: {
+    color: '#008751',
   },
   orderAlertMini: {
     flexDirection: 'row',
@@ -1602,7 +1633,7 @@ const styles = StyleSheet.create({
     fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
     fontSize: 19,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 0.6,
   },
   cardStockText: {

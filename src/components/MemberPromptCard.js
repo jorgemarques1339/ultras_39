@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
     fontSize: 18,
-    fontWeight: '900',
+    fontWeight: '400',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
     marginBottom: 2,
