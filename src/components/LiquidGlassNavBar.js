@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform, useWindowDimensions, Image, Animated } from 'react-native';
 import { Home, Bot, ShoppingBag, User, Settings, Lock } from 'lucide-react-native';
-import { COLORS } from '../theme/colors';
+import { COLORS, RETRO_FONTS } from '../theme/colors';
 import { triggerHaptic } from '../utils/haptics';
 
 const NAV_ITEMS = [
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: {
         position: 'fixed',
-        bottom: 12,
+        bottom: 'max(12px, env(safe-area-inset-bottom))',
       },
     }),
   },
@@ -263,76 +263,74 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    borderRadius: 36,
-    borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    backgroundColor: 'rgba(12, 20, 16, 0.72)',
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: 'rgba(0, 230, 118, 0.48)',
+    backgroundColor: 'rgba(6, 9, 7, 0.94)',
     height: 60,
     position: 'relative',
     overflow: 'hidden',
     ...Platform.select({
       web: {
         pointerEvents: 'auto',
-        backdropFilter: 'blur(28px) saturate(210%)',
-        WebkitBackdropFilter: 'blur(28px) saturate(210%)',
-        boxShadow:
-          '0 16px 36px -4px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 1px 1px 0 rgba(255, 255, 255, 0.25) inset, 0 0 24px rgba(0, 179, 104, 0.14)',
+        backdropFilter: 'blur(18px)',
+        WebkitBackdropFilter: 'blur(18px)',
+        boxShadow: '4px 4px 0 #008751, 0 14px 32px rgba(0, 0, 0, 0.75)',
       },
       default: {
         elevation: 18,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.45,
-        shadowRadius: 18,
+        shadowColor: '#008751',
+        shadowOffset: { width: 4, height: 4 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
       },
     }),
   },
   glassBarPhone: {
     width: '100%',
     maxWidth: 420,
-    height: 70,
+    height: 68,
     paddingHorizontal: 6,
   },
   glassBarTablet: {
     width: 468,
     maxWidth: '90%',
-    height: 72,
+    height: 70,
     paddingHorizontal: 12,
   },
   glassBarLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.76)',
-    borderColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    borderColor: '#008751',
     ...Platform.select({
       web: {
-        boxShadow:
-          '0 14px 34px -4px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.7) inset, 0 1px 2px 0 rgba(255, 255, 255, 0.95) inset, 0 0 20px rgba(0, 135, 78, 0.08)',
+        boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.35), 0 12px 28px rgba(0, 0, 0, 0.12)',
       },
     }),
   },
   specularHighlight: {
     position: 'absolute',
     top: 0,
-    left: 24,
-    right: 24,
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.35)',
+    left: 14,
+    right: 14,
+    height: 1.5,
+    backgroundColor: 'rgba(0, 230, 118, 0.35)',
   },
   specularHighlightLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backgroundColor: 'rgba(0, 135, 81, 0.25)',
   },
   activeIndicator: {
     position: 'absolute',
-    top: 6,
-    bottom: 6,
+    top: 5,
+    bottom: 5,
     left: 0,
-    borderRadius: 24,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.24)',
+    borderRadius: 12,
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.45)',
   },
   activeIndicatorLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.10)',
-    borderColor: 'rgba(0, 135, 78, 0.20)',
+    backgroundColor: 'rgba(0, 135, 81, 0.10)',
+    borderColor: 'rgba(0, 135, 81, 0.35)',
   },
   navItem: {
     flex: 1,
@@ -342,36 +340,38 @@ const styles = StyleSheet.create({
   },
   iconCapsule: {
     width: 52,
-    height: 36,
-    borderRadius: 18,
+    height: 34,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   iconCapsulePhone: {
     width: 48,
-    height: 34,
+    height: 32,
   },
   navLabel: {
-    color: 'rgba(255, 255, 255, 0.56)',
-    fontSize: 10.2,
-    fontWeight: '700',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#B8C8BF',
+    fontSize: 9.5,
+    fontWeight: '800',
     marginTop: 2.5,
-    letterSpacing: 0.1,
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
   },
   navLabelSmallPhone: {
-    fontSize: 9.4,
-    letterSpacing: 0,
+    fontSize: 8.8,
+    letterSpacing: 0.3,
   },
   navLabelLight: {
-    color: '#5A6E63',
+    color: '#4A5D53',
   },
   navLabelActive: {
     color: '#00E676',
     fontWeight: '800',
   },
   navLabelActiveLight: {
-    color: '#00874E',
+    color: '#008751',
     fontWeight: '800',
   },
   navLabelLocked: {
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
     right: -1,
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: 16,
     backgroundColor: '#00E676',
     borderWidth: 1.5,
     borderColor: '#0C1410',

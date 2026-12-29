@@ -3,6 +3,7 @@ import { View, Text, Image, TouchableOpacity, StyleSheet, Platform } from 'react
 import { LinearGradient } from 'expo-linear-gradient';
 import { LogIn, UserPlus } from 'lucide-react-native';
 import { triggerHaptic } from '../utils/haptics';
+import { RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
 function MemberPromptCard({
   isDark = true,
@@ -74,7 +75,7 @@ function MemberPromptCard({
           accessibilityRole="button"
           accessibilityLabel="Sim, fazer Login"
         >
-          <LogIn size={14} color="#FFFFFF" />
+          <LogIn size={14} color="#031008" strokeWidth={2.5} />
           <Text
             style={[styles.loginBtnText, isCompactWidth && styles.actionTextCompact]}
             numberOfLines={1}
@@ -119,9 +120,9 @@ function MemberPromptCard({
 const styles = StyleSheet.create({
   card: {
     width: '100%',
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: 'rgba(0, 230, 118, 0.5)',
     padding: 15,
     gap: 12,
     marginTop: 14,
@@ -129,13 +130,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       web: {
-        boxShadow: '0 10px 28px rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 179, 104, 0.2)',
+        boxShadow: '5px 5px 0 #008751',
       },
       default: {
-        shadowColor: '#00B368',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.25,
-        shadowRadius: 12,
+        shadowColor: '#008751',
+        shadowOffset: { width: 4, height: 4 },
+        shadowOpacity: 0.9,
+        shadowRadius: 0,
         elevation: 6,
       },
     }),
@@ -164,32 +165,33 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: 'rgba(0, 230, 118, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.35)',
+    borderColor: 'rgba(0, 230, 118, 0.42)',
     paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: 2,
   },
   pillLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.1)',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    backgroundColor: 'rgba(0, 135, 81, 0.1)',
+    borderColor: 'rgba(0, 135, 81, 0.3)',
   },
   pillDot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: 1,
     backgroundColor: '#00E676',
   },
   pillDotLight: {
-    backgroundColor: '#00874E',
+    backgroundColor: '#008751',
   },
   pillText: {
+    fontFamily: RETRO_FONTS.mono,
     color: '#00E676',
     fontSize: 9.5,
-    fontWeight: '900',
-    letterSpacing: 0.7,
+    fontWeight: '800',
+    letterSpacing: 1.1,
   },
   pillTextLight: {
-    color: '#00874E',
+    color: '#008751',
   },
   header: {
     flexDirection: 'row',
@@ -199,16 +201,16 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 44,
     height: 44,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
+    borderRadius: 4,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.4)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconBoxLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.22)',
+    borderColor: '#008751',
   },
   logo: {
     width: 30,
@@ -219,21 +221,24 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   title: {
-    color: '#FFFFFF',
-    fontSize: 15,
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 18,
     fontWeight: '900',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
     marginBottom: 2,
   },
   textDark: {
     color: '#0E1712',
   },
   desc: {
-    color: '#B8C7BF',
+    color: '#B8C8BF',
     fontSize: 12,
     lineHeight: 16.5,
   },
   descLight: {
-    color: '#5A6E63',
+    color: '#4A5D53',
   },
   actions: {
     flexDirection: 'row',
@@ -244,47 +249,46 @@ const styles = StyleSheet.create({
   },
   loginBtn: {
     flex: 1,
+    minHeight: 42,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#00874E',
-    borderRadius: 12,
-    paddingVertical: 11,
-    paddingHorizontal: 10,
+    ...RETRO_UI.btnPrimary,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
   },
   loginBtnText: {
-    color: '#FFFFFF',
-    fontSize: 12.5,
-    fontWeight: '800',
+    ...RETRO_UI.btnPrimaryText,
+    fontSize: 11.5,
   },
   registerBtn: {
     flex: 1,
+    minHeight: 42,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-    borderWidth: 1,
+    ...RETRO_UI.btnGhost,
     borderColor: 'rgba(0, 230, 118, 0.45)',
-    borderRadius: 12,
-    paddingVertical: 11,
-    paddingHorizontal: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
   },
   registerBtnLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.35)',
+    borderColor: '#008751',
   },
   registerBtnText: {
+    ...RETRO_UI.btnGhostText,
     color: '#00E676',
-    fontSize: 12.5,
-    fontWeight: '800',
+    fontSize: 11.5,
   },
   registerBtnTextLight: {
-    color: '#00874E',
+    color: '#008751',
   },
   actionTextCompact: {
-    fontSize: 11.5,
+    fontSize: 9.8,
+    letterSpacing: 0.4,
   },
 });
 

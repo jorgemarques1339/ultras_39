@@ -24,7 +24,7 @@ import {
   AlertCircle,
   MessageSquare,
 } from 'lucide-react-native';
-import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_UI } from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
 import { isSupabaseConfigured } from '../config/supabase';
 
@@ -262,14 +262,14 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 440,
     maxHeight: '90%',
-    backgroundColor: '#0C1510',
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.35)',
+    backgroundColor: '#060907',
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: 'rgba(0, 230, 118, 0.5)',
     overflow: 'hidden',
     ...Platform.select({
       web: {
-        boxShadow: '0 12px 40px rgba(0, 0, 0, 0.85)',
+        boxShadow: '6px 6px 0 #008751',
       },
     }),
   },
@@ -482,24 +482,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#00B368',
+    ...RETRO_UI.btnPrimary,
     height: 48,
-    borderRadius: 12,
     marginTop: 6,
-    ...Platform.select({
-      web: {
-        boxShadow: '0 4px 14px rgba(0, 179, 104, 0.4)',
-      },
-    }),
   },
   submitBtnDisabled: {
     opacity: 0.6,
   },
   submitBtnText: {
-    color: '#FFF',
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 0.3,
+    ...RETRO_UI.btnPrimaryText,
+    fontSize: 12.5,
   },
   infoFooter: {
     marginTop: 4,

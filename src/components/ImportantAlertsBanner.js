@@ -18,6 +18,7 @@ import {
 import { useAlerts } from '../context/AlertsContext';
 import { GROUP_EVENTS } from './EventosModal';
 import { triggerHaptic } from '../utils/haptics';
+import { RETRO_FONTS } from '../theme/colors';
 
 const PRIORITY_THEMES = {
   urgent: {
@@ -309,7 +310,7 @@ const styles = StyleSheet.create({
   },
   pressable: {
     width: '100%',
-    borderRadius: 20,
+    borderRadius: 4,
   },
   pressed: {
     opacity: 0.9,
@@ -317,7 +318,7 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    borderRadius: 20,
+    borderRadius: 4,
     paddingVertical: 14,
     paddingHorizontal: 14,
     paddingLeft: 18,
@@ -326,19 +327,19 @@ const styles = StyleSheet.create({
     gap: 12,
     overflow: 'hidden',
     position: 'relative',
-    borderWidth: 1.2,
+    borderWidth: 1.5,
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.28,
-        shadowRadius: 14,
+        shadowColor: '#008751',
+        shadowOffset: { width: 4, height: 4 },
+        shadowOpacity: 0.55,
+        shadowRadius: 0,
       },
       android: {
         elevation: 5,
       },
       web: {
-        boxShadow: '0 8px 22px rgba(0, 0, 0, 0.28)',
+        boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.5)',
       },
     }),
   },
@@ -375,8 +376,8 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 44,
     height: 44,
-    borderRadius: 13,
-    borderWidth: 1,
+    borderRadius: 3,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -398,42 +399,47 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 8,
     paddingVertical: 2.5,
-    borderRadius: 999,
+    borderRadius: 2,
     borderWidth: 1,
   },
   liveDot: {
     width: 6.5,
     height: 6.5,
-    borderRadius: 3.5,
+    borderRadius: 1,
   },
   priorityText: {
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.6,
+    fontFamily: RETRO_FONTS.mono,
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 1,
   },
   unreadInlineText: {
-    color: '#6EE7B7',
-    fontSize: 11,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
+    fontSize: 10.5,
     fontWeight: '700',
   },
   unreadTextLight: {
-    color: '#00874E',
+    color: '#008751',
   },
   timeText: {
-    color: '#7E9689',
-    fontSize: 10.5,
-    fontWeight: '600',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#B8C8BF',
+    fontSize: 10,
+    fontWeight: '700',
     marginLeft: 'auto',
   },
   timeTextLight: {
     color: '#64748B',
   },
   title: {
-    color: '#F4FAF6',
-    fontSize: 15,
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 17,
     lineHeight: 20,
-    fontWeight: '800',
-    letterSpacing: 0.1,
+    fontWeight: '900',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   titleLight: {
     color: '#0F1F16',

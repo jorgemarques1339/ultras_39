@@ -1,46 +1,153 @@
 import { Platform } from 'react-native';
 
 export const COLORS = {
-  // Cores Oficiais Rio Ave FC & Grupo 39 (Verde & Branco)
-  primary: '#00874E',          // Verde Rio Ave Oficial
+  // Cores Oficiais Retro-Ultra Rio Ave FC & Grupo 39
+  primary: '#008751',          // Verde Rio Ave Oficial
   primaryDark: '#005D35',      // Verde Escuro Profundo
   primaryLight: '#00B368',     // Verde Vibrante de Destaque
-  accent: '#00E676',           // Verde Neon de Alto Contraste (Dark Mode)
-  primaryGlow: 'rgba(0, 179, 104, 0.45)',
-  
-  white: '#FFFFFF',            // Branco puro
-  gold: '#00B368',             // Verde de destaque Rio Ave FC (substitui amarelo)
-  goldGlow: 'rgba(0, 179, 104, 0.35)',
-  
-  // Backgrounds escuros (Dark Verde / Slate)
-  bgDark: '#0D1310',           // Fundo principal ultra dark verde
-  bgCard: '#131D18',           // Cards principais
-  bgCardElevated: '#1A2721',   // Cards elevados
-  bgInput: '#18241E',          // Inputs e campos
-  
+  accent: '#00E676',           // Verde Neon de Alto Contraste
+  primaryGlow: 'rgba(0, 230, 118, 0.42)',
+
+  white: '#F2EFE6',            // Branco Giz Retro
+  chalk: '#F2EFE6',            // Branco Giz Retro
+  gold: '#D4AF37',             // Dourado Retro-Ultra
+  goldGlow: 'rgba(212, 175, 55, 0.35)',
+
+  // Backgrounds escuros Retro-Ultra
+  bgDark: '#060907',           // Fundo principal estadio ultra dark
+  bgCard: '#0B110D',           // Cards principais
+  bgCardElevated: '#111A14',   // Cards elevados
+  bgInput: '#0F1812',          // Inputs e campos
+
   // MB WAY cores oficiais (específico SIBS)
-  mbwayBlue: '#004B87',        // Azul institucional SIBS / MB WAY
-  mbwayTeal: '#00A3E0',        // Ciano / Azul vibrante
-  mbwayRed: '#E31B23',         // Vermelho ponto MB WAY
-  
+  mbwayBlue: '#004B87',
+  mbwayTeal: '#00A3E0',
+  mbwayRed: '#E31B23',
+
   // Estados
-  success: '#00C853',
-  warning: '#00B368',
+  success: '#00E676',
+  warning: '#D4AF37',
   error: '#FF5252',
-  info: '#00B368',
-  
+  info: '#00E676',
+
   // Texto e contrastes
-  textPrimary: '#FFFFFF',
-  textSecondary: '#A0B4AA',
-  textMuted: '#677E73',
-  textGold: '#00B368',
-  
-  // Glassmorphism & Bordas
-  glassBg: 'rgba(19, 29, 24, 0.78)',
-  glassBgHeavy: 'rgba(13, 19, 16, 0.92)',
-  glassBorder: 'rgba(255, 255, 255, 0.12)',
-  glassBorderActive: 'rgba(0, 179, 104, 0.6)',
-  glassHighlight: 'rgba(255, 255, 255, 0.2)',
+  textPrimary: '#F2EFE6',
+  textSecondary: '#B8C8BF',
+  textMuted: '#7B8F84',
+  textGold: '#00E676',
+
+  // Bordas & Vidro Retro-Ultra
+  glassBg: 'rgba(11, 17, 13, 0.88)',
+  glassBgHeavy: 'rgba(6, 9, 7, 0.96)',
+  glassBorder: 'rgba(242, 239, 230, 0.16)',
+  glassBorderActive: 'rgba(0, 230, 118, 0.55)',
+  glassHighlight: 'rgba(242, 239, 230, 0.22)',
+};
+
+export const RETRO_FONTS = {
+  display: Platform.select({
+    web: "'Anton', Impact, 'Arial Narrow', sans-serif",
+    ios: 'AvenirNextCondensed-Heavy',
+    default: 'sans-serif-condensed',
+  }),
+  sans: Platform.select({
+    web: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+    default: undefined,
+  }),
+  mono: Platform.select({
+    web: "'JetBrains Mono', ui-monospace, monospace",
+    ios: 'Courier',
+    default: 'monospace',
+  }),
+};
+
+export const RETRO_UI = {
+  btnPrimary: {
+    backgroundColor: '#00E676',
+    borderWidth: 2,
+    borderColor: '#031008',
+    borderRadius: 2,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #008751' },
+      default: {
+        shadowColor: '#008751',
+        shadowOffset: { width: 4, height: 4 },
+        shadowOpacity: 1,
+        shadowRadius: 0,
+        elevation: 4,
+      },
+    }),
+  },
+  btnPrimaryText: {
+    color: '#031008',
+    fontFamily: Platform.select({
+      web: "'JetBrains Mono', ui-monospace, monospace",
+      ios: 'Courier',
+      default: 'monospace',
+    }),
+    fontWeight: '800',
+    letterSpacing: 1.1,
+    textTransform: 'uppercase',
+  },
+  btnGhost: {
+    backgroundColor: 'rgba(11, 17, 13, 0.88)',
+    borderWidth: 2,
+    borderColor: 'rgba(242, 239, 230, 0.32)',
+    borderRadius: 2,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 rgba(242, 239, 230, 0.14)' },
+      default: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.45,
+        shadowRadius: 0,
+        elevation: 3,
+      },
+    }),
+  },
+  btnGhostText: {
+    color: '#F2EFE6',
+    fontFamily: Platform.select({
+      web: "'JetBrains Mono', ui-monospace, monospace",
+      ios: 'Courier',
+      default: 'monospace',
+    }),
+    fontWeight: '700',
+    letterSpacing: 1.1,
+    textTransform: 'uppercase',
+  },
+  cardDark: {
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(242, 239, 230, 0.16)',
+    borderRadius: 4,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.45)' },
+      default: {
+        shadowColor: '#008751',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.45,
+        shadowRadius: 0,
+        elevation: 4,
+      },
+    }),
+  },
+  cardLight: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 135, 81, 0.32)',
+    borderRadius: 4,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.22)' },
+      default: {
+        shadowColor: '#008751',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.25,
+        shadowRadius: 0,
+        elevation: 3,
+      },
+    }),
+  },
 };
 
 export const SHADOWS = {
@@ -84,36 +191,38 @@ export function getThemeTokens(isDark = true) {
 }
 
 export const DARK_ICON_BOX = {
-  backgroundColor: '#00B368',
-  borderWidth: 1.5,
-  borderColor: 'rgba(255, 255, 255, 0.32)',
+  backgroundColor: '#00E676',
+  borderWidth: 2,
+  borderColor: '#031008',
+  borderRadius: 4,
   ...Platform.select({
     web: {
-      boxShadow: '0 2px 12px rgba(0, 230, 118, 0.42)',
+      boxShadow: '3px 3px 0 #008751',
     },
     default: {
-      shadowColor: '#00E676',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.38,
-      shadowRadius: 8,
+      shadowColor: '#008751',
+      shadowOffset: { width: 3, height: 3 },
+      shadowOpacity: 0.85,
+      shadowRadius: 0,
       elevation: 4,
     },
   }),
 };
 
 export const LIGHT_ICON_BOX = {
-  backgroundColor: '#00874E',
-  borderWidth: 1.5,
-  borderColor: 'rgba(0, 93, 53, 0.45)',
+  backgroundColor: '#008751',
+  borderWidth: 2,
+  borderColor: '#031008',
+  borderRadius: 4,
   ...Platform.select({
     web: {
-      boxShadow: '0 2px 10px rgba(0, 135, 78, 0.35)',
+      boxShadow: '3px 3px 0 rgba(0, 135, 81, 0.35)',
     },
     default: {
-      shadowColor: '#00874E',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.3,
-      shadowRadius: 6,
+      shadowColor: '#008751',
+      shadowOffset: { width: 3, height: 3 },
+      shadowOpacity: 0.35,
+      shadowRadius: 0,
       elevation: 3,
     },
   }),

@@ -19,7 +19,7 @@ import {
   ChevronRight,
   MapPin,
 } from 'lucide-react-native';
-import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
 const MEMBERSHIP_CRITERIA = [
   {
@@ -212,12 +212,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   container: {
-    backgroundColor: '#0D1410',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: '#060907',
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
     maxHeight: '90%',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.3)',
+    borderWidth: 2,
+    borderColor: 'rgba(0, 230, 118, 0.48)',
     overflow: 'hidden',
   },
   containerLight: {
@@ -381,31 +381,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    ...RETRO_UI.btnPrimary,
     paddingVertical: 13,
-    borderRadius: 14,
   },
   primaryBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '800',
+    ...RETRO_UI.btnPrimaryText,
+    fontSize: 12.5,
   },
   cancelBtn: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 11,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    ...RETRO_UI.btnGhost,
   },
   cancelBtnLight: {
     backgroundColor: '#F3F6F4',
-    borderColor: 'rgba(0, 0, 0, 0.08)',
+    borderColor: 'rgba(0, 0, 0, 0.16)',
   },
   cancelBtnText: {
-    color: '#8FA89B',
-    fontSize: 12.5,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#B8C8BF',
+    fontSize: 11.5,
     fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
   },
   whatsappNotice: {
     flexDirection: 'row',

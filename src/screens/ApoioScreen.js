@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { RefreshCw, ExternalLink, WifiOff } from 'lucide-react-native';
-import { COLORS } from '../theme/colors';
+import { COLORS, RETRO_FONTS } from '../theme/colors';
 import SkeletonLoader from '../components/SkeletonLoader';
 
 const TYPEBOT_BASE_URL = 'https://typebot.co/faq-13ru6o5';
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     height: '100%',
-    backgroundColor: '#0D1310',
+    backgroundColor: '#060907',
   },
   containerLight: {
     backgroundColor: '#F5F8F6',
@@ -307,17 +307,16 @@ const styles = StyleSheet.create({
     right: 12,
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(13, 19, 16, 0.78)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.35)',
+    borderRadius: 4,
+    backgroundColor: 'rgba(6, 9, 7, 0.88)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.48)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 8,
     ...Platform.select({
       web: {
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
+        boxShadow: '3px 3px 0 #008751',
         cursor: 'pointer',
       },
     }),
@@ -328,7 +327,7 @@ const styles = StyleSheet.create({
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#0D1310',
+    backgroundColor: '#060907',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
@@ -340,26 +339,28 @@ const styles = StyleSheet.create({
   loaderLogoCircle: {
     width: 68,
     height: 68,
-    borderRadius: 34,
-    backgroundColor: 'rgba(0, 179, 104, 0.12)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.35)',
+    borderRadius: 6,
+    backgroundColor: '#0B110D',
+    borderWidth: 2,
+    borderColor: 'rgba(0, 230, 118, 0.5)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   loaderLogoCircleLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.08)',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    backgroundColor: 'rgba(0, 135, 81, 0.08)',
+    borderColor: '#008751',
   },
   loaderLogo: {
     width: 48,
     height: 48,
   },
   loadingText: {
-    fontSize: 12.5,
+    fontFamily: RETRO_FONTS.mono,
+    fontSize: 11.5,
     fontWeight: '700',
-    color: '#A0B4AA',
-    letterSpacing: 0.2,
+    color: '#B8C8BF',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
   },
   errorState: {
     flex: 1,

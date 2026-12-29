@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { View, Text, Image, StyleSheet, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { RETRO_FONTS } from '../theme/colors';
 
 const HEADER_TITLES = {
   home: { prefix: 'GRUPO', accent: '39' },
@@ -70,8 +71,9 @@ function AppTopHeader({ activeTab, isDark = true }) {
 const styles = StyleSheet.create({
   header: {
     width: '100%',
-    backgroundColor: '#0D1310',
-    borderBottomWidth: 0,
+    backgroundColor: '#060907',
+    borderBottomWidth: 2,
+    borderBottomColor: '#008751',
     paddingVertical: 11,
     paddingHorizontal: 16,
     alignItems: 'center',
@@ -85,13 +87,15 @@ const styles = StyleSheet.create({
   },
   headerLight: {
     backgroundColor: '#FFFFFF',
+    borderBottomWidth: 2,
+    borderBottomColor: '#008751',
   },
   headerHomeBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 135, 78, 0.35)',
+    borderBottomWidth: 2,
+    borderBottomColor: '#008751',
   },
   headerHomeBorderLight: {
-    borderBottomColor: 'rgba(0, 135, 81, 0.28)',
+    borderBottomColor: '#008751',
   },
   brandRow: {
     flexDirection: 'row',
@@ -100,39 +104,50 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   logoCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#0D1310',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 168, 89, 0.4)',
-    padding: 2,
+    width: 42,
+    height: 42,
+    borderRadius: 0,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    padding: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
+    overflow: 'visible',
   },
   logoCircleLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.35)',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
   },
   logoImg: {
     width: '100%',
     height: '100%',
   },
   brandName: {
-    fontSize: 18.5,
+    fontFamily: RETRO_FONTS.display,
+    fontSize: 22,
     fontWeight: '900',
-    letterSpacing: -0.2,
-    color: '#FFFFFF',
+    letterSpacing: 1.8,
+    textTransform: 'uppercase',
+    color: '#F2EFE6',
+    ...Platform.select({
+      web: {
+        textShadow: '3px 3px 0 #008751',
+      },
+    }),
   },
   brandNameLight: {
-    color: '#111827',
+    color: '#0E1712',
+    ...Platform.select({
+      web: {
+        textShadow: '2px 2px 0 rgba(0, 135, 81, 0.25)',
+      },
+    }),
   },
   greenText: {
-    color: '#34d399',
+    color: '#00E676',
   },
   greenTextLight: {
-    color: '#00874E',
+    color: '#008751',
   },
 });
 

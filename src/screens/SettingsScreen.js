@@ -22,7 +22,7 @@ import {
   Sun,
   Moon,
 } from 'lucide-react-native';
-import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import { useAppTheme } from '../context/ThemeContext';
 import { useAppSettings } from '../context/AppSettingsContext';
 import { useAuth } from '../context/AuthContext';
@@ -136,7 +136,7 @@ function SettingsScreen({
                 ]}
               >
                 {isDark ? (
-                  <Moon size={18} color="#FFFFFF" />
+                  <Moon size={18} color="#031008" strokeWidth={2.4} />
                 ) : (
                   <Sun size={18} color="#FFFFFF" />
                 )}
@@ -165,7 +165,7 @@ function SettingsScreen({
                 onPress={() => handleSelectTheme(false)}
                 activeOpacity={0.8}
               >
-                <Sun size={14} color={!isDark ? '#FFF' : '#8FA89B'} />
+                <Sun size={14} color={!isDark ? '#031008' : '#B8C8BF'} strokeWidth={2.3} />
                 <Text
                   style={[
                     styles.themeOptionText,
@@ -185,7 +185,7 @@ function SettingsScreen({
                 onPress={() => handleSelectTheme(true)}
                 activeOpacity={0.8}
               >
-                <Moon size={14} color={isDark ? '#FFF' : '#556A5E'} />
+                <Moon size={14} color={isDark ? '#031008' : '#556A5E'} strokeWidth={2.3} />
                 <Text
                   style={[
                     styles.themeOptionText,
@@ -221,7 +221,7 @@ function SettingsScreen({
                 ]}
               >
                 {settings.notifications ? (
-                  <Bell size={18} color="#FFFFFF" />
+                  <Bell size={18} color={isDark ? '#031008' : '#FFFFFF'} strokeWidth={2.4} />
                 ) : (
                   <BellOff size={18} color={isDark ? '#7E9187' : '#4A5D53'} />
                 )}
@@ -319,7 +319,8 @@ function SettingsScreen({
               >
                 <Nfc
                   size={18}
-                  color={settings.nfc ? '#FFFFFF' : isDark ? '#7E9187' : '#4A5D53'}
+                  color={settings.nfc ? (isDark ? '#031008' : '#FFFFFF') : isDark ? '#7E9187' : '#4A5D53'}
+                  strokeWidth={settings.nfc ? 2.4 : 2}
                 />
               </View>
               <View style={styles.settingTextCol}>
@@ -381,7 +382,7 @@ function SettingsScreen({
                 ]}
               >
                 {settings.sound ? (
-                  <Volume2 size={18} color="#FFFFFF" />
+                  <Volume2 size={18} color={isDark ? '#031008' : '#FFFFFF'} strokeWidth={2.4} />
                 ) : (
                   <VolumeX size={18} color={isDark ? '#7E9187' : '#4A5D53'} />
                 )}
@@ -451,7 +452,7 @@ function SettingsScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0D1310',
+    backgroundColor: '#060907',
     position: 'relative',
     overflow: 'hidden',
   },
@@ -521,23 +522,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#14201A',
+    backgroundColor: '#0B110D',
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.28)',
-    borderRadius: 20,
+    borderColor: 'rgba(0, 230, 118, 0.36)',
+    borderRadius: 4,
     paddingVertical: 14,
     paddingHorizontal: 14,
-    opacity: 0.9,
+    opacity: 0.96,
     ...Platform.select({
       web: {
-        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)',
+        boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.42)',
       },
     }),
   },
   settingsBtnLight: {
-    backgroundColor: '#F5F8F6',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
-    opacity: 0.9,
+    backgroundColor: '#FFFFFF',
+    borderColor: '#008751',
+    opacity: 0.96,
   },
   settingsBtnLeft: {
     flexDirection: 'row',
@@ -548,7 +549,7 @@ const styles = StyleSheet.create({
   settingsIconBox: {
     width: 38,
     height: 38,
-    borderRadius: 11,
+    borderRadius: 4,
     alignItems: 'center',
     justifyContent: 'center',
     ...DARK_ICON_BOX,
@@ -566,15 +567,18 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   settingsBtnTitle: {
-    color: '#FFF',
-    fontSize: 14,
-    fontWeight: '800',
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 16,
+    fontWeight: '900',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
   },
   alertsUnreadBadge: {
     backgroundColor: '#FF5252',
     paddingHorizontal: 6,
     paddingVertical: 1.5,
-    borderRadius: 6,
+    borderRadius: 2,
   },
   alertsUnreadBadgeText: {
     color: '#FFFFFF',
@@ -594,20 +598,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 14,
-    borderRadius: 20,
-    backgroundColor: '#14201A',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: 4,
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(242, 239, 230, 0.16)',
     gap: 12,
-    opacity: 0.9,
+    opacity: 0.96,
+    ...Platform.select({
+      web: {
+        boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.35)',
+      },
+      default: {
+        shadowColor: '#008751',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.45,
+        shadowRadius: 0,
+        elevation: 4,
+      },
+    }),
   },
   settingCardLight: {
-    backgroundColor: '#F5F8F6',
-    borderColor: 'rgba(0, 135, 78, 0.15)',
-    opacity: 0.9,
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 135, 81, 0.32)',
+    opacity: 0.96,
   },
   settingCardActive: {
-    borderColor: 'rgba(0, 230, 118, 0.25)',
+    borderColor: 'rgba(0, 230, 118, 0.45)',
+    ...Platform.select({
+      web: {
+        boxShadow: '4px 4px 0 #008751',
+      },
+    }),
   },
   themeSettingCard: {
     flexDirection: 'column',
@@ -620,35 +641,36 @@ const styles = StyleSheet.create({
   },
   themeOptionBtn: {
     flex: 1,
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 9,
     paddingHorizontal: 12,
-    borderRadius: 11,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.09)',
+    ...RETRO_UI.btnGhost,
   },
   themeOptionBtnLightBase: {
     backgroundColor: '#EDF3EF',
-    borderColor: 'rgba(0, 135, 78, 0.16)',
+    borderColor: 'rgba(0, 135, 81, 0.28)',
   },
   themeOptionBtnSelected: {
-    backgroundColor: '#00874E',
-    borderColor: '#00E676',
+    ...RETRO_UI.btnPrimary,
   },
   themeOptionText: {
-    color: '#8FA89B',
-    fontSize: 12,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#B8C8BF',
+    fontSize: 11,
     fontWeight: '800',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   themeOptionTextLightBase: {
     color: '#556A5E',
   },
   themeOptionTextSelected: {
-    color: '#FFFFFF',
+    color: '#031008',
+    fontWeight: '900',
   },
   settingLeft: {
     flexDirection: 'row',
@@ -662,7 +684,7 @@ const styles = StyleSheet.create({
   settingIconBox: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 4,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
@@ -698,24 +720,33 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   settingTitle: {
-    color: '#FFF',
-    fontSize: 13.5,
-    fontWeight: '800',
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 16,
+    fontWeight: '900',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
   },
   statusPill: {
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 2,
+    borderWidth: 1,
   },
   statusPillActive: {
-    backgroundColor: 'rgba(0, 230, 118, 0.15)',
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderColor: 'rgba(0, 230, 118, 0.42)',
   },
   statusPillInactive: {
-    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: 'rgba(242, 239, 230, 0.16)',
   },
   statusPillText: {
-    fontSize: 9.5,
+    fontFamily: RETRO_FONTS.mono,
+    fontSize: 9,
     fontWeight: '800',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
   },
   statusPillTextActive: {
     color: '#00E676',
@@ -733,17 +764,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0, 230, 118, 0.15)',
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
+    borderRadius: 2,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.45)',
   },
   savedToastText: {
+    fontFamily: RETRO_FONTS.mono,
     color: '#00E676',
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 10.5,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
   },
   persistenceInfoRow: {
     flexDirection: 'row',

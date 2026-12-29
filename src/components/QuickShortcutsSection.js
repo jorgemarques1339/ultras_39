@@ -10,6 +10,7 @@ import {
   RioAveEventsIcon,
 } from './QuickShortcutsIcons';
 import { triggerHaptic } from '../utils/haptics';
+import { RETRO_FONTS } from '../theme/colors';
 
 function QuickShortcutsSection({
   isDark = true,
@@ -116,6 +117,8 @@ function QuickShortcutsSection({
               <Pressable
                 style={({ pressed }) => [
                   styles.card,
+                  styles.cardCentered,
+                  isSmallScreen && styles.cardCenteredSmall,
                   hasActiveEvent && (isDark ? styles.cardEventActiveDark : styles.cardEventActiveLight),
                   isSmallScreen && styles.cardSmall,
                   !isDark && styles.cardLight,
@@ -137,22 +140,13 @@ function QuickShortcutsSection({
                 >
                   <RioAveEventsIcon size={30} />
                 </Animated.View>
-                <View style={styles.textCol}>
+                <View style={styles.textColCentered}>
                   <Text
-                    style={[styles.title, !isDark && styles.textDark]}
+                    style={[styles.title, styles.titleCentered, !isDark && styles.textDark]}
                     numberOfLines={1}
                     maxFontSizeMultiplier={1.25}
                   >
                     Eventos
-                  </Text>
-                  <Text
-                    style={[styles.sub, !isDark && styles.subLight]}
-                    numberOfLines={1}
-                    maxFontSizeMultiplier={1.2}
-                  >
-                    {nextEvent
-                      ? `${nextEvent.day} ${nextEvent.month} · ${nextEvent.shortLocation || nextEvent.location || nextEvent.title}`
-                      : 'Sem eventos'}
                   </Text>
                 </View>
                 {hasActiveEvent && (
@@ -169,6 +163,7 @@ function QuickShortcutsSection({
             <View
               style={[
                 styles.card,
+                styles.cardCentered,
                 styles.cardLocked,
                 isSmallScreen && styles.cardSmall,
                 !isDark && styles.cardLight,
@@ -183,12 +178,9 @@ function QuickShortcutsSection({
               <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
                 <RioAveEventsIcon size={30} />
               </View>
-              <View style={styles.textCol}>
-                <Text style={[styles.title, !isDark && styles.textDark]} numberOfLines={1}>
+              <View style={styles.textColCentered}>
+                <Text style={[styles.title, styles.titleCentered, !isDark && styles.textDark]} numberOfLines={1}>
                   Eventos
-                </Text>
-                <Text style={[styles.sub, !isDark && styles.subLight]} numberOfLines={1}>
-                  {lockedSubtext}
                 </Text>
               </View>
               <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
@@ -200,6 +192,7 @@ function QuickShortcutsSection({
           <Pressable
             style={({ pressed }) => [
               styles.card,
+              styles.cardCentered,
               isSmallScreen && styles.cardSmall,
               !isDark && styles.cardLight,
               pressed && styles.cardPressed,
@@ -215,20 +208,13 @@ function QuickShortcutsSection({
             <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
               <RioAveTrophyIcon size={32} />
             </View>
-            <View style={styles.textCol}>
+            <View style={styles.textColCentered}>
               <Text
-                style={[styles.title, !isDark && styles.textDark]}
+                style={[styles.title, styles.titleCentered, !isDark && styles.textDark]}
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.25}
               >
                 Tabela
-              </Text>
-              <Text
-                style={[styles.sub, !isDark && styles.subLight]}
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.2}
-              >
-                Liga Betclic
               </Text>
             </View>
           </Pressable>
@@ -240,6 +226,7 @@ function QuickShortcutsSection({
               style={({ pressed }) => [
                 styles.card,
                 styles.cardCompact,
+                styles.cardCentered,
                 styles.cardGaleriaShrink,
                 isSmallScreen && styles.cardCompactSmall,
                 !isDark && styles.cardLight,
@@ -255,9 +242,9 @@ function QuickShortcutsSection({
               <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
                 <RioAveGalleryIcon size={28} />
               </View>
-              <View style={styles.textCol}>
+              <View style={styles.textColCentered}>
                 <Text
-                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCompact, styles.titleCentered, !isDark && styles.textDark]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.25}
                 >
@@ -270,6 +257,7 @@ function QuickShortcutsSection({
               style={[
                 styles.card,
                 styles.cardCompact,
+                styles.cardCentered,
                 styles.cardLocked,
                 isSmallScreen && styles.cardCompactSmall,
                 !isDark && styles.cardLight,
@@ -284,25 +272,13 @@ function QuickShortcutsSection({
               <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
                 <RioAveGalleryIcon size={28} />
               </View>
-              <View style={styles.textCol}>
+              <View style={styles.textColCentered}>
                 <Text
-                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCompact, styles.titleCentered, !isDark && styles.textDark]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.25}
                 >
                   Galeria
-                </Text>
-                <Text
-                  style={[
-                    styles.sub,
-                    styles.subCompact,
-                    !isDark && styles.subLight,
-                    !isLoggedIn && (isDark ? styles.subRequireLogin : styles.subRequireLoginLight),
-                  ]}
-                  numberOfLines={2}
-                  maxFontSizeMultiplier={1.2}
-                >
-                  {lockedSubtext}
                 </Text>
               </View>
               <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
@@ -320,6 +296,7 @@ function QuickShortcutsSection({
               style={({ pressed }) => [
                 styles.card,
                 styles.cardCompact,
+                styles.cardCentered,
                 styles.cardCanticosAsym,
                 isSmallScreen && styles.cardCompactSmall,
                 !isDark && styles.cardLight,
@@ -335,20 +312,13 @@ function QuickShortcutsSection({
                   resizeMode="contain"
                 />
               </View>
-              <View style={styles.textCol}>
+              <View style={styles.textColCentered}>
                 <Text
-                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCompact, styles.titleCentered, !isDark && styles.textDark]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.25}
                 >
                   Cânticos
-                </Text>
-                <Text
-                  style={[styles.sub, styles.subCompact, !isDark && styles.subLight]}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.2}
-                >
-                  Bancada G39
                 </Text>
               </View>
             </Pressable>
@@ -357,6 +327,7 @@ function QuickShortcutsSection({
               style={[
                 styles.card,
                 styles.cardCompact,
+                styles.cardCentered,
                 styles.cardLocked,
                 styles.cardCanticosAsym,
                 isSmallScreen && styles.cardCompactSmall,
@@ -372,9 +343,9 @@ function QuickShortcutsSection({
                   resizeMode="contain"
                 />
               </View>
-              <View style={styles.textCol}>
+              <View style={styles.textColCentered}>
                 <Text
-                  style={[styles.title, styles.titleCompact, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCompact, styles.titleCentered, !isDark && styles.textDark]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.25}
                 >
@@ -487,7 +458,7 @@ const styles = StyleSheet.create({
   },
   panelSmall: {
     padding: 10,
-    borderRadius: 18,
+    borderRadius: 4,
   },
   grid: {
     gap: 10,
@@ -525,29 +496,30 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 999,
-    backgroundColor: 'rgba(0, 168, 89, 0.22)',
+    borderRadius: 2,
+    backgroundColor: '#00E676',
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.48)',
+    borderColor: '#031008',
   },
   eventLivePillLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.12)',
-    borderColor: 'rgba(0, 135, 78, 0.35)',
+    backgroundColor: '#008751',
+    borderColor: '#031008',
   },
   eventLiveDot: {
     width: 5,
     height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#00E676',
+    borderRadius: 1,
+    backgroundColor: '#031008',
   },
   eventLiveText: {
-    color: '#6EE7B7',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#031008',
     fontSize: 8.5,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+    fontWeight: '800',
+    letterSpacing: 0.7,
   },
   eventLiveTextLight: {
-    color: '#00874E',
+    color: '#F2EFE6',
   },
   card: {
     flex: 1,
@@ -556,25 +528,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
     gap: 10,
-    backgroundColor: '#000000',
+    backgroundColor: '#0B110D',
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.42)',
-    borderRadius: 18,
+    borderColor: 'rgba(0, 230, 118, 0.45)',
+    borderRadius: 4,
     paddingHorizontal: 12,
     paddingVertical: 12,
     opacity: 1,
     ...Platform.select({
       web: {
-        boxShadow: '0 12px 28px rgba(0, 0, 0, 0.48), 0 0 16px rgba(0, 230, 118, 0.16)',
+        boxShadow: '4px 4px 0 #008751',
         transition: 'transform 140ms ease, opacity 140ms ease',
         cursor: 'pointer',
       },
       default: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.42,
-        shadowRadius: 14,
-        elevation: 8,
+        shadowColor: '#008751',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 6,
       },
     }),
   },
@@ -586,7 +558,7 @@ const styles = StyleSheet.create({
   },
   cardCompact: {
     minHeight: 78,
-    borderRadius: 18,
+    borderRadius: 4,
     paddingHorizontal: 12,
     paddingVertical: 12,
     gap: 10,
@@ -597,20 +569,34 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     gap: 8,
   },
+  cardCentered: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    minHeight: 90,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+  },
+  cardCenteredSmall: {
+    minHeight: 80,
+    paddingVertical: 9,
+    gap: 5,
+  },
   cardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.30)',
+    borderColor: '#008751',
     opacity: 1,
     ...Platform.select({
       web: {
-        boxShadow: '0 10px 26px rgba(10, 45, 28, 0.14), 0 2px 10px rgba(0, 135, 78, 0.12)',
+        boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.28)',
       },
       default: {
-        shadowColor: '#0A2D1C',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.16,
-        shadowRadius: 14,
-        elevation: 6,
+        shadowColor: '#008751',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.28,
+        shadowRadius: 0,
+        elevation: 5,
       },
     }),
   },
@@ -624,65 +610,56 @@ const styles = StyleSheet.create({
   cardIconBox: {
     width: 40,
     height: 40,
-    borderRadius: 13,
-    backgroundColor: 'rgba(0, 179, 104, 0.24)',
-    borderWidth: 1.4,
+    borderRadius: 3,
+    backgroundColor: 'rgba(0, 135, 81, 0.28)',
+    borderWidth: 1.5,
     borderColor: 'rgba(0, 230, 118, 0.58)',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-    ...Platform.select({
-      web: {
-        boxShadow: '0 4px 14px rgba(0, 230, 118, 0.24)',
-      },
-      default: {
-        shadowColor: '#00E676',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.25,
-        shadowRadius: 8,
-        elevation: 4,
-      },
-    }),
   },
   cardIconBoxCompact: {
     width: 40,
     height: 40,
-    borderRadius: 13,
+    borderRadius: 3,
   },
   cardIconBoxLight: {
     backgroundColor: '#DFF4E8',
-    borderColor: 'rgba(0, 135, 81, 0.42)',
+    borderColor: '#008751',
   },
   textCol: {
     flex: 1,
     minWidth: 0,
     alignItems: 'flex-start',
   },
+  textColCentered: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   title: {
-    color: '#FFFFFF',
-    fontFamily: Platform.select({
-      web: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
-      default: 'System',
-    }),
-    fontSize: 13.5,
-    lineHeight: 17,
-    fontWeight: '800',
-    letterSpacing: 0,
+    color: '#F2EFE6',
+    fontFamily: RETRO_FONTS.display,
+    fontSize: 15.5,
+    lineHeight: 18,
+    fontWeight: '900',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   titleCompact: {
-    fontSize: 13.5,
+    fontSize: 15,
     lineHeight: 17,
+  },
+  titleCentered: {
+    textAlign: 'center',
   },
   textDark: {
     color: '#0E1712',
   },
   sub: {
-    color: '#C2D6CB',
-    fontFamily: Platform.select({
-      web: "'Inter', 'Roboto', system-ui, -apple-system, sans-serif",
-      default: 'System',
-    }),
-    fontSize: 11,
+    color: '#B8C8BF',
+    fontFamily: RETRO_FONTS.mono,
+    fontSize: 10.5,
     lineHeight: 14,
     fontWeight: '600',
   },

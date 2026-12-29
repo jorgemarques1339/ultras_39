@@ -579,7 +579,7 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#0D1310',
+    backgroundColor: '#060907',
     overflow: 'hidden',
     ...Platform.select({
       web: {
@@ -590,7 +590,7 @@ const styles = StyleSheet.create({
   },
   appContainer: {
     flex: 1,
-    backgroundColor: '#0D1310',
+    backgroundColor: '#060907',
     position: 'relative',
     width: '100%',
     alignSelf: 'center',
@@ -599,10 +599,10 @@ const styles = StyleSheet.create({
       web: {
         height: '100%',
         maxHeight: '100%',
-        boxShadow: '0 0 50px rgba(0, 0, 0, 0.8)',
-        borderLeftWidth: 1,
-        borderRightWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.08)',
+        boxShadow: '0 0 50px rgba(0, 0, 0, 0.85)',
+        borderLeftWidth: 2,
+        borderRightWidth: 2,
+        borderColor: 'rgba(0, 230, 118, 0.22)',
         overflowX: 'hidden',
       },
     }),

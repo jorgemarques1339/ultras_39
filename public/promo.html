@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GRUPO 39 · RIO AVE FC — App Oficial da Claque</title>
+  <meta name="description" content="App oficial do Grupo 39 (Rio Ave FC). Match Center, Estatísticas, Cartão de Sócio, Loja Oficial, Deslocações e Cânticos. Instala diretamente no teu telemóvel." />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#050706" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050706;
+      --surface: #0B100D;
+      --surface-2: #111914;
+      --green: #008751;
+      --neon: #00E676;
+      --chalk: #F3F5F4;
+      --muted: #8FA398;
+      --line: rgba(255, 255, 255, 0.1);
+      --line-green: rgba(0, 230, 118, 0.34);
+      --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--chalk);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--chalk);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Atmospheric 3D Smoke & Floodlight Canvas */
+    #ultras-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle Concrete Film Grain */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: repeating-radial-gradient(circle at 0 0, transparent 0, #fff 1px, transparent 2px);
+      background-size: 6px 6px;
+    }
+
+    /* Top Scroll Progress */
+    .scroll-bar-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 120;
+    }
+    .scroll-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #008751, #00E676);
+      box-shadow: 0 0 12px rgba(0, 230, 118, 0.8);
+    }
+
+    /* Top Brutalist Nav */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(5, 7, 6, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      width: min(1220px, calc(100% - 32px));
+      margin: 0 auto;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--chalk);
+    }
+    .brand-lockup img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+    .brand-text strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+    .brand-text span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--neon);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+    .nav-menu a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      transition: color 0.18s;
+    }
+    .nav-menu a:hover {
+      color: var(--neon);
+    }
+
+    .btn-ultra {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: var(--neon);
+      color: #041009;
+      border: none;
+      padding: 11px 18px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      transition: transform 0.18s, background 0.18s, box-shadow 0.18s;
+    }
+    .btn-ultra:hover {
+      background: #33FF99;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(0, 230, 118, 0.36);
+    }
+    .btn-ultra-lg {
+      padding: 16px 28px;
+      font-size: 13.5px;
+      clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--chalk);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 15px 24px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+    .btn-ghost:hover {
+      border-color: var(--neon);
+      background: rgba(0, 230, 118, 0.08);
+      transform: translateY(-2px);
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      perspective: 1600px;
+    }
+
+    /* 3D Scroll Reveals */
+    .r3d {
+      opacity: 0;
+      transform: perspective(1300px) translate3d(0, 70px, -110px) rotateX(15deg);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+    }
+    .r3d.in {
+      opacity: 1;
+      transform: perspective(1300px) translate3d(0, 0, 0) rotateX(0deg);
+    }
+    .r3d-left {
+      opacity: 0;
+      transform: perspective(1300px) translate3d(-75px, 24px, -80px) rotateY(18deg);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .r3d-left.in {
+      opacity: 1;
+      transform: perspective(1300px) translate3d(0, 0, 0) rotateY(0deg);
+    }
+    .r3d-right {
+      opacity: 0;
+      transform: perspective(1300px) translate3d(75px, 24px, -80px) rotateY(-18deg);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .r3d-right.in {
+      opacity: 1;
+      transform: perspective(1300px) translate3d(0, 0, 0) rotateY(0deg);
+    }
+
+    /* HERO FULL-BLEED TERRACE */
+    .hero-wrap {
+      position: relative;
+      min-height: 100vh;
+      padding: 108px 0 72px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 2px solid var(--green);
+    }
+    .hero-photo-bg {
+      position: absolute;
+      inset: 0;
+      background: url('/promo-assets/claque_bg.jpg') center center / cover no-repeat;
+      filter: grayscale(35%) contrast(1.18) brightness(0.32);
+      transform: scale(1.06);
+      z-index: 0;
+      will-change: transform;
+    }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(5, 7, 6, 0.96) 0%, rgba(5, 7, 6, 0.78) 55%, rgba(5, 7, 6, 0.52) 100%),
+        linear-gradient(180deg, rgba(5, 7, 6, 0.7) 0%, transparent 30%, rgba(5, 7, 6, 0.98) 100%);
+      z-index: 1;
+    }
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      width: min(1220px, calc(100% - 32px));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--neon);
+      margin-bottom: 18px;
+    }
+    .kicker::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: var(--neon);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(50px, 7.6vw, 94px);
+      line-height: 0.94;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero-title .stroke {
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--chalk);
+    }
+    .hero-title .green {
+      color: var(--neon);
+    }
+
+    .hero-lead {
+      font-size: clamp(15px, 1.75vw, 18px);
+      line-height: 1.6;
+      color: #B4C4BC;
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+
+    .hero-crest-strip {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .hero-crest-strip img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+    .hero-crest-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .hero-crest-meta strong {
+      color: var(--chalk);
+    }
+
+    /* 3D Phone Mockup (Brutalist Metal Frame) */
+    .phone-stage {
+      perspective: 1400px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    .phone-frame {
+      width: 294px;
+      height: 592px;
+      border-radius: 34px;
+      padding: 10px;
+      background: linear-gradient(155deg, #1F2A24 0%, #090D0B 55%, #1A241E 100%);
+      border: 1.5px solid rgba(0, 230, 118, 0.35);
+      box-shadow:
+        0 38px 85px rgba(0, 0, 0, 0.85),
+        0 0 40px rgba(0, 135, 81, 0.25);
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out;
+      position: relative;
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 26px;
+      background: #060907;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .p-head {
+      padding: 13px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #090F0C;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .p-head-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      letter-spacing: 0.8px;
+    }
+    .p-head-brand img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+    .p-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--neon);
+      border: 1px solid var(--line-green);
+      padding: 3px 7px;
+      text-transform: uppercase;
+    }
+    .p-body {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .p-match {
+      background: linear-gradient(150deg, #0E1D15, #080E0B);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .p-match-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--neon);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .p-match-teams {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 12.5px;
+    }
+    .p-score {
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: 1px;
+      color: var(--neon);
+    }
+    .p-quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .p-tile {
+      background: #0C130F;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 11px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .p-tile svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--neon);
+    }
+    .p-socio {
+      background: repeating-linear-gradient(-45deg, #0B1710, #0B1710 10px, #0E1D14 10px, #0E1D14 20px);
+      border: 1px solid rgba(0, 230, 118, 0.34);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .p-socio strong {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .p-socio span {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--neon);
+    }
+    .p-nav {
+      margin: 0 10px 10px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: #0E1511;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-around;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .p-nav .active {
+      color: var(--neon);
+    }
+
+    /* DIAGONAL ULTRAS RIBBON */
+    .ribbon-band {
+      background: var(--green);
+      color: #031109;
+      padding: 13px 0;
+      overflow: hidden;
+      border-top: 2px solid var(--neon);
+      border-bottom: 2px solid #020403;
+      transform: rotate(-1.2deg) scale(1.03);
+      margin: 0;
+      position: relative;
+      z-index: 4;
+    }
+    .ribbon-track {
+      display: flex;
+      width: max-content;
+      animation: ticker 22s linear infinite;
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .ribbon-track span {
+      padding-right: 28px;
+    }
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* SECTIONS */
+    .section {
+      width: min(1220px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 96px 0;
+      transform-style: preserve-3d;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 42px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .sec-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--neon);
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .sec-h2 {
+      font-family: var(--font-display);
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 0.96;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .sec-h2 span {
+      color: var(--neon);
+    }
+    .sec-desc {
+      max-width: 440px;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+
+    /* 3D PHOTO WALL (REAL CLAQUE PHOTOS) */
+    .photo-wall {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      transform-style: preserve-3d;
+    }
+    .photo-frame {
+      position: relative;
+      height: 390px;
+      background: #0A0F0C;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease-out, border-color 0.25s;
+    }
+    .photo-frame:hover {
+      border-color: var(--neon);
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.08) saturate(0.95);
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .photo-frame:hover img {
+      transform: scale(1.06);
+    }
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(4, 7, 5, 0.94) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      transform: translateZ(24px);
+    }
+    .photo-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--neon);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .photo-cap {
+      font-family: var(--font-display);
+      font-size: 26px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    /* MATCH CENTER TACTICAL SPLIT */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+    .tactical-panel {
+      background: var(--surface);
+      border: 1px solid var(--line-green);
+      padding: 24px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+    }
+    .tactical-panel::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 56px;
+      height: 3px;
+      background: var(--neon);
+    }
+    .pitch-box {
+      height: 230px;
+      background: linear-gradient(180deg, #0D4B28 0%, #08331B 50%, #0D4B28 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      position: relative;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .pitch-mid {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1.5px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .pitch-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 66px;
+      height: 66px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+    }
+    .pitch-line {
+      display: flex;
+      justify-content: space-around;
+      position: relative;
+      z-index: 2;
+    }
+    .p-node {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #050806;
+      border: 2px solid var(--neon);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .stat-rows {
+      display: grid;
+      gap: 11px;
+    }
+    .stat-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .stat-bar-bg {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .stat-bar-fg {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--neon));
+    }
+
+    .feature-stack {
+      display: grid;
+      gap: 16px;
+    }
+    .brutal-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 22px 24px;
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      transition: transform 0.2s ease-out, border-color 0.2s;
+      transform-style: preserve-3d;
+    }
+    .brutal-card:hover {
+      border-color: var(--neon);
+    }
+    .brutal-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border: 1px solid var(--line-green);
+      background: rgba(0, 135, 81, 0.14);
+      display: grid;
+      place-items: center;
+    }
+    .brutal-icon svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--neon);
+    }
+    .brutal-card h3 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .brutal-card p {
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* UNIVERSO G39 (3-COLUMN SHARP BLOCKS) */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .module-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 24px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out, border-color 0.2s;
+    }
+    .module-box:hover {
+      border-color: var(--neon);
+    }
+    .module-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--neon);
+      letter-spacing: 1.4px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .module-box h3 {
+      font-family: var(--font-display);
+      font-size: 25px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .module-box p {
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* TICKET / PASSE DE INSTALAÇÃO DIRETA */
+    .ticket-hub {
+      background: linear-gradient(135deg, #0D1812 0%, #060A08 100%);
+      border: 2px solid var(--neon);
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      position: relative;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
+    }
+    .ticket-main {
+      padding: clamp(26px, 4vw, 48px);
+      border-right: 2px dashed rgba(255, 255, 255, 0.18);
+      position: relative;
+    }
+    .ticket-stub {
+      padding: 32px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(0, 135, 81, 0.08);
+    }
+    .qr-frame {
+      width: 172px;
+      height: 172px;
+      background: #FFFFFF;
+      padding: 10px;
+      margin-bottom: 14px;
+      display: grid;
+      place-items: center;
+    }
+    .stub-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--neon);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .stub-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 220px;
+    }
+
+    .os-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 24px 0 28px;
+    }
+    .os-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      padding: 14px;
+    }
+    .os-item strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--neon);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .os-item span {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open {
+      display: grid;
+    }
+    .modal-box {
+      width: min(440px, 100%);
+      background: #0A100D;
+      border: 1.5px solid var(--neon);
+      padding: 26px;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .modal-box h3 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .modal-box p {
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .guide-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .guide-item {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--neon);
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid var(--line);
+      padding: 32px 20px 44px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #6B7E74;
+    }
+
+    @media (max-width: 920px) {
+      .nav-menu {
+        display: none;
+      }
+      .hero-grid,
+      .split-grid,
+      .photo-wall,
+      .modules-grid,
+      .ticket-hub,
+      .os-list {
+        grid-template-columns: 1fr;
+      }
+      .hero-wrap {
+        padding-top: 96px;
+      }
+      .ticket-main {
+        border-right: none;
+        border-bottom: 2px dashed rgba(255, 255, 255, 0.18);
+      }
+      .photo-frame {
+        height: 290px;
+      }
+      .section {
+        padding: 68px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ultras-canvas"></canvas>
+  <div class="grain-overlay"></div>
+
+  <div class="scroll-bar-wrap"><div class="scroll-bar" id="scrollBar"></div></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#topo" class="brand-lockup">
+        <img src="/promo-assets/logo_39.png" alt="Grupo 39" />
+        <div class="brand-text">
+          <strong>GRUPO 39</strong>
+          <span>Rio Ave FC · Vila do Conde</span>
+        </div>
+      </a>
+      <nav class="nav-menu">
+        <a href="#bancada">Bancada</a>
+        <a href="#matchcenter">Match Center</a>
+        <a href="#universo">Claque & Loja</a>
+        <a href="#instalar">Instalar</a>
+      </nav>
+      <button class="btn-ultra" data-install-trigger>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+        Instalar App
+      </button>
+    </div>
+  </header>
+
+  <main id="topo">
+    <!-- 1. HERO TERRACE -->
+    <section class="hero-wrap">
+      <div class="hero-photo-bg" id="heroPhotoBg"></div>
+      <div class="hero-scrim"></div>
+
+      <div class="hero-grid">
+        <div class="r3d-left in">
+          <div class="kicker">App Oficial da Claque · Temporada 26/27</div>
+          <h1 class="hero-title">
+            DA BANCADA<br />
+            <span class="stroke">PARA O TEU</span><br />
+            <span class="green">TELEMÓVEL.</span>
+          </h1>
+          <p class="hero-lead">
+            Match Center em tempo real, estatísticas completas dos jogos do Rio Ave, cartão de sócio G39 no bolso, loja oficial da claque e deslocações organizadas. Sem tretas, feita para quem vive o estádio.
+          </p>
+          <div class="hero-cta-row">
+            <button class="btn-ultra btn-ultra-lg" data-install-trigger>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+              Instalar App Diretamente
+            </button>
+            <a href="#bancada" class="btn-ghost">Explorar App</a>
+          </div>
+          <div class="hero-crest-strip">
+            <img src="/promo-assets/rio_ave.png" alt="Rio Ave FC" />
+            <img src="/promo-assets/logo_39.png" alt="Grupo 39" />
+            <div class="hero-crest-meta">
+              <strong>Instalação Direta PWA</strong><br />
+              Android · iPhone · Desktop
+            </div>
+          </div>
+        </div>
+
+        <div class="phone-stage r3d-right in">
+          <div class="phone-frame" id="heroPhone">
+            <div class="phone-screen">
+              <div class="p-head">
+                <div class="p-head-brand">
+                  <img src="/promo-assets/logo_39.png" alt="G39" />
+                  <span>GRUPO 39</span>
+                </div>
+                <div class="p-badge">MATCHDAY</div>
+              </div>
+              <div class="p-body">
+                <div class="p-match">
+                  <div class="p-match-top">
+                    <span>Liga Betclic</span>
+                    <span>Arcos · 18:45</span>
+                  </div>
+                  <div class="p-match-teams">
+                    <span>RIO AVE FC</span>
+                    <span class="p-score">VS</span>
+                    <span>ADVERSÁRIO</span>
+                  </div>
+                </div>
+                <div class="p-quick-grid">
+                  <div class="p-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></svg>
+                    Rio-Ave
+                  </div>
+                  <div class="p-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    Eventos
+                  </div>
+                  <div class="p-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>
+                    Tabela
+                  </div>
+                  <div class="p-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+                    Galeria
+                  </div>
+                </div>
+                <div class="p-socio">
+                  <div>
+                    <strong>Cartão Sócio G39</strong>
+                    <span>Quotas em segundos</span>
+                  </div>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00E676" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                </div>
+              </div>
+              <div class="p-nav">
+                <span class="active">Início</span>
+                <span>Loja</span>
+                <span>Sócio</span>
+                <span>Apoio</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAIXA DIAGONAL ULTRAS -->
+    <div class="ribbon-band">
+      <div class="ribbon-track">
+        <span>GRUPO 39 · VILA DO CONDE · ESTÁDIO DOS ARCOS · RIO AVE FC · BANCADA SUL · DESLOCAÇÕES · CÂNTICOS · SÓCIOS · </span>
+        <span>GRUPO 39 · VILA DO CONDE · ESTÁDIO DOS ARCOS · RIO AVE FC · BANCADA SUL · DESLOCAÇÕES · CÂNTICOS · SÓCIOS · </span>
+      </div>
+    </div>
+
+    <!-- 2. GALERIA REAL EM 3D -->
+    <section class="section" id="bancada">
+      <div class="sec-head r3d">
+        <div>
+          <div class="sec-num">01 / ESPÍRITO DE BANCADA</div>
+          <h2 class="sec-h2">FEITA PARA QUEM <span>ESTÁ LÁ SEMPRE.</span></h2>
+        </div>
+        <p class="sec-desc">
+          Sem redes sociais dispersas. Toda a informação da claque, horários de concentração no contentor e registos da bancada num só sítio.
+        </p>
+      </div>
+
+      <div class="photo-wall">
+        <div class="photo-frame tilt-3d r3d-left">
+          <img src="/promo-assets/post1.jpg" alt="Bancada Grupo 39" />
+          <div class="photo-overlay">
+            <div class="photo-tag">Estádio dos Arcos</div>
+            <div class="photo-cap">90 Minutos Sem Parar</div>
+          </div>
+        </div>
+        <div class="photo-frame tilt-3d r3d">
+          <img src="/promo-assets/post2.jpg" alt="Deslocações Grupo 39" />
+          <div class="photo-overlay">
+            <div class="photo-tag">Na Estrada</div>
+            <div class="photo-cap">Onde Forem, Nós Vamos</div>
+          </div>
+        </div>
+        <div class="photo-frame tilt-3d r3d-right">
+          <img src="/promo-assets/post3.jpg" alt="Coreografia Grupo 39" />
+          <div class="photo-overlay">
+            <div class="photo-tag">Galeria Ultras</div>
+            <div class="photo-cap">Verde e Branco até ao Fim</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MATCH CENTER & ESTATÍSTICAS -->
+    <section class="section" id="matchcenter">
+      <div class="sec-head r3d">
+        <div>
+          <div class="sec-num">02 / MATCH CENTER AUTOMÁTICO</div>
+          <h2 class="sec-h2">DADOS DO JOGO <span>SEM SAIR DA APP.</span></h2>
+        </div>
+        <p class="sec-desc">
+          Assim que o jogo termina, os números atualizam automaticamente: Momentum de Ataque, estatísticas por jogador no campo e vídeo do resumo.
+        </p>
+      </div>
+
+      <div class="split-grid">
+        <div class="tactical-panel tilt-3d r3d-left">
+          <div class="pitch-box">
+            <div class="pitch-mid"></div>
+            <div class="pitch-ring"></div>
+            <div class="pitch-line"><div class="p-node">1</div></div>
+            <div class="pitch-line"><div class="p-node">2</div><div class="p-node">4</div><div class="p-node">5</div><div class="p-node">3</div></div>
+            <div class="pitch-line"><div class="p-node">8</div><div class="p-node">6</div><div class="p-node">10</div></div>
+            <div class="pitch-line"><div class="p-node">7</div><div class="p-node">9</div><div class="p-node">11</div></div>
+          </div>
+          <div class="stat-rows">
+            <div>
+              <div class="stat-row-top"><span>POSSE DE BOLA</span><span>58%</span></div>
+              <div class="stat-bar-bg"><div class="stat-bar-fg" style="width:58%"></div></div>
+            </div>
+            <div>
+              <div class="stat-row-top"><span>REMATES À BALIZA</span><span>7</span></div>
+              <div class="stat-bar-bg"><div class="stat-bar-fg" style="width:72%"></div></div>
+            </div>
+            <div>
+              <div class="stat-row-top"><span>GRANDES OPORTUNIDADES</span><span>4</span></div>
+              <div class="stat-bar-bg"><div class="stat-bar-fg" style="width:66%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="feature-stack">
+          <div class="brutal-card tilt-3d r3d-right">
+            <div class="brutal-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+            </div>
+            <div>
+              <h3>Momentum & Estatísticas</h3>
+              <p>Posse de bola, total de remates, remates à baliza, cantos, passes e grandes oportunidades dos últimos jogos disputados.</p>
+            </div>
+          </div>
+          <div class="brutal-card tilt-3d r3d-right">
+            <div class="brutal-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>
+            </div>
+            <div>
+              <h3>Estatísticas Jogadores</h3>
+              <p>Clica em qualquer jogador no campo para abrir em baixo o detalhe individual da exibição na partida.</p>
+            </div>
+          </div>
+          <div class="brutal-card tilt-3d r3d-right">
+            <div class="brutal-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2"><polygon points="6,4 20,12 6,20"/></svg>
+            </div>
+            <div>
+              <h3>Resumo em Vídeo na App</h3>
+              <p>Reproduz o resumo oficial do encontro diretamente dentro da app, sem abrir separadores externos.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. UNIVERSO CLAQUE & RIO AVE -->
+    <section class="section" id="universo">
+      <div class="sec-head r3d">
+        <div>
+          <div class="sec-num">03 / TUDO NO MESMO SÍTIO</div>
+          <h2 class="sec-h2">RIO AVE, LOJA & <span>ÁREA DE SÓCIO.</span></h2>
+        </div>
+        <p class="sec-desc">
+          Plantel atualizado ao zerozero.pt, pódio de golos e jogos, cachecóis oficiais G39 e controlo de quotas no telemóvel.
+        </p>
+      </div>
+
+      <div class="modules-grid">
+        <div class="module-box tilt-3d r3d">
+          <div class="module-code"><span>MOD-01</span><span>ZEROZERO.PT</span></div>
+          <h3>Equipa Rio-Ave</h3>
+          <p>Plantel em 2 colunas, Treinador Principal em destaque, Top Golos, Top Jogos e dados da Liga Betclic.</p>
+        </div>
+        <div class="module-box tilt-3d r3d">
+          <div class="module-code"><span>MOD-02</span><span>QUOTAS</span></div>
+          <h3>Área de Sócio</h3>
+          <p>O teu cartão G39 sempre no bolso com controlo de quotas em segundos e identificação direta.</p>
+        </div>
+        <div class="module-box tilt-3d r3d">
+          <div class="module-code"><span>MOD-03</span><span>MERCH G39</span></div>
+          <h3>Loja Oficial</h3>
+          <p>Cachecóis G39 (Caxinas e Rio-Ave é Nosso), artigos da claque e alertas de novos lançamentos.</p>
+        </div>
+        <div class="module-box tilt-3d r3d">
+          <div class="module-code"><span>MOD-04</span><span>CONTENTOR</span></div>
+          <h3>Eventos & Deslocações</h3>
+          <p>Horas de concentração antes do jogo no contentor da claque e aviso direto no ecrã inicial.</p>
+        </div>
+        <div class="module-box tilt-3d r3d">
+          <div class="module-code"><span>MOD-05</span><span>BANCADA</span></div>
+          <h3>Cânticos</h3>
+          <p>Todas as letras da curva para ninguém ficar calado nos jogos em casa e fora.</p>
+        </div>
+        <div class="module-box tilt-3d r3d">
+          <div class="module-code"><span>MOD-06</span><span>PUSH</span></div>
+          <h3>Alertas Diretos</h3>
+          <p>Notificações importantes da direção, novidades de merch e avisos de última hora.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PASSE DE INSTALAÇÃO DIRETA -->
+    <section class="section" id="instalar">
+      <div class="ticket-hub r3d">
+        <div class="ticket-main">
+          <div class="sec-num">04 / INSTALAÇÃO DIRETA</div>
+          <h2 class="sec-h2">METE A APP NO <span>ECRÃ PRINCIPAL.</span></h2>
+          <p class="sec-desc" style="max-width:560px;margin-top:10px;">
+            Não precisa de Play Store nem App Store. Instala diretamente a partir desta página em segundos.
+          </p>
+
+          <div class="os-list">
+            <div class="os-item">
+              <strong>Android / Chrome / PC</strong>
+              <span>Carrega no botão abaixo e confirma "Instalar" na janela do navegador.</span>
+            </div>
+            <div class="os-item">
+              <strong>iPhone / iPad (Safari)</strong>
+              <span>Toca em Partilhar e escolhe "Adicionar ao Ecrã Principal".</span>
+            </div>
+          </div>
+
+          <div class="hero-cta-row" style="margin-bottom:0;">
+            <button class="btn-ultra btn-ultra-lg" data-install-trigger>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+              Instalar App Agora
+            </button>
+            <a href="/" class="btn-ghost">Abrir App Web</a>
+          </div>
+        </div>
+
+        <div class="ticket-stub">
+          <div class="stub-code">PASSE G39 · QR DIRETO</div>
+          <div class="qr-frame" id="qrContainer"></div>
+          <p class="stub-note">Aponta a câmara do telemóvel para abrir e instalar imediatamente.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    GRUPO 39 · RIO AVE FC · VILA DO CONDE · BANCADA SUL
+  </footer>
+
+  <!-- Modal de Instalação -->
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <button class="modal-close" id="closeModalBtn" aria-label="Fechar">✕</button>
+      <h3 id="modalTitle">Instalar App G39</h3>
+      <p id="modalDesc">Passos rápidos para adicionar ao ecrã principal:</p>
+      <div class="guide-list" id="modalSteps"></div>
+      <a href="/" class="btn-ultra btn-ultra-lg" style="width:100%;">Abrir App Agora</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      }
+
+      var deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
+
+      var modal = document.getElementById('installModal');
+      var modalTitle = document.getElementById('modalTitle');
+      var modalDesc = document.getElementById('modalDesc');
+      var modalSteps = document.getElementById('modalSteps');
+      var closeModalBtn = document.getElementById('closeModalBtn');
+
+      function openGuide() {
+        var ua = navigator.userAgent || '';
+        var isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+        var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+        if (isStandalone) {
+          modalTitle.textContent = 'App Já Instalada';
+          modalDesc.textContent = 'Já estás a correr a app Grupo 39 instalada neste dispositivo.';
+          modalSteps.innerHTML = '<div class="guide-item">Toca em <strong>Abrir App Agora</strong> para entrar diretamente.</div>';
+        } else if (isIOS) {
+          modalTitle.textContent = 'Instalar no iPhone';
+          modalDesc.textContent = 'No Safari, adiciona a app ao ecrã principal:';
+          modalSteps.innerHTML =
+            '<div class="guide-item"><strong>1.</strong> Toca no ícone <strong>Partilhar</strong> na barra inferior do Safari.</div>' +
+            '<div class="guide-item"><strong>2.</strong> Escolhe <strong>Adicionar ao Ecrã Principal</strong>.</div>' +
+            '<div class="guide-item"><strong>3.</strong> Confirma em <strong>Adicionar</strong>.</div>';
+        } else {
+          modalTitle.textContent = 'Instalar no Android / PC';
+          modalDesc.textContent = 'Adiciona a app diretamente pelo menu do navegador:';
+          modalSteps.innerHTML =
+            '<div class="guide-item"><strong>1.</strong> Abre a app no Chrome ou Edge através do botão abaixo.</div>' +
+            '<div class="guide-item"><strong>2.</strong> Toca em <strong>⋮</strong> (ou ícone de instalação na barra).</div>' +
+            '<div class="guide-item"><strong>3.</strong> Seleciona <strong>Instalar aplicação</strong>.</div>';
+        }
+        modal.classList.add('open');
+      }
+
+      document.querySelectorAll('[data-install-trigger]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function () {
+              deferredPrompt = null;
+            });
+          } else {
+            openGuide();
+          }
+        });
+      });
+
+      closeModalBtn.addEventListener('click', function () {
+        modal.classList.remove('open');
+      });
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+
+      // Scroll Reveal 3D
+      var reveals = document.querySelectorAll('.r3d, .r3d-left, .r3d-right');
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) entry.target.classList.add('in');
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+      reveals.forEach(function (el) { obs.observe(el); });
+
+      // 3D Tilt on Cards & Photos
+      document.querySelectorAll('.tilt-3d').forEach(function (el) {
+        el.addEventListener('mousemove', function (e) {
+          var rect = el.getBoundingClientRect();
+          var x = (e.clientX - rect.left) / rect.width;
+          var y = (e.clientY - rect.top) / rect.height;
+          var rx = (0.5 - y) * 10;
+          var ry = (x - 0.5) * 12;
+          el.style.transform = 'perspective(1000px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateZ(8px)';
+        });
+        el.addEventListener('mouseleave', function () {
+          el.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+        });
+      });
+
+      // 3D Stadium Floodlights + Flare Smoke Canvas + Scroll Parallax
+      var canvas = document.getElementById('ultras-canvas');
+      var ctx = canvas.getContext('2d');
+      var scrollBar = document.getElementById('scrollBar');
+      var heroPhone = document.getElementById('heroPhone');
+      var heroPhotoBg = document.getElementById('heroPhotoBg');
+
+      var cw = 0, ch = 0, px = 0, py = 0, curY = 0, smoothY = 0;
+
+      function resize() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = window.innerWidth;
+        ch = window.innerHeight;
+        canvas.width = cw * dpr;
+        canvas.height = ch * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', function (e) {
+        px = (e.clientX / window.innerWidth - 0.5) * 2;
+        py = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+
+      var smokePuffs = [];
+      for (var i = 0; i < 34; i++) {
+        smokePuffs.push({
+          x: Math.random(),
+          y: Math.random(),
+          z: Math.random() * 0.8 + 0.2,
+          r: Math.random() * 140 + 70,
+          vx: (Math.random() - 0.5) * 0.00035,
+          vy: -Math.random() * 0.0003 - 0.0001,
+          a: Math.random() * 0.08 + 0.025,
+        });
+      }
+
+      function loop() {
+        curY = window.scrollY || 0;
+        smoothY += (curY - smoothY) * 0.09;
+
+        var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.min(100, Math.max(0, (smoothY / maxScroll) * 100));
+        if (scrollBar) scrollBar.style.width = pct.toFixed(2) + '%';
+
+        if (heroPhotoBg) {
+          heroPhotoBg.style.transform = 'scale(1.08) translate3d(' + (px * -10).toFixed(1) + 'px,' + (smoothY * 0.16).toFixed(1) + 'px,0)';
+        }
+        if (heroPhone) {
+          var scrollRot = Math.min(22, smoothY * 0.04);
+          var rY = -10 + px * 12 + scrollRot * 0.5;
+          var rX = 5 - py * 9 - scrollRot * 0.2;
+          heroPhone.style.transform = 'translateY(' + (-smoothY * 0.05).toFixed(1) + 'px) rotateY(' + rY.toFixed(2) + 'deg) rotateX(' + rX.toFixed(2) + 'deg)';
+        }
+
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Stadium Floodlight Beams
+        var beamShift = px * 55 - smoothY * 0.05;
+        ctx.save();
+        var g1 = ctx.createLinearGradient(cw * 0.15, 0, cw * 0.45 + beamShift, ch * 0.85);
+        g1.addColorStop(0, 'rgba(0, 230, 118, 0.075)');
+        g1.addColorStop(1, 'rgba(0, 230, 118, 0)');
+        ctx.fillStyle = g1;
+        ctx.beginPath();
+        ctx.moveTo(cw * 0.08, 0);
+        ctx.lineTo(cw * 0.24, 0);
+        ctx.lineTo(cw * 0.62 + beamShift, ch);
+        ctx.lineTo(cw * 0.22 + beamShift, ch);
+        ctx.closePath();
+        ctx.fill();
+
+        var g2 = ctx.createLinearGradient(cw * 0.85, 0, cw * 0.55 - beamShift, ch * 0.85);
+        g2.addColorStop(0, 'rgba(255, 255, 255, 0.045)');
+        g2.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.moveTo(cw * 0.78, 0);
+        ctx.lineTo(cw * 0.92, 0);
+        ctx.lineTo(cw * 0.72 - beamShift, ch);
+        ctx.lineTo(cw * 0.34 - beamShift, ch);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Drifting Emerald Flare Smoke
+        for (var s = 0; s < smokePuffs.length; s++) {
+          var p = smokePuffs[s];
+          p.x = (p.x + p.vx + 1) % 1;
+          p.y = (p.y + p.vy + 1) % 1;
+          var sx = p.x * cw + px * 28 * p.z;
+          var sy = ((p.y * ch - smoothY * 0.14 * p.z) % ch + ch) % ch;
+          var rad = p.r * (0.8 + p.z * 0.5);
+          var rg = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
+          rg.addColorStop(0, 'rgba(0, 168, 89, ' + p.a.toFixed(3) + ')');
+          rg.addColorStop(1, 'rgba(0, 168, 89, 0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      // QR Code para instalação direta
+      var qrContainer = document.getElementById('qrContainer');
+      var targetUrl = window.location.origin + '/';
+      var qrImg = new Image();
+      qrImg.alt = 'QR Code App Grupo 39';
+      qrImg.width = 152;
+      qrImg.height = 152;
+      qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&color=050706&bgcolor=FFFFFF&data=' + encodeURIComponent(targetUrl);
+      qrImg.onerror = function () {
+        qrContainer.innerHTML =
+          '<div style="color:#050706;font-weight:900;font-size:11px;text-align:center;">' +
+          '<img src="/promo-assets/logo_39.png" alt="G39" style="width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 6px;" />' +
+          'GRUPO 39<br/>' + window.location.host + '</div>';
+      };
+      qrContainer.appendChild(qrImg);
+    })();
+  </script>
+</body>
+</html>

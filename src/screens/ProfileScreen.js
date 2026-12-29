@@ -21,7 +21,7 @@ import {
   Edit3,
   CreditCard,
 } from 'lucide-react-native';
-import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import { FAN_ACHIEVEMENTS } from '../data/mockData';
 import NfcCheckInModal from '../components/NfcCheckInModal';
 import EditProfileModal from '../components/EditProfileModal';
@@ -403,7 +403,8 @@ function ProfileScreen({
                 >
                   <CreditCard
                     size={17}
-                    color="#FFFFFF"
+                    color={isDark ? '#031008' : '#FFFFFF'}
+                    strokeWidth={2.4}
                   />
                 </View>
                 <View>
@@ -481,14 +482,14 @@ function ProfileScreen({
             >
               {hasCheckedIn ? (
                 <>
-                  <CheckCircle2 size={16} color="#FFF" />
-                  <Text style={styles.checkInBtnText}>
+                  <CheckCircle2 size={16} color="#00E676" strokeWidth={2.4} />
+                  <Text style={[styles.checkInBtnText, styles.checkInBtnTextActive]}>
                     Presença Validada via NFC nos Arcos!
                   </Text>
                 </>
               ) : (
                 <>
-                  <Nfc size={16} color="#FFF" />
+                  <Nfc size={16} color="#031008" strokeWidth={2.4} />
                   <Text style={styles.checkInBtnText}>Faça Check-In via NFC</Text>
                 </>
               )}
@@ -561,7 +562,7 @@ function ProfileScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0D1310',
+    backgroundColor: '#060907',
     position: 'relative',
     overflow: 'hidden',
   },
@@ -613,28 +614,34 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   sectionHeaderTitle: {
+    fontFamily: RETRO_FONTS.display,
     color: COLORS.white,
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 17,
+    fontWeight: '900',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
   },
   headerEditBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0, 230, 118, 0.1)',
-    paddingVertical: 3,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.25)',
+    backgroundColor: 'rgba(0, 230, 118, 0.12)',
+    paddingVertical: 4,
+    paddingHorizontal: 9,
+    borderRadius: 2,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.42)',
   },
   headerEditBtnText: {
+    fontFamily: RETRO_FONTS.mono,
     color: '#00E676',
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 10.5,
+    fontWeight: '800',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
   },
   headerEditBtnTextLight: {
-    color: '#00874E',
+    color: '#008751',
   },
 
   // 1. Cartão Holográfico Expandido
@@ -642,10 +649,10 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   holographicCard: {
-    backgroundColor: '#14201A',
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: 'rgba(242, 182, 0, 0.45)',
+    backgroundColor: '#0B110D',
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: 'rgba(212, 175, 55, 0.55)',
     padding: 16,
     opacity: 0.98,
     position: 'relative',
@@ -653,8 +660,7 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: {
         contain: 'paint',
-        boxShadow:
-          '0 12px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(242, 182, 0, 0.18), inset 0 0 24px rgba(0, 135, 78, 0.2)',
+        boxShadow: '5px 5px 0 #008751',
       },
     }),
   },
@@ -1064,27 +1070,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 9,
-    backgroundColor: '#00874E',
-    borderRadius: 14,
-    paddingVertical: 14,
-    borderWidth: 1,
-    borderColor: '#00B368',
-    opacity: 0.93,
-    ...Platform.select({
-      web: {
-        boxShadow: '0 4px 14px rgba(0, 135, 78, 0.3)',
-      },
-    }),
+    ...RETRO_UI.btnPrimary,
+    minHeight: 46,
+    paddingVertical: 13,
+    paddingHorizontal: 14,
   },
   checkInBtnActive: {
-    backgroundColor: '#12241A',
-    borderColor: COLORS.primaryLight,
+    backgroundColor: '#0B110D',
+    borderColor: '#00E676',
   },
   checkInBtnText: {
-    color: '#FFF',
-    fontSize: 14,
-    fontWeight: '800',
-    letterSpacing: 0.2,
+    ...RETRO_UI.btnPrimaryText,
+    fontSize: 11.5,
+  },
+  checkInBtnTextActive: {
+    color: '#00E676',
   },
 
   // 1. Definições da App (Topo)
@@ -1113,23 +1113,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#14201A',
+    backgroundColor: '#0B110D',
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.28)',
-    borderRadius: 20,
+    borderColor: 'rgba(0, 230, 118, 0.42)',
+    borderRadius: 4,
     paddingVertical: 14,
     paddingHorizontal: 15,
-    opacity: 0.9,
+    opacity: 0.96,
     ...Platform.select({
       web: {
-        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.3)',
+        boxShadow: '4px 4px 0 #008751',
+      },
+      default: {
+        shadowColor: '#008751',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 4,
       },
     }),
   },
   settingsBtnLight: {
-    backgroundColor: 'rgba(238, 244, 240, 0.85)',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
-    opacity: 0.9,
+    backgroundColor: '#FFFFFF',
+    borderColor: '#008751',
+    opacity: 0.96,
   },
   settingsBtnLeft: {
     flexDirection: 'row',
@@ -1140,7 +1147,7 @@ const styles = StyleSheet.create({
   settingsIconBox: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 4,
     alignItems: 'center',
     justifyContent: 'center',
     ...DARK_ICON_BOX,
@@ -1152,22 +1159,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
+    flexWrap: 'wrap',
   },
   settingsBtnTitle: {
-    color: '#FFF',
-    fontSize: 13.5,
-    fontWeight: '800',
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 16,
+    fontWeight: '900',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
   },
   settingsConfigBadge: {
-    backgroundColor: 'rgba(0, 230, 118, 0.15)',
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.42)',
     paddingHorizontal: 6,
     paddingVertical: 1.5,
-    borderRadius: 6,
+    borderRadius: 2,
   },
   settingsConfigBadgeText: {
+    fontFamily: RETRO_FONTS.mono,
     color: '#00E676',
     fontSize: 9,
     fontWeight: '800',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
   },
   alertsUnreadBadge: {
     backgroundColor: '#FF5252',
