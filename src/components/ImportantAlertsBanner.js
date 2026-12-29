@@ -53,7 +53,7 @@ const PRIORITY_THEMES = {
     badgeBgLight: 'rgba(0, 135, 78, 0.1)',
     badgeBorderDark: 'rgba(0, 168, 89, 0.48)',
     badgeBorderLight: 'rgba(0, 135, 78, 0.28)',
-    cardGradientDark: ['rgba(16, 38, 25, 0.96)', 'rgba(10, 20, 14, 0.98)'],
+    cardGradientDark: ['rgba(0, 128, 70, 0.48)', 'rgba(8, 28, 17, 0.96)'],
     cardGradientLight: ['#F0FAF4', '#FFFFFF'],
     textDark: '#34D399',
     textLight: '#00874E',

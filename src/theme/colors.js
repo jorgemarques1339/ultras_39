@@ -68,9 +68,9 @@ export const RETRO_UI = {
     borderColor: '#031008',
     borderRadius: 2,
     ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #008751' },
+      web: { boxShadow: '4px 4px 0 #00C853' },
       default: {
-        shadowColor: '#008751',
+        shadowColor: '#00C853',
         shadowOffset: { width: 4, height: 4 },
         shadowOpacity: 1,
         shadowRadius: 0,
@@ -117,16 +117,16 @@ export const RETRO_UI = {
     textTransform: 'uppercase',
   },
   cardDark: {
-    backgroundColor: '#0B110D',
+    backgroundColor: '#000000',
     borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.16)',
+    borderColor: 'rgba(0, 230, 118, 0.45)',
     borderRadius: 4,
     ...Platform.select({
-      web: { boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.45)' },
+      web: { boxShadow: '4px 4px 0 rgba(0, 200, 83, 0.58)' },
       default: {
-        shadowColor: '#008751',
+        shadowColor: '#00C853',
         shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.45,
+        shadowOpacity: 0.6,
         shadowRadius: 0,
         elevation: 4,
       },

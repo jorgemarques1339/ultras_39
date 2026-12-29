@@ -99,7 +99,7 @@ function QuickShortcutsSection({
       <LinearGradient
         colors={
           isDark
-            ? ['rgba(18, 36, 25, 0.92)', 'rgba(10, 18, 13, 0.96)']
+            ? ['rgba(0, 0, 0, 0.96)', 'rgba(6, 12, 8, 0.98)']
             : ['#EBF5EF', '#F6FBF8']
         }
         start={{ x: 0, y: 0 }}
@@ -113,14 +113,14 @@ function QuickShortcutsSection({
         <View style={styles.grid}>
         <View style={styles.row}>
           {isEventosUnlocked ? (
-            <Animated.View style={[{ flex: 1 }, hasActiveEvent && { transform: [{ scale: eventPulseScale }] }]}>
+            <Animated.View style={[{ flex: 1, minWidth: 0 }, hasActiveEvent && { transform: [{ scale: eventPulseScale }] }]}>
               <Pressable
                 style={({ pressed }) => [
                   styles.card,
                   styles.cardCentered,
                   isSmallScreen && styles.cardCenteredSmall,
+                  { width: '100%' },
                   hasActiveEvent && (isDark ? styles.cardEventActiveDark : styles.cardEventActiveLight),
-                  isSmallScreen && styles.cardSmall,
                   !isDark && styles.cardLight,
                   pressed && styles.cardPressed,
                 ]}
@@ -193,7 +193,8 @@ function QuickShortcutsSection({
             style={({ pressed }) => [
               styles.card,
               styles.cardCentered,
-              isSmallScreen && styles.cardSmall,
+              isSmallScreen && styles.cardCenteredSmall,
+              { minWidth: 0 },
               !isDark && styles.cardLight,
               pressed && styles.cardPressed,
             ]}
@@ -225,10 +226,9 @@ function QuickShortcutsSection({
             <Pressable
               style={({ pressed }) => [
                 styles.card,
-                styles.cardCompact,
                 styles.cardCentered,
+                isSmallScreen && styles.cardCenteredSmall,
                 styles.cardGaleriaShrink,
-                isSmallScreen && styles.cardCompactSmall,
                 !isDark && styles.cardLight,
                 pressed && styles.cardPressed,
               ]}
@@ -295,10 +295,9 @@ function QuickShortcutsSection({
               }}
               style={({ pressed }) => [
                 styles.card,
-                styles.cardCompact,
                 styles.cardCentered,
+                isSmallScreen && styles.cardCenteredSmall,
                 styles.cardCanticosAsym,
-                isSmallScreen && styles.cardCompactSmall,
                 !isDark && styles.cardLight,
                 pressed && styles.pressed,
               ]}
@@ -433,7 +432,7 @@ const styles = StyleSheet.create({
     }),
   },
   panelDark: {
-    borderColor: 'rgba(0, 168, 89, 0.28)',
+    borderColor: 'rgba(0, 230, 118, 0.45)',
   },
   panelLight: {
     borderColor: 'rgba(0, 135, 78, 0.16)',
@@ -522,23 +521,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
     gap: 10,
-    backgroundColor: '#0B110D',
+    backgroundColor: '#000000',
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    borderColor: 'rgba(0, 230, 118, 0.72)',
     borderRadius: 4,
     paddingHorizontal: 12,
     paddingVertical: 12,
     opacity: 1,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #008751',
+        boxShadow: '4px 4px 0 #00C853',
         transition: 'transform 140ms ease, opacity 140ms ease',
         cursor: 'pointer',
       },
       default: {
-        shadowColor: '#008751',
+        shadowColor: '#00C853',
         shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.85,
+        shadowOpacity: 0.9,
         shadowRadius: 0,
         elevation: 6,
       },

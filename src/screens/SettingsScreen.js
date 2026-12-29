@@ -452,7 +452,7 @@ function SettingsScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#060907',
+    backgroundColor: '#000000',
     position: 'relative',
     overflow: 'hidden',
   },
@@ -493,11 +493,11 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 14,
-    paddingTop: 14,
+    paddingTop: 42,
     paddingBottom: 106,
   },
   scrollContentSmall: {
-    paddingTop: 10,
+    paddingTop: 34,
     paddingBottom: 96,
   },
   settingsSection: {
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
   sectionDividerCompact: {
     height: 1,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    marginVertical: 8,
+    marginVertical: 24,
     borderRadius: 1,
   },
   sectionDividerLight: {
@@ -522,16 +522,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#0B110D',
+    backgroundColor: '#000000',
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.36)',
+    borderColor: 'rgba(0, 230, 118, 0.72)',
     borderRadius: 4,
     paddingVertical: 14,
     paddingHorizontal: 14,
-    opacity: 0.96,
+    opacity: 1,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.42)',
+        boxShadow: '4px 4px 0 #00C853',
+      },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.9,
+        shadowRadius: 0,
+        elevation: 6,
       },
     }),
   },
@@ -591,7 +598,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   preferencesList: {
-    gap: 12,
+    gap: 14,
   },
   settingCard: {
     flexDirection: 'row',
@@ -599,21 +606,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 14,
     borderRadius: 4,
-    backgroundColor: '#0B110D',
+    backgroundColor: '#000000',
     borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.16)',
+    borderColor: 'rgba(0, 230, 118, 0.45)',
     gap: 12,
-    opacity: 0.96,
+    opacity: 1,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.35)',
+        boxShadow: '4px 4px 0 rgba(0, 200, 83, 0.65)',
       },
       default: {
-        shadowColor: '#008751',
+        shadowColor: '#00C853',
         shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.45,
+        shadowOpacity: 0.7,
         shadowRadius: 0,
-        elevation: 4,
+        elevation: 5,
       },
     }),
   },
@@ -623,10 +630,10 @@ const styles = StyleSheet.create({
     opacity: 0.96,
   },
   settingCardActive: {
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    borderColor: 'rgba(0, 230, 118, 0.72)',
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #008751',
+        boxShadow: '4px 4px 0 #00C853',
       },
     }),
   },

@@ -17,7 +17,7 @@ function MemberPromptCard({
     <LinearGradient
       colors={
         isDark
-          ? ['#0D3B26', '#0B2418', '#0D1712']
+          ? ['#007D46', '#063B22', '#091E13']
           : ['#E3F6EC', '#F2FBF6', '#FFFFFF']
       }
       start={{ x: 0, y: 0 }}
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 4,
     borderWidth: 2,
-    borderColor: 'rgba(0, 230, 118, 0.5)',
+    borderColor: 'rgba(0, 230, 118, 0.65)',
     padding: 15,
     gap: 12,
     marginTop: 14,
@@ -130,12 +130,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       web: {
-        boxShadow: '5px 5px 0 #008751',
+        boxShadow: '5px 5px 0 #00C853',
       },
       default: {
-        shadowColor: '#008751',
+        shadowColor: '#00C853',
         shadowOffset: { width: 4, height: 4 },
-        shadowOpacity: 0.9,
+        shadowOpacity: 0.95,
         shadowRadius: 0,
         elevation: 6,
       },
