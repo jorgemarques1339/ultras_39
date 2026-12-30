@@ -62,7 +62,7 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
     <View
       style={[
         styles.holographicCard,
-        isDark && styles.holographicCardWhite,
+        !isDark && styles.holographicCardLight,
         Platform.OS === 'web' && {
           transform: `perspective(1000px) rotateX(${tiltAngle.y}deg) rotateY(${tiltAngle.x}deg)`,
           transition: 'transform 0.15s ease-out',
@@ -72,7 +72,20 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
       onMouseLeave={handleCardLeave}
     >
       {/* Brilho metálico holográfico */}
-      <View style={[styles.holoSheenOverlay, isDark && styles.holoSheenOverlayWhite]} />
+      <View style={[styles.holoSheenOverlay, !isDark && styles.holoSheenOverlayLight]} />
+
+      {/* Barra Retro-Ultra de Identificação Oficial */}
+      <View style={[styles.cardRetroHeader, !isDark && styles.cardRetroHeaderLight]}>
+        <View style={styles.cardRetroBadge}>
+          <ShieldCheck size={12} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.5} />
+          <Text style={[styles.cardRetroBadgeText, !isDark && styles.cardRetroBadgeTextLight]}>
+            CARTÃO DIGITAL · G39
+          </Text>
+        </View>
+        <Text style={[styles.cardRetroTag, !isDark && styles.cardRetroTagLight]}>
+          SÓCIO OFICIAL
+        </Text>
+      </View>
 
       {/* Miolo do Cartão: Foto, Identificação & Ação de Editar */}
       <View style={styles.cardBody}>
@@ -80,11 +93,11 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
           {user?.avatar && !avatarError ? (
             <Image
               source={{ uri: user.avatar }}
-              style={styles.memberPhotoImg}
+              style={[styles.memberPhotoImg, !isDark && styles.memberPhotoImgLight]}
               onError={() => setAvatarError(true)}
             />
           ) : (
-            <View style={styles.memberPhoto}>
+            <View style={[styles.memberPhoto, !isDark && styles.memberPhotoLight]}>
               <Image
                 source={require('../../assets/logo_39.png')}
                 style={styles.memberPhotoDefaultLogo}
@@ -92,11 +105,10 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
               />
             </View>
           )}
-          <View style={styles.memberPhotoRing} />
         </View>
 
         <View style={styles.memberInfoCol}>
-          <Text style={[styles.memberName, isDark && styles.memberNameWhiteCard]}>
+          <Text style={[styles.memberName, !isDark && styles.memberNameLight]} numberOfLines={2}>
             {user?.name || 'Sócio Grupo 39'}
           </Text>
         </View>
@@ -104,39 +116,39 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
         {/* Botão Compacto Editar Perfil (Nome e Avatar) */}
         {onEditProfile && (
           <TouchableOpacity
-            style={[styles.cardEditBtn, isDark && styles.cardEditBtnWhiteCard]}
+            style={[styles.cardEditBtn, !isDark && styles.cardEditBtnLight]}
             onPress={onEditProfile}
             activeOpacity={0.8}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Edit3 size={11} color={isDark ? '#FFFFFF' : '#00E676'} />
-            <Text style={[styles.cardEditBtnText, isDark && styles.cardEditBtnTextWhiteCard]}>
+            <Edit3 size={11} color={isDark ? '#00E676' : '#FFFFFF'} />
+            <Text style={[styles.cardEditBtnText, !isDark && styles.cardEditBtnTextLight]}>
               Editar
             </Text>
           </TouchableOpacity>
         )}
       </View>
 
-      {/* Dados Oficiais do Sócio (Formato Ultracompacto em Grelha Limpa) */}
-      <View style={[styles.cardDataContainer, isDark && styles.cardDataContainerWhiteCard]}>
+      {/* Dados Oficiais do Sócio (Formato Retro-Ultra) */}
+      <View style={[styles.cardDataContainer, !isDark && styles.cardDataContainerLight]}>
         <View style={styles.cardDataRow}>
           <View style={styles.cardDataCol}>
-            <Text style={[styles.dataLabel, isDark && styles.dataLabelWhiteCard]}>N.º SÓCIO</Text>
-            <Text style={[styles.dataVal, isDark && styles.dataValWhiteCard]}>#{user?.memberNumber || '039'}</Text>
+            <Text style={[styles.dataLabel, !isDark && styles.dataLabelLight]}>N.º SÓCIO</Text>
+            <Text style={[styles.dataVal, !isDark && styles.dataValLight]}>#{user?.memberNumber || '039'}</Text>
           </View>
 
-          <View style={[styles.cardDataDivider, isDark && styles.cardDataDividerWhiteCard]} />
+          <View style={[styles.cardDataDivider, !isDark && styles.cardDataDividerLight]} />
 
           <View style={styles.cardDataCol}>
-            <Text style={[styles.dataLabel, isDark && styles.dataLabelWhiteCard]}>ÉPOCA</Text>
-            <Text style={[styles.dataVal, isDark && styles.dataValWhiteCard]}>2026 / 2027</Text>
+            <Text style={[styles.dataLabel, !isDark && styles.dataLabelLight]}>ÉPOCA</Text>
+            <Text style={[styles.dataVal, !isDark && styles.dataValLight]}>2026 / 2027</Text>
           </View>
 
-          <View style={[styles.cardDataDivider, isDark && styles.cardDataDividerWhiteCard]} />
+          <View style={[styles.cardDataDivider, !isDark && styles.cardDataDividerLight]} />
 
           <View style={styles.cardDataCol}>
-            <Text style={[styles.dataLabel, isDark && styles.dataLabelWhiteCard]}>VALIDADE</Text>
-            <Text style={[styles.dataVal, isDark && styles.dataValWhiteCard]}>
+            <Text style={[styles.dataLabel, !isDark && styles.dataLabelLight]}>VALIDADE</Text>
+            <Text style={[styles.dataVal, !isDark && styles.dataValLight]}>
               {formatValidadeDate(user?.validade || user?.pagamento)}
             </Text>
           </View>
@@ -147,8 +159,8 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
       <View
         style={[
           styles.cardFooterData,
-          isDark && styles.cardFooterDataWhiteCard,
-          !isQuotaPending && !isQuotaAwaitingValidation && (isDark ? styles.cardFooterDataPaidWhiteCard : styles.cardFooterDataPaid),
+          !isDark && styles.cardFooterDataLight,
+          !isQuotaPending && !isQuotaAwaitingValidation && (isDark ? styles.cardFooterDataPaid : styles.cardFooterDataPaidLight),
         ]}
       >
         <View style={styles.cardQuotaSimpleRow}>
@@ -159,7 +171,7 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
                 !isQuotaPending && !isQuotaAwaitingValidation && styles.cardQuotaDotPaid,
               ]}
             />
-            <Text style={[styles.cardQuotaSimpleLabel, isDark && styles.cardQuotaSimpleLabelWhiteCard]}>
+            <Text style={[styles.cardQuotaSimpleLabel, !isDark && styles.cardQuotaSimpleLabelLight]}>
               QUOTA ANUAL
             </Text>
           </View>
@@ -180,70 +192,21 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
               <Text style={styles.cardPayBtnText}>Pagar Quota</Text>
             </TouchableOpacity>
           ) : isQuotaAwaitingValidation ? (
-            <View style={[styles.cardAwaitingBtn, isDark && styles.cardAwaitingBtnWhiteCard]}>
-              <Text style={[styles.cardAwaitingText, isDark && styles.cardAwaitingTextWhiteCard]}>
+            <View style={[styles.cardAwaitingBtn, !isDark && styles.cardAwaitingBtnLight]}>
+              <Text style={[styles.cardAwaitingText, !isDark && styles.cardAwaitingTextLight]}>
                 AGUARDA VALIDAÇÃO
               </Text>
             </View>
           ) : (
-            <View style={[styles.cardPaidSuccessBtn, isDark && styles.cardPaidSuccessBtnWhiteCard]}>
-              <Check size={10} color={isDark ? '#FFFFFF' : '#00E676'} strokeWidth={3} />
-              <Text style={[styles.cardPaidSuccessText, isDark && styles.cardPaidSuccessTextWhiteCard]}>
+            <View style={[styles.cardPaidSuccessBtn, !isDark && styles.cardPaidSuccessBtnLight]}>
+              <Check size={10} color={isDark ? '#031008' : '#FFFFFF'} strokeWidth={3} />
+              <Text style={[styles.cardPaidSuccessText, !isDark && styles.cardPaidSuccessTextLight]}>
                 EM DIA
               </Text>
             </View>
           )}
         </View>
       </View>
-
-      {/* Botões Compactos: Guardar na Carteira Digital (Apple Wallet & Google Wallet) */}
-      {onOpenWalletPass && (
-        <View style={styles.cardWalletRow}>
-          <TouchableOpacity
-            style={[
-              styles.cardWalletBtn,
-              styles.cardWalletBtnHalf,
-              styles.cardWalletBtnLight,
-            ]}
-            onPress={() => onOpenWalletPass('apple')}
-            activeOpacity={0.82}
-          >
-            <View style={styles.cardWalletLeft}>
-              <View style={styles.cardWalletIconBlack}>
-                <AppleLogoIcon size={11} color="#FFFFFF" />
-              </View>
-              <Text
-                style={[styles.cardWalletText, isDark ? styles.cardWalletTextWhiteCard : styles.cardWalletTextLight]}
-                numberOfLines={1}
-              >
-                Apple Wallet
-              </Text>
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.cardWalletBtn,
-              styles.cardWalletBtnHalf,
-              styles.cardWalletBtnLight,
-            ]}
-            onPress={() => onOpenWalletPass('google')}
-            activeOpacity={0.82}
-          >
-            <View style={styles.cardWalletLeft}>
-              <View style={styles.cardWalletIconGoogle}>
-                <Text style={styles.cardGoogleGlyph}>G</Text>
-              </View>
-              <Text
-                style={[styles.cardWalletText, isDark ? styles.cardWalletTextWhiteCard : styles.cardWalletTextLight]}
-                numberOfLines={1}
-              >
-                Google Wallet
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-      )}
     </View>
   );
 });
@@ -448,9 +411,13 @@ function ProfileScreen({
           {/* 4. ATIVIDADE DE BANCADA */}
           <View style={styles.loyaltySection}>
             <View style={styles.loyaltyHeaderRow}>
-              <View style={styles.loyaltyTitleGroup}>
-                <Award size={16} color={isDark ? COLORS.gold : '#00874E'} />
-                <Text style={[styles.sectionHeaderTitle, !isDark && styles.textDark]}>
+              <View style={[styles.loyaltyTitleGroup, !isDark && styles.loyaltyTitleGroupLight]}>
+                <Award size={15} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.4} />
+                <Text
+                  style={[styles.loyaltyTitleText, !isDark && styles.textDark]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
                   Atividade de Bancada
                 </Text>
               </View>
@@ -470,7 +437,7 @@ function ProfileScreen({
                 >
                   Ver Mais
                 </Text>
-                <ChevronRight size={13} color={isDark ? '#00E676' : '#00874E'} />
+                <ChevronRight size={11} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.5} />
               </TouchableOpacity>
             </View>
 
@@ -644,47 +611,108 @@ const styles = StyleSheet.create({
     color: '#008751',
   },
 
-  // 1. Cartão Holográfico Expandido
+  // 1. Cartão Digital Retro-Ultra
   cardSection: {
     marginBottom: 20,
   },
   holographicCard: {
-    backgroundColor: '#0B110D',
+    backgroundColor: '#000000',
     borderRadius: 4,
     borderWidth: 2,
-    borderColor: 'rgba(212, 175, 55, 0.55)',
-    padding: 16,
-    opacity: 0.98,
+    borderColor: '#00E676',
+    padding: 15,
+    opacity: 1,
     position: 'relative',
     overflow: 'hidden',
     ...Platform.select({
       web: {
         contain: 'paint',
-        boxShadow: '5px 5px 0 #008751',
+        boxShadow: '5px 5px 0 #00C853',
+      },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 4, height: 4 },
+        shadowOpacity: 0.95,
+        shadowRadius: 0,
+        elevation: 6,
       },
     }),
   },
-  holographicCardWhite: {
+  holographicCardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.45)',
+    borderColor: '#00E676',
     ...Platform.select({
       web: {
-        boxShadow:
-          '0 14px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(0, 230, 118, 0.18)',
+        boxShadow: '5px 5px 0 #00C853',
+      },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 4, height: 4 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 5,
       },
     }),
   },
   holoSheenOverlay: {
     position: 'absolute',
-    top: -20,
-    right: -20,
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(242, 182, 0, 0.08)',
+    top: -28,
+    right: -28,
+    width: 110,
+    height: 110,
+    borderRadius: 4,
+    transform: [{ rotate: '45deg' }],
+    backgroundColor: 'rgba(0, 230, 118, 0.06)',
   },
-  holoSheenOverlayWhite: {
-    backgroundColor: 'rgba(0, 179, 104, 0.09)',
+  holoSheenOverlayLight: {
+    backgroundColor: 'rgba(0, 135, 81, 0.06)',
+  },
+  cardRetroHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingBottom: 10,
+    marginBottom: 12,
+    borderBottomWidth: 1.5,
+    borderBottomColor: 'rgba(0, 230, 118, 0.28)',
+  },
+  cardRetroHeaderLight: {
+    borderBottomColor: 'rgba(0, 135, 81, 0.22)',
+  },
+  cardRetroBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  cardRetroBadgeText: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  cardRetroBadgeTextLight: {
+    color: '#008751',
+  },
+  cardRetroTag: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#F2EFE6',
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.45)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 2,
+  },
+  cardRetroTagLight: {
+    color: '#008751',
+    backgroundColor: 'rgba(0, 135, 81, 0.1)',
+    borderColor: 'rgba(0, 135, 81, 0.35)',
   },
   cardBody: {
     flexDirection: 'row',
@@ -696,92 +724,90 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   memberPhoto: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: '#FFFFFF',
+    width: 52,
+    height: 52,
+    borderRadius: 4,
+    backgroundColor: '#080D0A',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#00B368',
+    borderColor: '#00E676',
     overflow: 'hidden',
     padding: 4,
+  },
+  memberPhotoLight: {
+    backgroundColor: '#F3F8F5',
+    borderColor: '#008751',
   },
   memberPhotoDefaultLogo: {
     width: '100%',
     height: '100%',
   },
   memberPhotoImg: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 52,
+    height: 52,
+    borderRadius: 4,
     borderWidth: 2,
-    borderColor: '#00B368',
+    borderColor: '#00E676',
   },
-  memberPhotoInitial: {
-    color: '#FFF',
-    fontSize: 21,
-    fontWeight: '900',
-  },
-  memberPhotoRing: {
-    position: 'absolute',
-    top: -2,
-    left: -2,
-    right: -2,
-    bottom: -2,
-    borderRadius: 29,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.5)',
+  memberPhotoImgLight: {
+    borderColor: '#008751',
   },
   memberInfoCol: {
     flex: 1,
   },
   memberName: {
-    color: COLORS.white,
-    fontSize: 17,
-    lineHeight: 22,
-    fontWeight: '800',
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: '400',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
-  memberNameWhiteCard: {
-    color: '#101C16',
+  memberNameLight: {
+    color: '#0E1712',
   },
   cardEditBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 9,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
+    borderRadius: 2,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.65)',
   },
-  cardEditBtnWhiteCard: {
-    backgroundColor: '#00874E',
-    borderColor: 'rgba(0, 93, 53, 0.45)',
+  cardEditBtnLight: {
+    backgroundColor: '#008751',
+    borderColor: '#005D35',
   },
   cardEditBtnText: {
+    fontFamily: RETRO_FONTS.mono,
     color: '#00E676',
-    fontSize: 11.5,
+    fontSize: 10.5,
     fontWeight: '800',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
-  cardEditBtnTextWhiteCard: {
+  cardEditBtnTextLight: {
     color: '#FFFFFF',
   },
 
-  // Grelha de Dados Oficiais
+  // Grelha de Dados Oficiais Retro-Ultra
   cardDataContainer: {
-    backgroundColor: 'rgba(10, 18, 14, 0.75)',
-    borderRadius: 12,
+    backgroundColor: '#080D0A',
+    borderRadius: 2,
     paddingVertical: 10,
     paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.35)',
     marginBottom: 10,
   },
-  cardDataContainerWhiteCard: {
+  cardDataContainerLight: {
     backgroundColor: '#F3F8F5',
-    borderColor: 'rgba(0, 135, 78, 0.16)',
+    borderColor: 'rgba(0, 135, 81, 0.28)',
   },
   cardDataRow: {
     flexDirection: 'row',
@@ -793,52 +819,56 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cardDataDivider: {
-    width: 1,
-    height: 22,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    width: 1.5,
+    height: 24,
+    backgroundColor: 'rgba(0, 230, 118, 0.25)',
   },
-  cardDataDividerWhiteCard: {
-    backgroundColor: 'rgba(0, 135, 78, 0.18)',
+  cardDataDividerLight: {
+    backgroundColor: 'rgba(0, 135, 81, 0.22)',
   },
   dataLabel: {
-    color: COLORS.textMuted,
-    fontSize: 9.5,
-    fontWeight: '700',
-    letterSpacing: 0.5,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#7B8F84',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
     marginBottom: 3,
   },
-  dataLabelWhiteCard: {
+  dataLabelLight: {
     color: '#5A6E63',
   },
   dataVal: {
-    color: COLORS.white,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#F2EFE6',
     fontSize: 12.5,
     fontWeight: '800',
+    letterSpacing: 0.4,
   },
-  dataValWhiteCard: {
-    color: '#101C16',
+  dataValLight: {
+    color: '#0E1712',
   },
 
-  // Rodapé Quota Anual
+  // Rodapé Quota Anual Retro-Ultra
   cardFooterData: {
-    backgroundColor: 'rgba(5, 14, 9, 0.92)',
-    borderRadius: 9,
-    paddingVertical: 8,
+    backgroundColor: '#080D0A',
+    borderRadius: 2,
+    paddingVertical: 9,
     paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(218, 165, 32, 0.35)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(212, 175, 55, 0.55)',
   },
-  cardFooterDataWhiteCard: {
+  cardFooterDataLight: {
     backgroundColor: '#FFFBEB',
-    borderColor: 'rgba(217, 119, 6, 0.35)',
+    borderColor: 'rgba(217, 119, 6, 0.45)',
   },
   cardFooterDataPaid: {
-    backgroundColor: 'rgba(0, 40, 22, 0.85)',
-    borderColor: 'rgba(0, 230, 118, 0.35)',
+    backgroundColor: '#06120B',
+    borderColor: 'rgba(0, 230, 118, 0.65)',
   },
-  cardFooterDataPaidWhiteCard: {
+  cardFooterDataPaidLight: {
     backgroundColor: '#ECFDF5',
-    borderColor: 'rgba(0, 135, 78, 0.32)',
+    borderColor: 'rgba(0, 135, 81, 0.45)',
   },
   cardQuotaSimpleRow: {
     flexDirection: 'row',
@@ -851,84 +881,95 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cardQuotaDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#FFB74D',
+    width: 7,
+    height: 7,
+    borderRadius: 1,
+    backgroundColor: '#D4AF37',
   },
   cardQuotaDotPaid: {
     backgroundColor: '#00E676',
   },
   cardQuotaSimpleLabel: {
-    color: '#F4E8C1',
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-  },
-  cardQuotaSimpleLabelWhiteCard: {
-    color: '#101C16',
-  },
-  cardPayBtn: {
-    backgroundColor: '#00874E',
-    paddingVertical: 5,
-    paddingHorizontal: 11,
-    borderRadius: 7,
-    borderWidth: 1,
-    borderColor: 'rgba(218, 165, 32, 0.6)',
-  },
-  cardPayBtnText: {
-    color: '#FFF',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#F2EFE6',
     fontSize: 10.5,
     fontWeight: '800',
-    letterSpacing: 0.2,
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+  },
+  cardQuotaSimpleLabelLight: {
+    color: '#0E1712',
+  },
+  cardPayBtn: {
+    backgroundColor: '#00E676',
+    paddingVertical: 5,
+    paddingHorizontal: 11,
+    borderRadius: 2,
+    borderWidth: 1.5,
+    borderColor: '#031008',
+    ...Platform.select({
+      web: { boxShadow: '2px 2px 0 #00C853' },
+    }),
+  },
+  cardPayBtnText: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#031008',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   cardPaidSuccessBtn: {
-    backgroundColor: 'rgba(0, 200, 83, 0.2)',
+    backgroundColor: '#00E676',
     paddingVertical: 4,
     paddingHorizontal: 9,
-    borderRadius: 6,
+    borderRadius: 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.5)',
+    borderWidth: 1.5,
+    borderColor: '#031008',
   },
-  cardPaidSuccessBtnWhiteCard: {
-    backgroundColor: '#00874E',
-    borderColor: 'rgba(0, 93, 53, 0.45)',
+  cardPaidSuccessBtnLight: {
+    backgroundColor: '#008751',
+    borderColor: '#005D35',
   },
   cardPaidSuccessText: {
-    color: '#00E676',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#031008',
     fontSize: 9.5,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
-  cardPaidSuccessTextWhiteCard: {
+  cardPaidSuccessTextLight: {
     color: '#FFFFFF',
   },
   cardAwaitingBtn: {
-    backgroundColor: 'rgba(255, 183, 77, 0.18)',
+    backgroundColor: 'rgba(212, 175, 55, 0.16)',
     paddingVertical: 4,
     paddingHorizontal: 8,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 183, 77, 0.5)',
+    borderRadius: 2,
+    borderWidth: 1.5,
+    borderColor: 'rgba(212, 175, 55, 0.65)',
   },
-  cardAwaitingBtnWhiteCard: {
+  cardAwaitingBtnLight: {
     backgroundColor: '#FEF3C7',
-    borderColor: 'rgba(217, 119, 6, 0.45)',
+    borderColor: 'rgba(217, 119, 6, 0.55)',
   },
   cardAwaitingText: {
-    color: '#FFB74D',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#D4AF37',
     fontSize: 9,
-    fontWeight: '900',
-    letterSpacing: 0.4,
+    fontWeight: '800',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
   },
-  cardAwaitingTextWhiteCard: {
+  cardAwaitingTextLight: {
     color: '#B45309',
   },
 
-  // Botões Carteira Digital Integrados no Cartão
+  // Botões Carteira Digital Integrados no Cartão (Retro-Ultra)
   cardWalletRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -939,12 +980,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    borderRadius: 10,
+    backgroundColor: '#080D0A',
+    borderRadius: 2,
     paddingVertical: 9,
     paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.55)',
+    ...Platform.select({
+      web: { boxShadow: '3px 3px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 2, height: 2 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 3,
+      },
+    }),
   },
   cardWalletBtnHalf: {
     flex: 1,
@@ -953,12 +1004,12 @@ const styles = StyleSheet.create({
   cardWalletIconGoogle: {
     width: 18,
     height: 18,
-    borderRadius: 4,
+    borderRadius: 2,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 0.5,
-    borderColor: 'rgba(66, 133, 244, 0.4)',
+    borderWidth: 1,
+    borderColor: 'rgba(66, 133, 244, 0.45)',
   },
   cardGoogleGlyph: {
     color: '#4285F4',
@@ -967,24 +1018,28 @@ const styles = StyleSheet.create({
     lineHeight: 13,
   },
   cardWalletBtnLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
-    borderColor: 'rgba(0, 135, 78, 0.22)',
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(0, 135, 81, 0.45)',
+    ...Platform.select({
+      web: { boxShadow: '3px 3px 0 rgba(0, 135, 81, 0.25)' },
+    }),
   },
   cardWalletLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
     flex: 1,
+    justifyContent: 'center',
   },
   cardWalletIconBlack: {
     width: 18,
     height: 18,
-    borderRadius: 4,
+    borderRadius: 2,
     backgroundColor: '#000000',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 0.5,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.28)',
   },
   cardAppleGlyph: {
     color: '#FFFFFF',
@@ -993,12 +1048,12 @@ const styles = StyleSheet.create({
     lineHeight: 12,
   },
   cardWalletText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  cardWalletTextWhiteCard: {
-    color: '#101C16',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#F2EFE6',
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
   },
   cardWalletTextLight: {
     color: '#0E1712',
@@ -1035,45 +1090,104 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    gap: 10,
+    marginBottom: 14,
   },
   loyaltyTitleGroup: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
+    gap: 7,
+    backgroundColor: '#000000',
+    minHeight: 38,
+    paddingVertical: 7,
+    paddingHorizontal: 11,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.58)',
+    ...Platform.select({
+      web: { boxShadow: '3px 3px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 2, height: 2 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 4,
+      },
+    }),
+  },
+  loyaltyTitleGroupLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '3px 3px 0 #00C853' },
+    }),
+  },
+  loyaltyTitleText: {
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 15.5,
+    fontWeight: '400',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+    textAlign: 'center',
+    flexShrink: 1,
   },
   loyaltyHeaderBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
+    justifyContent: 'center',
+    gap: 1,
+    backgroundColor: '#000000',
+    minHeight: 38,
+    paddingVertical: 7,
+    paddingHorizontal: 6,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '3px 3px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 2, height: 2 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 4,
+      },
+    }),
   },
   loyaltyHeaderBtnLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.1)',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '3px 3px 0 #00C853' },
+    }),
   },
   loyaltyHeaderBtnText: {
+    fontFamily: RETRO_FONTS.mono,
     color: '#00E676',
-    fontSize: 12,
+    fontSize: 9.5,
     fontWeight: '800',
+    letterSpacing: 0.2,
+    textTransform: 'uppercase',
   },
   loyaltyHeaderBtnTextLight: {
-    color: '#00874E',
+    color: '#008751',
   },
   checkInBtn: {
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 9,
     ...RETRO_UI.btnPrimary,
-    minHeight: 46,
-    paddingVertical: 13,
-    paddingHorizontal: 14,
+    width: '92%',
+    minHeight: 50,
+    minWidth: 320,
+    paddingVertical: 14,
+    paddingHorizontal: 36,
+    maxWidth: 360,
   },
   checkInBtnActive: {
     backgroundColor: '#0B110D',
@@ -1093,14 +1207,14 @@ const styles = StyleSheet.create({
   },
   // 3. Quotas
   quotasSection: {
-    marginBottom: 18,
+    marginBottom: 34,
   },
   // Divisão Visual
   profileSectionDivider: {
     height: 1,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    marginVertical: 4,
-    marginBottom: 20,
+    marginTop: 10,
+    marginBottom: 36,
     borderRadius: 1,
   },
   profileSectionDividerLight: {
@@ -1135,8 +1249,18 @@ const styles = StyleSheet.create({
   },
   settingsBtnLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#008751',
-    opacity: 0.96,
+    borderColor: '#00E676',
+    opacity: 1,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 5,
+      },
+    }),
   },
   settingsBtnLeft: {
     flexDirection: 'row',
@@ -1236,28 +1360,48 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-  // 5. Logout
+  // 5. Logout Retro-Ultra
   logoutBtn: {
     marginTop: 'auto',
     marginBottom: 4,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: 'rgba(255, 82, 82, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 82, 82, 0.3)',
-    borderRadius: 14,
-    paddingVertical: 11,
+    backgroundColor: '#000000',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 82, 82, 0.78)',
+    borderRadius: 4,
+    minHeight: 46,
+    minWidth: 236,
+    paddingVertical: 12,
+    paddingHorizontal: 36,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #FF5252' },
+      default: {
+        shadowColor: '#FF5252',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.9,
+        shadowRadius: 0,
+        elevation: 5,
+      },
+    }),
   },
   logoutBtnLight: {
-    backgroundColor: '#FFF2F2',
-    borderColor: 'rgba(255, 82, 82, 0.35)',
+    backgroundColor: '#FFF5F5',
+    borderColor: '#FF5252',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 rgba(255, 82, 82, 0.35)' },
+    }),
   },
   logoutBtnText: {
+    fontFamily: RETRO_FONTS.mono,
     color: '#FF5252',
-    fontSize: 12.5,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 1.1,
+    textTransform: 'uppercase',
   },
 
   // Utilizador não autenticado

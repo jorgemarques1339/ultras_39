@@ -221,24 +221,14 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
                 </Text>
               </View>
 
-              <Text
-                style={[styles.unreadInlineText, !isDark && styles.unreadTextLight]}
-                maxFontSizeMultiplier={1.15}
-              >
-                {unreadCount > 0
-                  ? `${unreadCount} ${unreadCount === 1 ? 'novo' : 'novos'}`
-                  : 'Ver todos'}
-              </Text>
-
-              {!isNarrowPhone && currentAlert.timeLabel ? (
+              {unreadCount > 0 && (
                 <Text
-                  style={[styles.timeText, !isDark && styles.timeTextLight]}
-                  numberOfLines={1}
+                  style={[styles.unreadInlineText, !isDark && styles.unreadTextLight]}
                   maxFontSizeMultiplier={1.15}
                 >
-                  {currentAlert.timeLabel}
+                  {`${unreadCount} ${unreadCount === 1 ? 'novo' : 'novos'}`}
                 </Text>
-              ) : null}
+              )}
             </View>
 
             <Text
@@ -348,16 +338,17 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0, 168, 89, 0.34)',
   },
   cardLight: {
-    borderColor: 'rgba(0, 135, 78, 0.2)',
+    borderColor: '#00E676',
     ...Platform.select({
       ios: {
-        shadowOpacity: 0.09,
+        shadowColor: '#00C853',
+        shadowOpacity: 0.8,
       },
       android: {
-        elevation: 3,
+        elevation: 4,
       },
       web: {
-        boxShadow: '0 6px 16px rgba(0, 40, 20, 0.09)',
+        boxShadow: '4px 4px 0 #00C853',
       },
     }),
   },

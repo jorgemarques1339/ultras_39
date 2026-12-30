@@ -299,11 +299,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   glassBarLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.96)',
-    borderColor: '#008751',
+    backgroundColor: 'rgba(255, 255, 255, 0.97)',
+    borderColor: '#00E676',
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.35), 0 12px 28px rgba(0, 0, 0, 0.12)',
+        boxShadow: '4px 4px 0 #00C853',
+      },
+      default: {
+        elevation: 14,
+        shadowColor: '#00C853',
+        shadowOffset: { width: 4, height: 4 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
       },
     }),
   },
@@ -316,7 +323,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 230, 118, 0.35)',
   },
   specularHighlightLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.25)',
+    backgroundColor: 'rgba(0, 230, 118, 0.45)',
   },
   activeIndicator: {
     position: 'absolute',
@@ -329,8 +336,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0, 230, 118, 0.45)',
   },
   activeIndicatorLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.10)',
-    borderColor: 'rgba(0, 135, 81, 0.35)',
+    backgroundColor: 'rgba(0, 230, 118, 0.16)',
+    borderColor: '#00E676',
   },
   navItem: {
     flex: 1,

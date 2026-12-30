@@ -1057,9 +1057,9 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0B110D',
+    backgroundColor: '#000000',
     borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.18)',
+    borderColor: 'rgba(0, 230, 118, 0.38)',
   },
   filterPillLight: {
     backgroundColor: '#F3F8F5',
@@ -1069,7 +1069,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#00E676',
     borderColor: '#031008',
     ...Platform.select({
-      web: { boxShadow: '3px 3px 0 #008751' },
+      web: { boxShadow: '3px 3px 0 #00C853' },
     }),
   },
   filterPillText: {
@@ -1136,9 +1136,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 4,
-    backgroundColor: '#0B110D',
+    backgroundColor: '#000000',
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    borderColor: 'rgba(0, 230, 118, 0.65)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1753,13 +1753,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(15, 31, 22, 0.08)',
   },
   clubGroupedCard: {
-    backgroundColor: '#0B110D',
+    backgroundColor: '#000000',
     borderRadius: 4,
     borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.16)',
+    borderColor: 'rgba(0, 230, 118, 0.55)',
     overflow: 'hidden',
     ...Platform.select({
-      web: { boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.4)' },
+      web: { boxShadow: '4px 4px 0 #00C853' },
     }),
   },
   clubGroupedCardLight: {
@@ -1800,9 +1800,9 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 4,
-    backgroundColor: '#0B110D',
+    backgroundColor: '#000000',
     borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.24)',
+    borderColor: 'rgba(0, 230, 118, 0.65)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1858,20 +1858,20 @@ const styles = StyleSheet.create({
   bentoCard: {
     padding: 13,
     borderRadius: 4,
-    backgroundColor: '#0B110D',
+    backgroundColor: '#000000',
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.48)',
+    borderColor: 'rgba(0, 230, 118, 0.72)',
     minHeight: 114,
     justifyContent: 'space-between',
     gap: 8,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #008751',
+        boxShadow: '4px 4px 0 #00C853',
       },
       default: {
-        shadowColor: '#008751',
+        shadowColor: '#00C853',
         shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.85,
+        shadowOpacity: 0.9,
         shadowRadius: 0,
         elevation: 6,
       },
@@ -1879,7 +1879,11 @@ const styles = StyleSheet.create({
   },
   bentoCardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#008751',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: { shadowColor: '#00C853' },
+    }),
   },
   bentoTopRow: {
     flexDirection: 'row',
@@ -1887,18 +1891,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   bentoIconWrap: {
-    width: 50,
-    height: 50,
+    width: 44,
+    height: 44,
     borderRadius: 4,
-    backgroundColor: 'rgba(0, 135, 81, 0.28)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.58)',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
   bentoIconWrapLight: {
-    backgroundColor: '#DFF4E8',
-    borderColor: '#008751',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
   },
   bentoCountPill: {
     paddingHorizontal: 9,
@@ -1944,20 +1947,20 @@ const styles = StyleSheet.create({
   },
   stadiumOuterCard: {
     marginTop: 26,
-    backgroundColor: '#0B110D',
+    backgroundColor: '#000000',
     borderRadius: 4,
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.42)',
+    borderColor: 'rgba(0, 230, 118, 0.65)',
     padding: 12,
     gap: 10,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #008751',
+        boxShadow: '4px 4px 0 #00C853',
       },
       default: {
-        shadowColor: '#008751',
+        shadowColor: '#00C853',
         shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.85,
+        shadowOpacity: 0.9,
         shadowRadius: 0,
         elevation: 6,
       },
@@ -1965,7 +1968,11 @@ const styles = StyleSheet.create({
   },
   stadiumOuterCardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#008751',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: { shadowColor: '#00C853' },
+    }),
   },
   stadiumOuterCardCompact: {
     marginTop: 16,

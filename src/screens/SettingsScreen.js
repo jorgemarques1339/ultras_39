@@ -544,8 +544,18 @@ const styles = StyleSheet.create({
   },
   settingsBtnLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#008751',
-    opacity: 0.96,
+    borderColor: '#00E676',
+    opacity: 1,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 5,
+      },
+    }),
   },
   settingsBtnLeft: {
     flexDirection: 'row',
@@ -626,8 +636,18 @@ const styles = StyleSheet.create({
   },
   settingCardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 81, 0.32)',
-    opacity: 0.96,
+    borderColor: '#00E676',
+    opacity: 1,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 5,
+      },
+    }),
   },
   settingCardActive: {
     borderColor: 'rgba(0, 230, 118, 0.72)',

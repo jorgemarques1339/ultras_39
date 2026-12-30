@@ -109,43 +109,46 @@ function TabelaModal({ visible, onClose, isDark = true }) {
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
         <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={onClose} />
-        <SwipeDownSheet onDismiss={onClose} isDark={isDark} style={[styles.card, !isDark && styles.cardLight]}>
+        <SwipeDownSheet onDismiss={onClose} isDark={isDark} showHandle={false} style={[styles.card, !isDark && styles.cardLight]}>
           <View style={[styles.header, !isDark && styles.headerLight]}>
-            <View style={styles.headerLeft}>
-              <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <RioAveTrophyIcon size={26} />
+            <View style={[styles.grabberPill, !isDark && styles.grabberPillLight]} />
+            <View style={styles.headerTopRow}>
+              <View style={styles.headerLeft}>
+                <View style={styles.headerIconBox}>
+                  <RioAveTrophyIcon size={26} />
+                </View>
+                <View>
+                  <Text style={[styles.title, !isDark && styles.textDark]} maxFontSizeMultiplier={1.25}>
+                    Tabela Classificativa
+                  </Text>
+                  <Text style={[styles.subtitle, !isDark && styles.subtitleLight]} maxFontSizeMultiplier={1.2}>
+                    Liga Portugal Betclic · 2026/2027
+                  </Text>
+                </View>
               </View>
-              <View>
-                <Text style={[styles.title, !isDark && styles.textDark]} maxFontSizeMultiplier={1.25}>
-                  Tabela Classificativa
-                </Text>
-                <Text style={[styles.subtitle, !isDark && styles.textMutedDark]} maxFontSizeMultiplier={1.2}>
-                  Liga Portugal Betclic · 2026/2027
-                </Text>
+              <View style={styles.headerRightActions}>
+                <TouchableOpacity
+                  onPress={() => loadStandings(true)}
+                  style={[styles.refreshBtn, !isDark && styles.refreshBtnLight]}
+                  activeOpacity={0.7}
+                  disabled={isLoading}
+                  accessibilityRole="button"
+                  accessibilityLabel="Atualizar classificação"
+                >
+                  <Animated.View style={[styles.spinIconWrap, { transform: [{ rotate: spin }] }]}>
+                    <RefreshCw size={14} color={isDark ? '#00E676' : '#008751'} />
+                  </Animated.View>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
+                  onPress={onClose}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Fechar tabela"
+                >
+                  <X size={18} color={isDark ? '#F2EFE6' : '#0F1F16'} />
+                </TouchableOpacity>
               </View>
-            </View>
-            <View style={styles.headerRightActions}>
-              <TouchableOpacity
-                onPress={() => loadStandings(true)}
-                style={[styles.refreshBtn, !isDark && styles.refreshBtnLight]}
-                activeOpacity={0.7}
-                disabled={isLoading}
-                accessibilityRole="button"
-                accessibilityLabel="Atualizar classificação"
-              >
-                <Animated.View style={[styles.spinIconWrap, { transform: [{ rotate: spin }] }]}>
-                  <RefreshCw size={14} color={isDark ? COLORS.primaryLight : '#00874E'} />
-                </Animated.View>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
-                onPress={onClose}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                accessibilityRole="button"
-                accessibilityLabel="Fechar tabela"
-              >
-                <X size={18} color={isDark ? COLORS.textMuted : '#5A6E63'} />
-              </TouchableOpacity>
             </View>
           </View>
 
@@ -298,23 +301,37 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F9F6',
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 18,
-    paddingTop: Platform.OS === 'ios' ? 54 : 20,
+    paddingTop: Platform.OS === 'ios' ? 54 : 14,
     ...Platform.select({
       web: {
-        paddingTop: 'max(20px, calc(env(safe-area-inset-top, 0px) + 12px))',
+        paddingTop: 'max(14px, calc(env(safe-area-inset-top, 0px) + 10px))',
       },
     }),
     paddingBottom: 14,
     backgroundColor: '#060907',
     borderBottomWidth: 2,
-    borderBottomColor: '#008751',
+    borderBottomColor: '#00E676',
   },
   headerLight: {
-    borderBottomColor: '#008751',
+    backgroundColor: '#FFFFFF',
+    borderBottomColor: '#00E676',
+  },
+  grabberPill: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    alignSelf: 'center',
+    marginBottom: 10,
+  },
+  grabberPillLight: {
+    backgroundColor: 'rgba(15, 31, 22, 0.18)',
+  },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   headerLeft: {
     flexDirection: 'row',
@@ -353,6 +370,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     marginTop: 1,
+  },
+  subtitleLight: {
+    color: '#008751',
   },
   headerRightActions: {
     flexDirection: 'row',

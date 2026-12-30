@@ -6,7 +6,7 @@ import ClubBadge from './ClubBadge';
 import { GROUP_EVENTS } from './EventosModal';
 import {
   RioAveTrophyIcon,
-  RioAveGalleryIcon,
+  RioAveMagazineIcon,
   RioAveEventsIcon,
 } from './QuickShortcutsIcons';
 import { triggerHaptic } from '../utils/haptics';
@@ -100,7 +100,7 @@ function QuickShortcutsSection({
         colors={
           isDark
             ? ['rgba(0, 0, 0, 0.96)', 'rgba(6, 12, 8, 0.98)']
-            : ['#EBF5EF', '#F6FBF8']
+            : ['#FFFFFF', '#ECFFF4']
         }
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -237,10 +237,10 @@ function QuickShortcutsSection({
                 onOpenGaleria();
               }}
               accessibilityRole="button"
-              accessibilityLabel="Abrir Galeria Grupo 39"
+              accessibilityLabel="Abrir Magazine Grupo 39"
             >
               <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
-                <RioAveGalleryIcon size={28} />
+                <RioAveMagazineIcon size={28} />
               </View>
               <View style={styles.textColCentered}>
                 <Text
@@ -248,7 +248,7 @@ function QuickShortcutsSection({
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.25}
                 >
-                  Galeria
+                  Magazine
                 </Text>
               </View>
             </Pressable>
@@ -265,12 +265,12 @@ function QuickShortcutsSection({
               accessibilityState={{ disabled: true }}
               accessibilityLabel={
                 isLoggedIn
-                  ? 'Galeria Grupo 39 (Em desenvolvimento)'
-                  : 'Galeria Grupo 39 (Requer Login)'
+                  ? 'Magazine Grupo 39 (Em construção)'
+                  : 'Magazine Grupo 39 (Requer Login)'
               }
             >
               <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
-                <RioAveGalleryIcon size={28} />
+                <RioAveMagazineIcon size={28} />
               </View>
               <View style={styles.textColCentered}>
                 <Text
@@ -278,7 +278,7 @@ function QuickShortcutsSection({
                   numberOfLines={1}
                   maxFontSizeMultiplier={1.25}
                 >
-                  Galeria
+                  Magazine
                 </Text>
               </View>
               <View style={[styles.lockBadge, !isDark && styles.lockBadgeLight]}>
@@ -435,17 +435,17 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0, 230, 118, 0.45)',
   },
   panelLight: {
-    borderColor: 'rgba(0, 135, 78, 0.16)',
+    borderColor: 'rgba(0, 230, 118, 0.58)',
     ...Platform.select({
       ios: {
-        shadowColor: '#003D1F',
-        shadowOpacity: 0.08,
+        shadowColor: '#00C853',
+        shadowOpacity: 0.14,
       },
       android: {
-        elevation: 2,
+        elevation: 3,
       },
       web: {
-        boxShadow: '0 6px 18px rgba(0, 61, 31, 0.07)',
+        boxShadow: '0 8px 22px rgba(0, 200, 83, 0.15)',
       },
     }),
   },
@@ -477,8 +477,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.6,
   },
   cardEventActiveLight: {
-    borderColor: '#00874E',
-    borderWidth: 1.6,
+    borderColor: '#00E676',
+    borderWidth: 1.8,
   },
   eventLivePill: {
     position: 'absolute',
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
     borderColor: '#031008',
   },
   eventLivePillLight: {
-    backgroundColor: '#008751',
+    backgroundColor: '#00E676',
     borderColor: '#031008',
   },
   eventLiveDot: {
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.7,
   },
   eventLiveTextLight: {
-    color: '#F2EFE6',
+    color: '#031008',
   },
   card: {
     flex: 1,
@@ -578,16 +578,16 @@ const styles = StyleSheet.create({
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#008751',
+    borderColor: '#00E676',
     opacity: 1,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.28)',
+        boxShadow: '4px 4px 0 #00C853',
       },
       default: {
-        shadowColor: '#008751',
+        shadowColor: '#00C853',
         shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.28,
+        shadowOpacity: 0.85,
         shadowRadius: 0,
         elevation: 5,
       },

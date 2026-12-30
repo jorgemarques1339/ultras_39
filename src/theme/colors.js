@@ -135,16 +135,16 @@ export const RETRO_UI = {
   cardLight: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 135, 81, 0.32)',
+    borderColor: '#00E676',
     borderRadius: 4,
     ...Platform.select({
-      web: { boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.22)' },
+      web: { boxShadow: '4px 4px 0 #00C853' },
       default: {
-        shadowColor: '#008751',
+        shadowColor: '#00C853',
         shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.25,
+        shadowOpacity: 0.85,
         shadowRadius: 0,
-        elevation: 3,
+        elevation: 4,
       },
     }),
   },
@@ -210,20 +210,20 @@ export const DARK_ICON_BOX = {
 };
 
 export const LIGHT_ICON_BOX = {
-  backgroundColor: '#008751',
+  backgroundColor: '#00E676',
   borderWidth: 2,
   borderColor: '#031008',
   borderRadius: 4,
   ...Platform.select({
     web: {
-      boxShadow: '3px 3px 0 rgba(0, 135, 81, 0.35)',
+      boxShadow: '3px 3px 0 #00C853',
     },
     default: {
-      shadowColor: '#008751',
+      shadowColor: '#00C853',
       shadowOffset: { width: 3, height: 3 },
-      shadowOpacity: 0.35,
+      shadowOpacity: 0.85,
       shadowRadius: 0,
-      elevation: 3,
+      elevation: 4,
     },
   }),
 };

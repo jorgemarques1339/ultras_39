@@ -42,7 +42,7 @@ import JogosModal from '../components/JogosModal';
 import MatchStatsModal from '../components/MatchStatsModal';
 import DeslocacaoModal from '../components/DeslocacaoModal';
 import PlantelModal from '../components/PlantelModal';
-import GaleriaModal, { prefetchGalleryPhotos } from '../components/GaleriaModal';
+import MagazineModal from '../components/MagazineModal';
 import EventosModal, { prefetchEventImages } from '../components/EventosModal';
 import QuickShortcutsSection from '../components/QuickShortcutsSection';
 import ImportantAlertsBanner from '../components/ImportantAlertsBanner';
@@ -92,7 +92,6 @@ function HomeScreen({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      prefetchGalleryPhotos();
       prefetchEventImages();
     }, 1200);
     return () => clearTimeout(timer);
@@ -535,7 +534,7 @@ function HomeScreen({
       )}
 
       {galeriaModalVisible && (
-        <GaleriaModal
+        <MagazineModal
           visible={galeriaModalVisible}
           onClose={() => setGaleriaModalVisible(false)}
           isDark={isDark}

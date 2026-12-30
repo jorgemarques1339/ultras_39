@@ -147,7 +147,11 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   cardLight: {
-    borderColor: 'rgba(0, 135, 78, 0.35)',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '5px 5px 0 #00C853' },
+      default: { shadowColor: '#00C853' },
+    }),
   },
   glowOrb: {
     position: 'absolute',

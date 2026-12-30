@@ -87,6 +87,44 @@ export function RioAveGalleryIcon({ size = 22 }) {
   );
 }
 
+export function RioAveMagazineIcon({ size = 22 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+      {/* Página principal do jornal */}
+      <Rect
+        x="10"
+        y="12"
+        width="38"
+        height="42"
+        rx="4"
+        fill="#FFFFFF"
+        stroke="#008751"
+        strokeWidth="2.6"
+      />
+      {/* Aba lateral dobrada */}
+      <Path
+        d="M48 20 H53 C54.7 20, 56 21.3, 56 23 V48 C56 51.3, 53.3 54, 50 54 H48 V20 Z"
+        fill="#E6F7EE"
+        stroke="#008751"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+      {/* Cabeçalho verde do jornal */}
+      <Rect x="14" y="16" width="30" height="7" rx="1.5" fill="#008751" />
+      <Circle cx="18" cy="19.5" r="1.4" fill="#FACC15" />
+      <Line x1="22" y1="19.5" x2="40" y2="19.5" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Foto de destaque da notícia */}
+      <Rect x="14" y="27" width="14" height="12" rx="2" fill="#00B368" stroke="#005D35" strokeWidth="1.6" />
+      {/* Linhas de texto do jornal */}
+      <Line x1="32" y1="28.5" x2="44" y2="28.5" stroke="#008751" strokeWidth="2.4" strokeLinecap="round" />
+      <Line x1="32" y1="33.5" x2="44" y2="33.5" stroke="#008751" strokeWidth="2.4" strokeLinecap="round" />
+      <Line x1="32" y1="38.5" x2="41" y2="38.5" stroke="#008751" strokeWidth="2.4" strokeLinecap="round" />
+      <Line x1="14" y1="44" x2="44" y2="44" stroke="#008751" strokeWidth="2.4" strokeLinecap="round" />
+      <Line x1="14" y1="49" x2="36" y2="49" stroke="#008751" strokeWidth="2.4" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 export function RioAveEventsIcon({ size = 22 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">
