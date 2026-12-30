@@ -8,6 +8,7 @@ import {
   Platform,
   Image,
   Alert,
+  useWindowDimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
@@ -43,6 +44,8 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
   onOpenWalletPass,
   isDark = true,
 }) {
+  const { width } = useWindowDimensions();
+  const isCompactPhone = width < 380;
   const [tiltAngle, setTiltAngle] = useState({ x: 0, y: 0 });
   const [avatarError, setAvatarError] = useState(false);
 
@@ -76,12 +79,12 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
         colors={['#2E7358', '#1A4E3A', '#0D2D20']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={styles.cardGradientInner}
+        style={[styles.cardGradientInner, isCompactPhone && styles.cardGradientInnerCompact]}
       >
         {/* Marca de água do emblema da claque no fundo (estilo cartão Rio Ave FC) */}
         <Image
           source={require('../../assets/logo_39.png')}
-          style={styles.cardWatermarkLogo}
+          style={[styles.cardWatermarkLogo, isCompactPhone && styles.cardWatermarkLogoCompact]}
           resizeMode="contain"
         />
 
@@ -91,11 +94,17 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
             <View style={styles.rioAveLogoRow}>
               <Image
                 source={require('../../assets/logo_39.png')}
-                style={styles.rioAveEmblem}
+                style={[styles.rioAveEmblem, isCompactPhone && styles.rioAveEmblemCompact]}
                 resizeMode="contain"
               />
               <View style={styles.rioAveTitleWrap}>
-                <Text style={styles.rioAveBrandTitle} numberOfLines={1}>
+                <Text
+                  style={[styles.rioAveBrandTitle, isCompactPhone && styles.rioAveBrandTitleCompact]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.82}
+                  maxFontSizeMultiplier={1.15}
+                >
                   GRUPO 39
                 </Text>
               </View>
@@ -107,17 +116,19 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
                   style={styles.cardEditBtn}
                   onPress={onEditProfile}
                   activeOpacity={0.8}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
                   <Edit3 size={10} color="#FFFFFF" />
-                  <Text style={styles.cardEditBtnText}>Editar</Text>
+                  <Text style={styles.cardEditBtnText} maxFontSizeMultiplier={1.15}>
+                    Editar
+                  </Text>
                 </TouchableOpacity>
               </View>
             )}
           </View>
 
           {/* Caixa branca quadrada com cantos arredondados para a foto (direita) */}
-          <View style={styles.rioAvePhotoBox}>
+          <View style={[styles.rioAvePhotoBox, isCompactPhone && styles.rioAvePhotoBoxCompact]}>
             {user?.avatar && !avatarError ? (
               <Image
                 source={{ uri: user.avatar }}
@@ -127,7 +138,7 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
             ) : (
               <Image
                 source={require('../../assets/logo_39.png')}
-                style={styles.rioAvePhotoFallback}
+                style={[styles.rioAvePhotoFallback, isCompactPhone && styles.rioAvePhotoFallbackCompact]}
                 resizeMode="contain"
               />
             )}
@@ -135,18 +146,28 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
         </View>
 
         {/* 3 Faixas brancas horizontais com os dados oficiais (inspiradas nas 3 barras do cartão Rio Ave) */}
-        <View style={styles.rioAveStripsCol}>
+        <View style={[styles.rioAveStripsCol, isCompactPhone && styles.rioAveStripsColCompact]}>
           <View style={styles.rioAveWhiteStrip}>
-            <Text style={styles.rioAveStripLabel}>N.º SÓCIO</Text>
-            <Text style={styles.rioAveStripValue}>#{user?.memberNumber || '039'}</Text>
+            <Text style={styles.rioAveStripLabel} numberOfLines={1} maxFontSizeMultiplier={1.15}>
+              N.º SÓCIO
+            </Text>
+            <Text style={styles.rioAveStripValue} numberOfLines={1} maxFontSizeMultiplier={1.15}>
+              #{user?.memberNumber || '039'}
+            </Text>
           </View>
           <View style={styles.rioAveWhiteStrip}>
-            <Text style={styles.rioAveStripLabel}>ÉPOCA</Text>
-            <Text style={styles.rioAveStripValue}>2026 / 2027</Text>
+            <Text style={styles.rioAveStripLabel} numberOfLines={1} maxFontSizeMultiplier={1.15}>
+              ÉPOCA
+            </Text>
+            <Text style={styles.rioAveStripValue} numberOfLines={1} maxFontSizeMultiplier={1.15}>
+              2026 / 2027
+            </Text>
           </View>
           <View style={styles.rioAveWhiteStrip}>
-            <Text style={styles.rioAveStripLabel}>VALIDADE</Text>
-            <Text style={styles.rioAveStripValue}>
+            <Text style={styles.rioAveStripLabel} numberOfLines={1} maxFontSizeMultiplier={1.15}>
+              VALIDADE
+            </Text>
+            <Text style={styles.rioAveStripValue} numberOfLines={1} maxFontSizeMultiplier={1.15}>
               {formatValidadeDate(user?.validade || user?.pagamento)}
             </Text>
           </View>
@@ -155,7 +176,11 @@ const HolographicMemberCard = memo(function HolographicMemberCard({
         {/* Barra branca longa inferior: Nome do Sócio + Estado da Quota Anual */}
         <View style={styles.rioAveBottomBar}>
           <View style={styles.rioAveNamePill}>
-            <Text style={styles.rioAveNameText} numberOfLines={1}>
+            <Text
+              style={[styles.rioAveNameText, isCompactPhone && styles.rioAveNameTextCompact]}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.15}
+            >
               {user?.name || 'Sócio Grupo 39'}
             </Text>
           </View>
@@ -355,7 +380,7 @@ function ProfileScreen({
                     <Text
                       style={[styles.settingsBtnTitle, !isDark && styles.textDark]}
                     >
-                      Pagamento de Quotas
+                      Histórico de Quotas
                     </Text>
                     <View style={styles.settingsConfigBadge}>
                       <Text style={styles.settingsConfigBadgeText}>
@@ -363,14 +388,6 @@ function ProfileScreen({
                       </Text>
                     </View>
                   </View>
-                  <Text
-                    style={[
-                      styles.settingsBtnSubtitle,
-                      !isDark && styles.textMutedDark,
-                    ]}
-                  >
-                    Histórico de quotas anuais e comprovativos
-                  </Text>
                 </View>
               </View>
               <ChevronRight
@@ -596,6 +613,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   holographicCard: {
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
     borderRadius: 10,
     borderWidth: 2,
     borderColor: '#00E676',
@@ -636,13 +656,23 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     gap: 12,
   },
+  cardGradientInnerCompact: {
+    padding: 12,
+    gap: 10,
+  },
   cardWatermarkLogo: {
     position: 'absolute',
     width: 195,
     height: 195,
-    left: 22,
+    left: 4,
     top: 12,
     opacity: 0.13,
+  },
+  cardWatermarkLogoCompact: {
+    width: 168,
+    height: 168,
+    left: 0,
+    top: 14,
   },
   rioAveTopRow: {
     flexDirection: 'row',
@@ -653,6 +683,7 @@ const styles = StyleSheet.create({
   },
   rioAveBrandCol: {
     flex: 1,
+    minWidth: 0,
     gap: 10,
   },
   rioAveLogoRow: {
@@ -663,9 +694,15 @@ const styles = StyleSheet.create({
   rioAveEmblem: {
     width: 40,
     height: 40,
+    flexShrink: 0,
+  },
+  rioAveEmblemCompact: {
+    width: 34,
+    height: 34,
   },
   rioAveTitleWrap: {
     flex: 1,
+    minWidth: 0,
   },
   rioAveBrandTitle: {
     fontFamily: RETRO_FONTS.display,
@@ -677,6 +714,11 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: { textShadow: '2px 2px 0 rgba(0, 0, 0, 0.35)' },
     }),
+  },
+  rioAveBrandTitleCompact: {
+    fontSize: 20,
+    lineHeight: 22,
+    letterSpacing: 0.8,
   },
   rioAveBrandSub: {
     fontFamily: RETRO_FONTS.mono,
@@ -721,9 +763,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
     ...Platform.select({
       web: { boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)' },
     }),
+  },
+  rioAvePhotoBoxCompact: {
+    width: 64,
+    height: 64,
+    borderRadius: 10,
   },
   rioAvePhotoImg: {
     width: '100%',
@@ -733,12 +781,21 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
   },
+  rioAvePhotoFallbackCompact: {
+    width: 44,
+    height: 44,
+  },
   rioAveStripsCol: {
     alignSelf: 'flex-end',
     width: '44%',
     minWidth: 146,
     gap: 6,
     zIndex: 1,
+  },
+  rioAveStripsColCompact: {
+    width: '48%',
+    minWidth: 136,
+    gap: 5,
   },
   rioAveWhiteStrip: {
     flexDirection: 'row',
@@ -771,6 +828,7 @@ const styles = StyleSheet.create({
   },
   rioAveNamePill: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: '#FFFFFF',
     borderRadius: 6,
     paddingVertical: 4,
@@ -787,13 +845,18 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     textAlign: 'center',
   },
+  rioAveNameTextCompact: {
+    fontSize: 12.5,
+    lineHeight: 15,
+  },
   cardEditBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    minHeight: 28,
     backgroundColor: 'rgba(6, 18, 12, 0.55)',
-    paddingVertical: 3.5,
-    paddingHorizontal: 8,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
     borderRadius: 4,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.35)',
@@ -1243,8 +1306,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: 'rgba(0, 230, 118, 0.72)',
     borderRadius: 4,
-    paddingVertical: 14,
-    paddingHorizontal: 15,
+    paddingVertical: 9,
+    paddingHorizontal: 14,
     opacity: 1,
     ...Platform.select({
       web: {

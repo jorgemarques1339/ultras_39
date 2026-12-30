@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   },
   tickerBar: {
     width: '100%',
-    height: 44,
+    height: 52,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 6,
@@ -266,8 +266,8 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     borderWidth: 1,
     borderColor: 'rgba(0, 135, 81, 0.5)',
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
     flexShrink: 0,
   },
   leadPillLight: {
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   marqueeText: {
     fontFamily: RETRO_FONTS.mono,
     color: '#060907',
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
