@@ -121,8 +121,8 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     borderRadius: 4,
-    borderWidth: 2.5,
-    borderColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#4D6156',
     padding: 15,
     gap: 12,
     marginTop: 14,
@@ -147,7 +147,8 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   cardLight: {
-    borderColor: '#000000',
+    borderColor: '#BCC7C0',
+    borderWidth: 2,
     ...Platform.select({
       web: { boxShadow: '4px 4px 0 #008751' },
       default: { shadowColor: '#008751' },

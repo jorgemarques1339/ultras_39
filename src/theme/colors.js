@@ -118,8 +118,8 @@ export const RETRO_UI = {
   },
   cardDark: {
     backgroundColor: '#000000',
-    borderWidth: 2.5,
-    borderColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#4D6156',
     borderRadius: 4,
     ...Platform.select({
       web: { boxShadow: '4px 4px 0 #008751' },
@@ -134,8 +134,8 @@ export const RETRO_UI = {
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
-    borderWidth: 2.5,
-    borderColor: '#000000',
+    borderWidth: 2,
+    borderColor: '#BCC7C0',
     borderRadius: 4,
     ...Platform.select({
       web: { boxShadow: '4px 4px 0 #008751' },

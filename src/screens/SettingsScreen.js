@@ -523,8 +523,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#000000',
-    borderWidth: 2.5,
-    borderColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#4D6156',
     borderRadius: 4,
     paddingVertical: 14,
     paddingHorizontal: 14,
@@ -544,7 +544,8 @@ const styles = StyleSheet.create({
   },
   settingsBtnLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#000000',
+    borderColor: '#BCC7C0',
+    borderWidth: 2,
     opacity: 1,
     ...Platform.select({
       web: { boxShadow: '4px 4px 0 #008751' },
@@ -617,8 +618,8 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 4,
     backgroundColor: '#000000',
-    borderWidth: 2.5,
-    borderColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#4D6156',
     gap: 12,
     opacity: 1,
     ...Platform.select({
@@ -636,7 +637,8 @@ const styles = StyleSheet.create({
   },
   settingCardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#000000',
+    borderColor: '#BCC7C0',
+    borderWidth: 2,
     opacity: 1,
     ...Platform.select({
       web: { boxShadow: '4px 4px 0 #008751' },
@@ -650,7 +652,6 @@ const styles = StyleSheet.create({
     }),
   },
   settingCardActive: {
-    borderColor: '#FFFFFF',
     ...Platform.select({
       web: {
         boxShadow: '4px 4px 0 #008751',

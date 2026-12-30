@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: '#000000',
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: '#4D6156',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -144,7 +144,8 @@ const styles = StyleSheet.create({
   },
   bellBtnLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#000000',
+    borderColor: '#BCC7C0',
+    borderWidth: 2,
     ...Platform.select({
       web: {
         boxShadow: '3px 3px 0 #008751',

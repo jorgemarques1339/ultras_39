@@ -473,12 +473,12 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   cardEventActiveDark: {
-    borderColor: '#FFFFFF',
-    borderWidth: 2.5,
+    borderColor: '#4D6156',
+    borderWidth: 2,
   },
   cardEventActiveLight: {
-    borderColor: '#000000',
-    borderWidth: 2.5,
+    borderColor: '#BCC7C0',
+    borderWidth: 2,
   },
   eventLivePill: {
     position: 'absolute',
@@ -522,8 +522,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     gap: 10,
     backgroundColor: '#000000',
-    borderWidth: 2.5,
-    borderColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#4D6156',
     borderRadius: 4,
     paddingHorizontal: 12,
     paddingVertical: 12,
@@ -578,7 +578,8 @@ const styles = StyleSheet.create({
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#000000',
+    borderColor: '#BCC7C0',
+    borderWidth: 2,
     opacity: 1,
     ...Platform.select({
       web: {

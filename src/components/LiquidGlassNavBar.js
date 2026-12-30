@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: '#4D6156',
     backgroundColor: '#000000',
     height: 60,
     position: 'relative',
@@ -300,7 +300,8 @@ const styles = StyleSheet.create({
   },
   glassBarLight: {
     backgroundColor: 'rgba(255, 255, 255, 0.97)',
-    borderColor: '#000000',
+    borderColor: '#BCC7C0',
+    borderWidth: 2,
     ...Platform.select({
       web: {
         boxShadow: '4px 4px 0 #008751',
@@ -320,10 +321,10 @@ const styles = StyleSheet.create({
     left: 14,
     right: 14,
     height: 1.5,
-    backgroundColor: 'rgba(0, 230, 118, 0.35)',
+    backgroundColor: 'transparent',
   },
   specularHighlightLight: {
-    backgroundColor: 'rgba(0, 230, 118, 0.45)',
+    backgroundColor: 'transparent',
   },
   activeIndicator: {
     position: 'absolute',

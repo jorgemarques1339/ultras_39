@@ -1859,8 +1859,8 @@ const styles = StyleSheet.create({
     padding: 13,
     borderRadius: 4,
     backgroundColor: '#000000',
-    borderWidth: 2.5,
-    borderColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#4D6156',
     minHeight: 114,
     justifyContent: 'space-between',
     gap: 8,
@@ -1879,7 +1879,8 @@ const styles = StyleSheet.create({
   },
   bentoCardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#000000',
+    borderColor: '#BCC7C0',
+    borderWidth: 2,
     ...Platform.select({
       web: { boxShadow: '4px 4px 0 #008751' },
       default: { shadowColor: '#008751' },
@@ -1949,8 +1950,8 @@ const styles = StyleSheet.create({
     marginTop: 26,
     backgroundColor: '#000000',
     borderRadius: 4,
-    borderWidth: 2.5,
-    borderColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#4D6156',
     padding: 12,
     gap: 10,
     ...Platform.select({
@@ -1968,7 +1969,8 @@ const styles = StyleSheet.create({
   },
   stadiumOuterCardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#000000',
+    borderColor: '#BCC7C0',
+    borderWidth: 2,
     ...Platform.select({
       web: { boxShadow: '4px 4px 0 #008751' },
       default: { shadowColor: '#008751' },

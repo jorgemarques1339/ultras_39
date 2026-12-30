@@ -2830,8 +2830,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 4,
     backgroundColor: '#000000',
-    borderWidth: 2.5,
-    borderColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#4D6156',
     ...Platform.select({
       web: {
         boxShadow: '4px 4px 0 #008751',
@@ -2847,7 +2847,8 @@ const styles = StyleSheet.create({
   },
   publicChantsBannerLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#000000',
+    borderColor: '#BCC7C0',
+    borderWidth: 2,
     ...Platform.select({
       web: {
         boxShadow: '4px 4px 0 #008751',
