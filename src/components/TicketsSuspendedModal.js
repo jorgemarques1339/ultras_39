@@ -5,10 +5,13 @@ import {
   Modal,
   StyleSheet,
   TouchableOpacity,
+  ScrollView,
   Platform,
 } from 'react-native';
 import { Store, AlertCircle, MapPin, X } from 'lucide-react-native';
-import { DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import SwipeDownSheet from './SwipeDownSheet';
+import { triggerHaptic } from '../utils/haptics';
+import { RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
 function TicketsSuspendedModal({ visible, onClose, isDark = true, mode = 'deslocacao' }) {
   if (!visible) return null;
@@ -19,168 +22,263 @@ function TicketsSuspendedModal({ visible, onClose, isDark = true, mode = 'desloc
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
-        <TouchableOpacity
-          style={StyleSheet.absoluteFillObject}
-          activeOpacity={1}
-          onPress={onClose}
-        />
-        <View style={[styles.card, !isDark && styles.cardLight]}>
-          <View style={[styles.header, !isDark && styles.headerLight]}>
-            <View style={styles.headerLeft}>
-              <View style={[styles.iconBox, !isDark && styles.iconBoxLight]}>
-                <Store size={19} color="#FFFFFF" />
+      <View style={[styles.backdrop, !isDark && styles.backdropLight]}>
+        <SwipeDownSheet
+          onDismiss={onClose}
+          isDark={isDark}
+          showHandle={false}
+          style={[styles.sheet, isDark ? styles.sheetDark : styles.sheetLight]}
+        >
+          {/* Cabeçalho Retro-Ultra Padronizado */}
+          <View style={[styles.glassHeader, !isDark && styles.glassHeaderLight]}>
+            <View style={[styles.grabberPill, !isDark && styles.grabberPillLight]} />
+            <View style={styles.headerTopRow}>
+              <View style={styles.headerTitleGroup}>
+                <View style={styles.headerIconWrap}>
+                  <Store size={24} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.3} />
+                </View>
+                <View style={styles.headerTitleCol}>
+                  <Text style={[styles.eyebrow, !isDark && styles.eyebrowLight]} numberOfLines={1}>
+                    {isBigThree
+                      ? 'VENDA NÃO DISPONÍVEL NA APP'
+                      : 'MARCAÇÃO TEMPORARIAMENTE SUSPENSA'}
+                  </Text>
+                  <Text style={[styles.largeTitle, !isDark && styles.largeTitleLight]} numberOfLines={1}>
+                    {isBigThree ? 'Bilhetes & Deslocações' : 'Deslocações'}
+                  </Text>
+                </View>
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.title, !isDark && styles.textDark]}>
-                  {isBigThree ? 'Bilhetes & Deslocações' : 'Deslocações'}
-                </Text>
-                <Text style={[styles.sub, !isDark && styles.textMutedDark]}>
+
+              <TouchableOpacity
+                onPress={() => {
+                  triggerHaptic('light');
+                  onClose();
+                }}
+                style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
+                activeOpacity={0.75}
+                accessibilityLabel="Fechar"
+              >
+                <X size={18} color={isDark ? '#F2EFE6' : '#0F1F16'} strokeWidth={2.4} />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <ScrollView
+            style={styles.scrollBody}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.innerCol}>
+              <View style={[styles.alertBox, !isDark && styles.alertBoxLight]}>
+                <View style={[styles.alertIconWrap, !isDark && styles.alertIconWrapLight]}>
+                  <AlertCircle size={20} color={isDark ? '#D4AF37' : '#B45309'} strokeWidth={2.3} />
+                </View>
+                <Text style={[styles.message, !isDark && styles.textDark]}>
                   {isBigThree
-                    ? 'Venda não disponível na aplicação'
-                    : 'Marcação na app temporariamente suspensa'}
+                    ? 'Os jogos frente ao Sporting CP, FC Porto e SL Benfica (em casa ou fora) não podem ser vendidos pela aplicação. Dirige-te à Loja do Rio Ave FC para dares o teu nome e efetuares o pagamento na loja.'
+                    : 'De momento, a marcação de deslocações pela aplicação está suspensa. Para garantires o teu lugar, dirige-te à Loja do Rio Ave FC para dares o teu nome e efetuares o pagamento diretamente na loja.'}
                 </Text>
               </View>
-            </View>
-            <TouchableOpacity
-              onPress={onClose}
-              style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
-              activeOpacity={0.7}
-            >
-              <X size={16} color={isDark ? '#A0B4AA' : '#5A6E63'} />
-            </TouchableOpacity>
-          </View>
 
-          <View style={styles.body}>
-            <View style={[styles.alertBox, !isDark && styles.alertBoxLight]}>
-              <AlertCircle size={18} color={isDark ? '#FFB74D' : '#D97706'} />
-              <Text style={[styles.message, !isDark && styles.textDark]}>
-                {isBigThree
-                  ? 'Os jogos frente ao Sporting CP, FC Porto e SL Benfica (em casa ou fora) não podem ser vendidos pela aplicação. Dirige-te à Loja do Rio Ave FC para dares o teu nome e efetuares o pagamento na loja.'
-                  : 'De momento, a marcação de deslocações pela aplicação está suspensa. Para garantires o teu lugar, dirige-te à Loja do Rio Ave FC para dares o teu nome e efetuares o pagamento diretamente na loja.'}
-              </Text>
-            </View>
+              <View style={[styles.storeRow, !isDark && styles.storeRowLight]}>
+                <MapPin size={16} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.3} />
+                <Text style={[styles.storeText, !isDark && styles.textDark]}>
+                  Loja Oficial do Rio Ave FC · Estádio dos Arcos
+                </Text>
+              </View>
 
-            <View style={[styles.storeRow, !isDark && styles.storeRowLight]}>
-              <MapPin size={15} color={isDark ? '#00E676' : '#00874E'} />
-              <Text style={[styles.storeText, !isDark && styles.textDark]}>
-                Loja Oficial do Rio Ave FC · Estádio dos Arcos
-              </Text>
+              <TouchableOpacity
+                style={styles.doneBtn}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onClose();
+                }}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.doneBtnText}>Entendido</Text>
+              </TouchableOpacity>
             </View>
-
-            <TouchableOpacity
-              style={styles.doneBtn}
-              onPress={onClose}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.doneBtnText}>Entendido</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+          </ScrollView>
+        </SwipeDownSheet>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.78)',
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
     justifyContent: 'flex-end',
-    ...Platform.select({
-      web: {
-        backdropFilter: 'blur(10px)',
-      },
-    }),
   },
-  card: {
-    backgroundColor: '#0D1410',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.3)',
+  backdropLight: {
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+  },
+  sheet: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
     overflow: 'hidden',
   },
-  cardLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
+  sheetDark: {
+    backgroundColor: '#060907',
   },
-  header: {
+  sheetLight: {
+    backgroundColor: '#F5F9F6',
+  },
+  glassHeader: {
+    paddingTop: Platform.OS === 'ios' ? 54 : 16,
+    ...Platform.select({
+      web: {
+        paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 10px))',
+      },
+    }),
+    paddingBottom: 15,
+    paddingHorizontal: 18,
+    backgroundColor: '#060907',
+    borderBottomWidth: 2,
+    borderBottomColor: '#00E676',
+  },
+  glassHeaderLight: {
+    backgroundColor: '#FFFFFF',
+    borderBottomColor: '#00E676',
+  },
+  grabberPill: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    alignSelf: 'center',
+    marginBottom: 10,
+  },
+  grabberPillLight: {
+    backgroundColor: 'rgba(15, 31, 22, 0.18)',
+  },
+  headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    gap: 12,
   },
-  headerLight: {
-    borderBottomColor: 'rgba(0, 135, 78, 0.12)',
-  },
-  headerLeft: {
+  headerTitleGroup: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     flex: 1,
   },
-  iconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+  headerIconWrap: {
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    ...DARK_ICON_BOX,
   },
-  iconBoxLight: {
-    ...LIGHT_ICON_BOX,
+  headerTitleCol: {
+    flex: 1,
   },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 15.5,
+  eyebrow: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
+    fontSize: 9.5,
     fontWeight: '800',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+    marginBottom: 1,
   },
-  sub: {
-    color: '#8FA89B',
-    fontSize: 11.5,
-    fontWeight: '600',
-    marginTop: 1,
+  eyebrowLight: {
+    color: '#008751',
+  },
+  largeTitle: {
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 21,
+    fontWeight: '400',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+    ...Platform.select({
+      web: { textShadow: '2px 2px 0 #008751' },
+    }),
+  },
+  largeTitleLight: {
+    color: '#0F1F16',
+    ...Platform.select({
+      web: { textShadow: '2px 2px 0 rgba(0, 200, 83, 0.28)' },
+    }),
   },
   closeBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    width: 36,
+    height: 36,
+    borderRadius: 4,
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.5)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeBtnLight: {
-    backgroundColor: '#EDF5F0',
+    backgroundColor: '#F3F8F5',
+    borderColor: '#00E676',
   },
-  body: {
+  scrollBody: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
     padding: 18,
-    paddingBottom: 28,
-    gap: 12,
+  },
+  innerCol: {
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
+    gap: 14,
   },
   alertBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
-    backgroundColor: 'rgba(255, 183, 77, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 183, 77, 0.28)',
-    borderRadius: 14,
-    padding: 14,
+    gap: 12,
+    backgroundColor: '#000000',
+    borderWidth: 1.5,
+    borderColor: 'rgba(212, 175, 55, 0.72)',
+    borderRadius: 4,
+    padding: 16,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #D4AF37' },
+      default: {
+        shadowColor: '#D4AF37',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 5,
+      },
+    }),
   },
   alertBoxLight: {
     backgroundColor: '#FFFBEB',
-    borderColor: 'rgba(217, 119, 6, 0.25)',
+    borderColor: '#D97706',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 rgba(217, 119, 6, 0.35)' },
+    }),
+  },
+  alertIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 2,
+    backgroundColor: 'rgba(212, 175, 55, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  alertIconWrapLight: {
+    backgroundColor: '#FEF3C7',
+    borderColor: 'rgba(217, 119, 6, 0.45)',
   },
   message: {
     flex: 1,
-    color: '#FFFFFF',
+    color: '#F2EFE6',
     fontSize: 13.5,
     lineHeight: 20,
     fontWeight: '600',
@@ -188,42 +286,52 @@ const styles = StyleSheet.create({
   storeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#121E18',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 12,
-    paddingVertical: 11,
-    paddingHorizontal: 13,
+    gap: 10,
+    backgroundColor: '#000000',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.65)',
+    borderRadius: 4,
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 5,
+      },
+    }),
   },
   storeRowLight: {
-    backgroundColor: '#F3F8F5',
-    borderColor: 'rgba(0, 135, 78, 0.16)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+    }),
   },
   storeText: {
     flex: 1,
-    color: '#FFFFFF',
-    fontSize: 12.5,
-    fontWeight: '700',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#F2EFE6',
+    fontSize: 11.5,
+    fontWeight: '800',
+    letterSpacing: 0.4,
   },
   doneBtn: {
-    backgroundColor: '#00874E',
-    paddingVertical: 13,
-    borderRadius: 14,
+    ...RETRO_UI.btnPrimary,
+    paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 2,
+    marginTop: 4,
   },
   doneBtnText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '800',
+    ...RETRO_UI.btnPrimaryText,
+    fontSize: 12.5,
   },
   textDark: {
-    color: '#0E1712',
-  },
-  textMutedDark: {
-    color: '#5A6E63',
+    color: '#0F1F16',
   },
 });
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import {
   View,
   Text,
@@ -8,49 +8,19 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
-import {
-  X,
-  Award,
-  ShieldCheck,
-  CheckCircle2,
-  Nfc,
-  Bus,
-  Flame,
-  ChevronRight,
-  Sparkles,
-  MapPin,
-  Calendar,
-} from 'lucide-react-native';
-import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import { X, Award, Nfc, CheckCircle2, ChevronRight } from 'lucide-react-native';
+import SwipeDownSheet from './SwipeDownSheet';
+import { triggerHaptic } from '../utils/haptics';
+import { RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
-export default function FidelidadeModal({
+function FidelidadeModal({
   visible,
   onClose,
   hasCheckedIn = false,
-  achievements = [],
   isDark = true,
   onOpenNfcCheckIn,
 }) {
-  const totalPresencas = hasCheckedIn ? 15 : 14;
-  const presencasCasa = hasCheckedIn ? 13 : 12;
-  const presencasFora = 2;
-  const nextMilestone = 16;
-  const progressPct = Math.min(100, Math.round((totalPresencas / nextMilestone) * 100));
-
-  const renderIcon = (iconName, isUnlocked) => {
-    const iconColor = isUnlocked ? (isDark ? COLORS.gold : '#00874E') : (isDark ? COLORS.textMuted : '#8FA89B');
-    switch (iconName) {
-      case 'Bus':
-        return <Bus size={18} color={iconColor} />;
-      case 'Award':
-        return <Award size={18} color={iconColor} />;
-      case 'Flame':
-        return <Flame size={18} color={iconColor} />;
-      case 'ShieldCheck':
-      default:
-        return <ShieldCheck size={18} color={iconColor} />;
-    }
-  };
+  if (!visible) return null;
 
   return (
     <Modal
@@ -59,759 +29,369 @@ export default function FidelidadeModal({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={styles.modalOverlay}>
-        <View style={[styles.modalCard, !isDark && styles.modalCardLight]}>
-          {/* Header */}
-          <View style={[styles.headerRow, !isDark && styles.headerRowLight]}>
-            <View style={styles.headerLeft}>
-              <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <Award size={20} color="#FFFFFF" />
+      <View style={[styles.backdrop, !isDark && styles.backdropLight]}>
+        <SwipeDownSheet
+          onDismiss={onClose}
+          isDark={isDark}
+          showHandle={false}
+          style={[styles.sheet, isDark ? styles.sheetDark : styles.sheetLight]}
+        >
+          {/* Cabeçalho Retro-Ultra Padronizado */}
+          <View style={[styles.glassHeader, !isDark && styles.glassHeaderLight]}>
+            <View style={[styles.grabberPill, !isDark && styles.grabberPillLight]} />
+            <View style={styles.headerTopRow}>
+              <View style={styles.headerTitleGroup}>
+                <View style={styles.headerIconWrap}>
+                  <Award size={26} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.3} />
+                </View>
+                <View style={styles.headerTitleCol}>
+                  <Text style={[styles.eyebrow, !isDark && styles.eyebrowLight]} numberOfLines={1}>
+                    GRUPO 39 · REGISTO OFICIAL
+                  </Text>
+                  <Text style={[styles.largeTitle, !isDark && styles.largeTitleLight]} numberOfLines={1}>
+                    Atividade de Bancada
+                  </Text>
+                </View>
               </View>
-              <View>
-                <Text style={[styles.modalTitle, !isDark && styles.textDark]}>
-                  Fidelidade de Bancada
-                </Text>
-                <Text style={[styles.modalSubtitle, !isDark && styles.textMutedDark]}>
-                  Registo oficial de presenças e crachás
-                </Text>
-              </View>
+
+              <TouchableOpacity
+                style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onClose();
+                }}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                activeOpacity={0.75}
+                accessibilityLabel="Fechar Atividade de Bancada"
+              >
+                <X size={18} color={isDark ? '#F2EFE6' : '#0F1F16'} strokeWidth={2.4} />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
-              onPress={onClose}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              activeOpacity={0.7}
-            >
-              <X size={18} color={isDark ? '#FFF' : '#333'} />
-            </TouchableOpacity>
           </View>
 
-          {/* Conteúdo com Scroll */}
+          {/* Corpo limpo sem dados provisórios */}
           <ScrollView
             style={styles.scrollBody}
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
           >
-            {/* Cartão de Destaque com Número Total de Presenças */}
-            <View style={[styles.heroPresencasCard, !isDark && styles.heroPresencasCardLight]}>
-              <View style={styles.heroTopLine}>
-                <View>
-                  <Text style={[styles.heroPresencasLabel, !isDark && styles.heroPresencasLabelLight]}>
-                    TOTAL DE PRESENÇAS NA ÉPOCA
-                  </Text>
-                  <View style={styles.heroNumberRow}>
-                    <Text style={[styles.heroBigNumber, !isDark && styles.heroBigNumberLight]}>
-                      {totalPresencas}
-                    </Text>
-                    <Text style={styles.heroNumberUnit}>Jogos Oficiais</Text>
-                  </View>
-                </View>
-                <View style={styles.heroBadgeTier}>
-                  <Sparkles size={13} color="#FFD700" />
-                  <Text style={styles.heroBadgeTierText}>Grau Ouro</Text>
-                </View>
-              </View>
-
-              {/* Estatísticas Detalhadas */}
-              <View style={[styles.statsGrid, !isDark && styles.statsGridLight]}>
-                <View style={styles.statCol}>
-                  <View style={styles.statIconRow}>
-                    <MapPin size={11} color={isDark ? '#00E676' : '#00874E'} />
-                    <Text style={styles.statLabel}>Estádio dos Arcos</Text>
-                  </View>
-                  <Text style={[styles.statValue, !isDark && styles.textDark]}>
-                    {presencasCasa} Jogos
-                  </Text>
-                  <Text style={styles.statSub}>100% em Casa</Text>
-                </View>
-
-                <View style={styles.statDivider} />
-
-                <View style={styles.statCol}>
-                  <View style={styles.statIconRow}>
-                    <Bus size={11} color={isDark ? '#00E676' : '#00874E'} />
-                    <Text style={styles.statLabel}>Deslocações</Text>
-                  </View>
-                  <Text style={[styles.statValue, !isDark && styles.textDark]}>
-                    {presencasFora} Viagens
-                  </Text>
-                  <Text style={styles.statSub}>Estoril & Açores</Text>
-                </View>
-
-                <View style={styles.statDivider} />
-
-                <View style={styles.statCol}>
-                  <View style={styles.statIconRow}>
-                    <Calendar size={11} color={isDark ? '#FFD700' : '#8A6D00'} />
-                    <Text style={styles.statLabel}>Assiduidade</Text>
-                  </View>
-                  <Text style={[styles.statValue, !isDark && styles.textDark]}>
-                    100%
-                  </Text>
-                  <Text style={styles.statSub}>Sem Faltas</Text>
-                </View>
-              </View>
-
-              {/* Barra de Progresso para a Próxima Recompensa */}
-              <View style={styles.progressBox}>
-                <View style={styles.progressHeaderRow}>
-                  <Text style={[styles.progressTitle, !isDark && styles.textDark]}>
-                    Próxima Recompensa: Cachecol Oficial G39
-                  </Text>
-                  <Text style={styles.progressFraction}>
-                    {totalPresencas}/{nextMilestone} Presenças
-                  </Text>
-                </View>
-                <View style={styles.progressBarTrack}>
-                  <View style={[styles.progressBarFill, { width: `${progressPct}%` }]} />
-                </View>
-                <Text style={styles.progressHint}>
-                  Falta apenas {nextMilestone - totalPresencas} jogo com validação NFC para desbloquear o cachecol grátis!
-                </Text>
-              </View>
-            </View>
-
-            {/* Estado do Check-In */}
-            {hasCheckedIn ? (
-              <View style={[styles.checkInStatusBox, styles.checkInStatusSuccess]}>
-                <CheckCircle2 size={16} color="#00E676" />
-                <View style={styles.checkInStatusTextCol}>
-                  <Text style={styles.checkInStatusSuccessTitle}>
-                    Presença Validada via NFC nos Arcos!
-                  </Text>
-                  <Text style={styles.checkInStatusSuccessDesc}>
-                    O teu registo foi averbado na Bancada Poente com sucesso.
-                  </Text>
-                </View>
-              </View>
-            ) : (
-              <View style={[styles.checkInStatusBox, !isDark && styles.checkInStatusBoxLight]}>
-                <Nfc size={16} color={isDark ? '#FFD700' : '#00874E'} />
-                <View style={styles.checkInStatusTextCol}>
-                  <Text style={[styles.checkInStatusPendingTitle, !isDark && styles.textDark]}>
-                    Validação no Estádio
-                  </Text>
-                  <Text style={[styles.checkInStatusPendingDesc, !isDark && styles.textMutedDark]}>
-                    Aproxime o telemóvel do sensor NFC na sede ou na Bancada Poente.
-                  </Text>
-                </View>
-                {onOpenNfcCheckIn && (
-                  <TouchableOpacity
-                    style={styles.nfcActionBtn}
-                    onPress={() => {
-                      onClose();
-                      onOpenNfcCheckIn();
-                    }}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={styles.nfcActionBtnText}>Validar</Text>
-                  </TouchableOpacity>
+            <View style={[styles.emptyCard, !isDark && styles.emptyCardLight]}>
+              <View style={[styles.emptyIconWrap, !isDark && styles.emptyIconWrapLight]}>
+                {hasCheckedIn ? (
+                  <CheckCircle2 size={30} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.1} />
+                ) : (
+                  <Nfc size={30} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.1} />
                 )}
               </View>
-            )}
 
-            {/* Secção de Crachás & Conquistas Descriminada */}
-            <View style={styles.achievementsSection}>
-              <View style={styles.sectionHeadingRow}>
-                <Text style={[styles.sectionHeading, !isDark && styles.textDark]}>
-                  Crachás de Bancada
-                </Text>
-                <Text style={styles.sectionHeadingBadge}>
-                  {achievements.filter((a) => a.unlocked).length}/{achievements.length} Desbloqueados
+              <View style={[styles.statusBadge, !isDark && styles.statusBadgeLight]}>
+                <Text style={[styles.statusBadgeText, !isDark && styles.statusBadgeTextLight]}>
+                  {hasCheckedIn ? 'PRESENÇA VALIDADA' : 'SEM REGISTOS DE MOMENTO'}
                 </Text>
               </View>
 
-              <View style={styles.achievementsList}>
-                {achievements.map((ach) => (
-                  <View
-                    key={ach.id}
-                    style={[
-                      styles.achievementItem,
-                      !isDark && styles.achievementItemLight,
-                      ach.unlocked && styles.achievementItemUnlocked,
-                      !isDark && ach.unlocked && styles.achievementItemUnlockedLight,
-                    ]}
-                  >
-                    <View style={styles.achItemLeft}>
-                      <View
-                        style={[
-                          styles.achIconContainer,
-                          !isDark && styles.achIconContainerLight,
-                          ach.unlocked && styles.achIconContainerUnlocked,
-                          !isDark && ach.unlocked && styles.achIconContainerUnlockedLight,
-                        ]}
-                      >
-                        {renderIcon(ach.icon, ach.unlocked)}
-                      </View>
-                      <View style={styles.achInfoCol}>
-                        <View style={styles.achTitleRow}>
-                          <Text style={[styles.achItemTitle, !isDark && styles.textDark]}>
-                            {ach.title}
-                          </Text>
-                          <View
-                            style={[
-                              styles.achStatusBadge,
-                              ach.unlocked
-                                ? isDark
-                                  ? styles.achStatusUnlocked
-                                  : styles.achStatusUnlockedLight
-                                : isDark
-                                ? styles.achStatusLocked
-                                : styles.achStatusLockedLight,
-                            ]}
-                          >
-                            <Text
-                              style={[
-                                styles.achStatusText,
-                                ach.unlocked
-                                  ? isDark
-                                    ? styles.achStatusTextUnlocked
-                                    : styles.achStatusTextUnlockedLight
-                                  : isDark
-                                  ? styles.achStatusTextLocked
-                                  : styles.achStatusTextLockedLight,
-                              ]}
-                            >
-                              {ach.unlocked ? 'DESBLOQUEADO' : 'EM CURSO'}
-                            </Text>
-                          </View>
-                        </View>
-                        <Text style={[styles.achItemDesc, !isDark && styles.textMutedDark]}>
-                          {ach.description}
-                        </Text>
-                        <View style={styles.achMetaRow}>
-                          <Text style={[styles.achProgressText, !isDark && styles.achProgressTextLight]}>
-                            {ach.progress}
-                          </Text>
-                          <Text style={styles.achRewardText}>🎁 {ach.reward}</Text>
-                        </View>
-                      </View>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            </View>
-
-            {/* Como Funciona a Assiduidade */}
-            <View style={[styles.rulesCard, !isDark && styles.rulesCardLight]}>
-              <Text style={[styles.rulesTitle, !isDark && styles.textDark]}>
-                Como funciona o sistema de Fidelidade:
+              <Text style={[styles.emptyTitle, !isDark && styles.textDark]}>
+                {hasCheckedIn ? 'Check-In NFC Confirmado' : 'Histórico de Bancada'}
               </Text>
-              <View style={styles.rulesList}>
-                <Text style={[styles.ruleItem, !isDark && styles.textMutedDark]}>
-                  • <Text style={styles.ruleBold}>Jogos em Casa:</Text> +1 presença validada por NFC na Bancada Poente.
+
+              <Text style={[styles.emptyDesc, !isDark && styles.textMutedDark]}>
+                {hasCheckedIn
+                  ? 'A tua presença via NFC nos Arcos foi registada com sucesso.'
+                  : 'Ainda não existem registos de atividade de bancada disponíveis. Assim que validares a tua presença via NFC no estádio, os teus registos oficiais vão aparecer aqui.'}
+              </Text>
+
+              {!hasCheckedIn && onOpenNfcCheckIn && (
+                <TouchableOpacity
+                  style={styles.primaryBtn}
+                  onPress={() => {
+                    triggerHaptic('light');
+                    onClose();
+                    onOpenNfcCheckIn();
+                  }}
+                  activeOpacity={0.85}
+                >
+                  <Nfc size={16} color="#031008" strokeWidth={2.4} />
+                  <Text style={styles.primaryBtnText}>Faça Check-In via NFC</Text>
+                  <ChevronRight size={16} color="#031008" strokeWidth={2.5} />
+                </TouchableOpacity>
+              )}
+
+              <TouchableOpacity
+                style={[
+                  hasCheckedIn || !onOpenNfcCheckIn ? styles.primaryBtn : styles.secondaryBtn,
+                  !isDark && !hasCheckedIn && onOpenNfcCheckIn && styles.secondaryBtnLight,
+                ]}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onClose();
+                }}
+                activeOpacity={0.85}
+              >
+                <Text
+                  style={[
+                    hasCheckedIn || !onOpenNfcCheckIn ? styles.primaryBtnText : styles.secondaryBtnText,
+                    !isDark && !hasCheckedIn && onOpenNfcCheckIn && styles.secondaryBtnTextLight,
+                  ]}
+                >
+                  Voltar ao Perfil
                 </Text>
-                <Text style={[styles.ruleItem, !isDark && styles.textMutedDark]}>
-                  • <Text style={styles.ruleBold}>Jogos Fora:</Text> +2 presenças validadas em jogos fora de casa.
-                </Text>
-                <Text style={[styles.ruleItem, !isDark && styles.textMutedDark]}>
-                  • <Text style={styles.ruleBold}>Vantagens Exclusivas:</Text> Crachás oficiais de fidelidade e acesso prioritário a eventos da claque.
-                </Text>
-              </View>
+              </TouchableOpacity>
             </View>
           </ScrollView>
-
-          {/* Botão de Fechar no Rodapé */}
-          <View style={[styles.modalFooter, !isDark && styles.modalFooterLight]}>
-            <TouchableOpacity
-              style={styles.closeMainBtn}
-              onPress={onClose}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.closeMainBtnText}>Entendido</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        </SwipeDownSheet>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  modalOverlay: {
+  backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+    justifyContent: 'flex-end',
   },
-  modalCard: {
+  backdropLight: {
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+  },
+  sheet: {
+    flex: 1,
     width: '100%',
-    maxWidth: 480,
-    maxHeight: '88%',
-    backgroundColor: '#0F1A14',
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
+    height: '100%',
     overflow: 'hidden',
+  },
+  sheetDark: {
+    backgroundColor: '#060907',
+  },
+  sheetLight: {
+    backgroundColor: '#F5F9F6',
+  },
+  glassHeader: {
+    paddingTop: Platform.OS === 'ios' ? 54 : 16,
     ...Platform.select({
       web: {
-        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(0, 135, 78, 0.25)',
+        paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 10px))',
       },
     }),
+    paddingBottom: 15,
+    paddingHorizontal: 18,
+    backgroundColor: '#060907',
+    borderBottomWidth: 2,
+    borderBottomColor: '#00E676',
   },
-  modalCardLight: {
+  glassHeaderLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    borderBottomColor: '#00E676',
   },
-  headerRow: {
+  grabberPill: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    alignSelf: 'center',
+    marginBottom: 10,
+  },
+  grabberPillLight: {
+    backgroundColor: 'rgba(15, 31, 22, 0.18)',
+  },
+  headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    gap: 12,
   },
-  headerRowLight: {
-    borderBottomColor: 'rgba(0, 135, 78, 0.12)',
-  },
-  headerLeft: {
+  headerTitleGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     flex: 1,
   },
-  headerIconBox: {
+  headerIconWrap: {
     width: 36,
     height: 36,
-    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    ...DARK_ICON_BOX,
   },
-  headerIconBoxLight: {
-    ...LIGHT_ICON_BOX,
+  headerTitleCol: {
+    flex: 1,
   },
-  modalTitle: {
-    color: '#FFF',
-    fontSize: 16,
+  eyebrow: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
+    fontSize: 9.5,
     fontWeight: '800',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    marginBottom: 1,
   },
-  modalSubtitle: {
-    color: COLORS.textMuted,
-    fontSize: 11,
-    marginTop: 1,
+  eyebrowLight: {
+    color: '#008751',
+  },
+  largeTitle: {
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 20,
+    fontWeight: '400',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+    ...Platform.select({
+      web: { textShadow: '2px 2px 0 #008751' },
+    }),
+  },
+  largeTitleLight: {
+    color: '#0F1F16',
+    ...Platform.select({
+      web: { textShadow: '2px 2px 0 rgba(0, 200, 83, 0.28)' },
+    }),
   },
   closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    width: 36,
+    height: 36,
+    borderRadius: 4,
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.5)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeBtnLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.06)',
+    backgroundColor: '#F3F8F5',
+    borderColor: '#00E676',
   },
   scrollBody: {
-    flexGrow: 1,
+    flex: 1,
   },
   scrollContent: {
-    padding: 16,
-    gap: 14,
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 18,
   },
-
-  // Hero Card de Presenças
-  heroPresencasCard: {
-    backgroundColor: '#14221A',
-    borderRadius: 16,
-    padding: 14,
+  emptyCard: {
+    width: '100%',
+    maxWidth: 420,
+    backgroundColor: '#000000',
+    borderRadius: 4,
     borderWidth: 1.5,
-    borderColor: 'rgba(242, 182, 0, 0.35)',
+    borderColor: 'rgba(0, 230, 118, 0.72)',
+    paddingVertical: 28,
+    paddingHorizontal: 22,
+    alignItems: 'center',
+    gap: 12,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.9,
+        shadowRadius: 0,
+        elevation: 6,
+      },
+    }),
   },
-  heroPresencasCardLight: {
-    backgroundColor: '#F4F9F6',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+  emptyCardLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+    }),
   },
-  heroTopLine: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 12,
+  emptyIconWrap: {
+    width: 60,
+    height: 60,
+    borderRadius: 4,
+    backgroundColor: 'rgba(0, 230, 118, 0.12)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  heroPresencasLabel: {
-    color: '#F4E8C1',
+  emptyIconWrapLight: {
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderColor: '#00E676',
+  },
+  statusBadge: {
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.45)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 2,
+  },
+  statusBadgeLight: {
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderColor: '#00E676',
+  },
+  statusBadgeText: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
     fontSize: 9.5,
     fontWeight: '800',
     letterSpacing: 0.8,
-    marginBottom: 2,
+    textTransform: 'uppercase',
   },
-  heroPresencasLabelLight: {
-    color: '#00874E',
+  statusBadgeTextLight: {
+    color: '#008751',
   },
-  heroNumberRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 6,
+  emptyTitle: {
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 20,
+    fontWeight: '400',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    textAlign: 'center',
   },
-  heroBigNumber: {
-    color: '#FFF',
-    fontSize: 34,
-    fontWeight: '900',
-    lineHeight: 38,
-  },
-  heroBigNumberLight: {
-    color: '#0E1712',
-  },
-  heroNumberUnit: {
-    color: '#00E676',
+  emptyDesc: {
+    color: '#B8C8BF',
     fontSize: 13,
-    fontWeight: '800',
+    lineHeight: 19,
+    textAlign: 'center',
+    marginBottom: 4,
   },
-  heroBadgeTier: {
+  primaryBtn: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(242, 182, 0, 0.15)',
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(242, 182, 0, 0.4)',
-  },
-  heroBadgeTierText: {
-    color: '#FFD700',
-    fontSize: 10.5,
-    fontWeight: '800',
-  },
-
-  // Stats Grid
-  statsGrid: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(7, 14, 10, 0.7)',
-    borderRadius: 12,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    marginBottom: 12,
-  },
-  statsGridLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.15)',
-  },
-  statCol: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  statDivider: {
-    width: 1,
-    height: '80%',
-    alignSelf: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  statIconRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    marginBottom: 2,
-  },
-  statLabel: {
-    color: COLORS.textMuted,
-    fontSize: 8.5,
-    fontWeight: '700',
-  },
-  statValue: {
-    color: '#FFF',
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  statSub: {
-    color: '#00E676',
-    fontSize: 8.5,
-    fontWeight: '700',
-    marginTop: 1,
-  },
-
-  // Barra de Progresso
-  progressBox: {
-    gap: 5,
-  },
-  progressHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  progressTitle: {
-    color: '#FFF',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  progressFraction: {
-    color: '#FFD700',
-    fontSize: 10.5,
-    fontWeight: '800',
-  },
-  progressBarTrack: {
-    height: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: '#00E676',
-    borderRadius: 3,
-  },
-  progressHint: {
-    color: COLORS.textMuted,
-    fontSize: 9.5,
-    fontStyle: 'italic',
-  },
-
-  // Status Box
-  checkInStatusBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#121E17',
-    borderRadius: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    gap: 9,
-  },
-  checkInStatusBoxLight: {
-    backgroundColor: '#F8FAF9',
-    borderColor: 'rgba(0, 135, 78, 0.15)',
-  },
-  checkInStatusSuccess: {
-    backgroundColor: 'rgba(0, 200, 83, 0.12)',
-    borderColor: 'rgba(0, 230, 118, 0.4)',
-  },
-  checkInStatusTextCol: {
-    flex: 1,
-  },
-  checkInStatusSuccessTitle: {
-    color: '#00E676',
-    fontSize: 11.5,
-    fontWeight: '800',
-  },
-  checkInStatusSuccessDesc: {
-    color: '#A7F3D0',
-    fontSize: 9.5,
-    marginTop: 1,
-  },
-  checkInStatusPendingTitle: {
-    color: '#FFF',
-    fontSize: 11.5,
-    fontWeight: '800',
-  },
-  checkInStatusPendingDesc: {
-    color: COLORS.textMuted,
-    fontSize: 9.5,
-    marginTop: 1,
-  },
-  nfcActionBtn: {
-    backgroundColor: '#00874E',
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: 7,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.4)',
-  },
-  nfcActionBtnText: {
-    color: '#FFF',
-    fontSize: 10.5,
-    fontWeight: '800',
-  },
-
-  // Achievements
-  achievementsSection: {
-    gap: 10,
-  },
-  sectionHeadingRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  sectionHeading: {
-    color: '#FFF',
-    fontSize: 13.5,
-    fontWeight: '800',
-  },
-  sectionHeadingBadge: {
-    color: '#00E676',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  achievementsList: {
+    justifyContent: 'center',
     gap: 8,
+    paddingVertical: 13,
+    ...RETRO_UI.btnPrimary,
   },
-  achievementItem: {
-    backgroundColor: '#121D17',
-    borderRadius: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-  },
-  achievementItemLight: {
-    backgroundColor: '#F8FAF9',
-    borderColor: 'rgba(0, 135, 78, 0.12)',
-  },
-  achievementItemUnlocked: {
-    borderColor: 'rgba(242, 182, 0, 0.35)',
-    backgroundColor: 'rgba(20, 35, 26, 0.9)',
-  },
-  achievementItemUnlockedLight: {
-    borderColor: 'rgba(0, 135, 78, 0.3)',
-    backgroundColor: '#EDF5F0',
-  },
-  achItemLeft: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-  },
-  achIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  achIconContainerLight: {
-    backgroundColor: '#E8EFEA',
-    borderColor: 'rgba(0, 135, 78, 0.15)',
-  },
-  achIconContainerUnlocked: {
-    backgroundColor: 'rgba(242, 182, 0, 0.15)',
-    borderColor: 'rgba(242, 182, 0, 0.45)',
-  },
-  achIconContainerUnlockedLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.15)',
-    borderColor: 'rgba(0, 135, 78, 0.35)',
-  },
-  achInfoCol: {
-    flex: 1,
-  },
-  achTitleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 2,
-  },
-  achItemTitle: {
-    color: '#FFF',
+  primaryBtnText: {
+    ...RETRO_UI.btnPrimaryText,
     fontSize: 12.5,
-    fontWeight: '800',
   },
-  achStatusBadge: {
-    paddingVertical: 2,
-    paddingHorizontal: 6,
-    borderRadius: 5,
-  },
-  achStatusUnlocked: {
-    backgroundColor: 'rgba(242, 182, 0, 0.18)',
-  },
-  achStatusUnlockedLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.15)',
-  },
-  achStatusLocked: {
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-  },
-  achStatusLockedLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.06)',
-  },
-  achStatusText: {
-    fontSize: 8.5,
-    fontWeight: '800',
-    letterSpacing: 0.4,
-  },
-  achStatusTextUnlocked: {
-    color: '#FFD700',
-  },
-  achStatusTextUnlockedLight: {
-    color: '#00874E',
-  },
-  achStatusTextLocked: {
-    color: COLORS.textMuted,
-  },
-  achStatusTextLockedLight: {
-    color: '#7A8E83',
-  },
-  achItemDesc: {
-    color: COLORS.textMuted,
-    fontSize: 10,
-    marginBottom: 5,
-  },
-  achMetaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  achProgressText: {
-    color: '#00E676',
-    fontSize: 9.5,
-    fontWeight: '700',
-  },
-  achProgressTextLight: {
-    color: '#00874E',
-  },
-  achRewardText: {
-    color: '#F4E8C1',
-    fontSize: 9.5,
-    fontWeight: '700',
-  },
-
-  // Rules
-  rulesCard: {
-    backgroundColor: '#0B140F',
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-    gap: 6,
-  },
-  rulesCardLight: {
-    backgroundColor: '#F5F8F6',
-    borderColor: 'rgba(0, 135, 78, 0.12)',
-  },
-  rulesTitle: {
-    color: '#FFF',
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  rulesList: {
-    gap: 4,
-  },
-  ruleItem: {
-    color: COLORS.textMuted,
-    fontSize: 10,
-    lineHeight: 14,
-  },
-  ruleBold: {
-    fontWeight: '800',
-    color: '#00E676',
-  },
-
-  // Footer
-  modalFooter: {
-    padding: 14,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  modalFooterLight: {
-    borderTopColor: 'rgba(0, 135, 78, 0.12)',
-  },
-  closeMainBtn: {
-    backgroundColor: '#00874E',
-    borderRadius: 12,
-    paddingVertical: 10,
+  secondaryBtn: {
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 11,
+    backgroundColor: '#000000',
+    borderRadius: 2,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.4)',
   },
-  closeMainBtnText: {
-    color: '#FFF',
-    fontSize: 13,
+  secondaryBtnLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
+  },
+  secondaryBtnText: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#B8C8BF',
+    fontSize: 11.5,
     fontWeight: '800',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
+  secondaryBtnTextLight: {
+    color: '#0F1F16',
   },
   textDark: {
-    color: '#0E1712',
+    color: '#0F1F16',
   },
   textMutedDark: {
-    color: '#5A6E63',
+    color: '#556A5E',
   },
 });
+
+export default memo(FidelidadeModal);
