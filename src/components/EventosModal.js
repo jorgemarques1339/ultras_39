@@ -26,7 +26,7 @@ import {
 import { triggerHaptic } from '../utils/haptics';
 import SwipeDownSheet from './SwipeDownSheet';
 import ClubBadge from './ClubBadge';
-import { RioAveEventsIcon } from './QuickShortcutsIcons';
+import { GlassEventsIcon } from './QuickShortcutsIcons';
 import { RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
 const GRUPO39_INSTAGRAM_URL = 'https://www.instagram.com/ultras_grupo39';
@@ -104,7 +104,7 @@ function EventosModal({ visible, onClose, isDark = true }) {
             <View style={styles.headerTopRow}>
               <View style={styles.headerTitleGroup}>
                 <View style={[styles.appleIconPill, !isDark && styles.appleIconPillLight]}>
-                  <RioAveEventsIcon size={30} />
+                  <GlassEventsIcon size={28} isDark={isDark} />
                 </View>
                 <View>
                   <Text style={[styles.eyebrow, !isDark && styles.eyebrowLight]}>
@@ -339,27 +339,29 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   sheetDark: {
-    backgroundColor: '#060907',
+    backgroundColor: '#090D0B',
   },
   sheetLight: {
-    backgroundColor: '#F5F9F6',
+    backgroundColor: '#F4F9F6',
   },
   glassHeader: {
-    paddingTop: Platform.OS === 'ios' ? 54 : 20,
+    paddingTop: Platform.OS === 'ios' ? 54 : 16,
     ...Platform.select({
       web: {
-        paddingTop: 'max(20px, calc(env(safe-area-inset-top, 0px) + 12px))',
+        paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 10px))',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
       },
     }),
-    paddingBottom: 16,
+    paddingBottom: 15,
     paddingHorizontal: 18,
-    backgroundColor: '#060907',
-    borderBottomWidth: 2,
-    borderBottomColor: '#008751',
+    backgroundColor: 'rgba(9, 13, 11, 0.88)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(16, 185, 129, 0.22)',
   },
   glassHeaderLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    borderBottomColor: 'rgba(15, 31, 22, 0.08)',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderBottomColor: 'rgba(16, 185, 129, 0.2)',
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -398,7 +400,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 9.5,
     fontWeight: '800',
     letterSpacing: 1.2,
@@ -410,20 +412,14 @@ const styles = StyleSheet.create({
   },
   largeTitle: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
-    fontSize: 23,
+    color: '#FFFFFF',
+    fontSize: 22,
     fontWeight: '400',
     letterSpacing: 1.1,
     textTransform: 'uppercase',
-    ...Platform.select({
-      web: { textShadow: '3px 3px 0 #008751' },
-    }),
   },
   largeTitleLight: {
-    color: '#0F1F16',
-    ...Platform.select({
-      web: { textShadow: '2px 2px 0 rgba(0, 135, 81, 0.25)' },
-    }),
+    color: '#0E1712',
   },
   headerRight: {
     flexDirection: 'row',
@@ -433,19 +429,19 @@ const styles = StyleSheet.create({
   countPill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 2,
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderRadius: 8,
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.42)',
+    borderColor: 'rgba(16, 185, 129, 0.35)',
   },
   countPillLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.08)',
-    borderColor: '#008751',
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.32)',
   },
   countPillText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
-    fontSize: 10.5,
+    color: '#10B981',
+    fontSize: 10,
     fontWeight: '800',
     textTransform: 'uppercase',
   },
@@ -453,18 +449,18 @@ const styles = StyleSheet.create({
     color: '#008751',
   },
   closeGlassBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 4,
-    backgroundColor: '#0B110D',
-    borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.24)',
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: 'rgba(18, 28, 23, 0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeGlassBtnLight: {
-    backgroundColor: 'rgba(15, 31, 22, 0.06)',
-    borderColor: 'rgba(15, 31, 22, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(15, 31, 22, 0.14)',
   },
   bodyScroll: {
     flex: 1,
@@ -483,20 +479,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   eventCard: {
-    borderRadius: 4,
-    borderWidth: 1.5,
     overflow: 'hidden',
-    ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #008751' },
-    }),
   },
   eventCardDark: {
-    backgroundColor: '#0B110D',
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    ...RETRO_UI.cardDark,
   },
   eventCardLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#008751',
+    ...RETRO_UI.cardLight,
   },
   heroMediaWrap: {
     width: '100%',

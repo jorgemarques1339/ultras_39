@@ -8,7 +8,7 @@ import {
   StyleSheet,
   Platform,
 } from 'react-native';
-import { ChevronRight, Megaphone } from 'lucide-react-native';
+import { Megaphone } from 'lucide-react-native';
 import { useAlerts } from '../context/AlertsContext';
 import { useAppSettings } from '../context/AppSettingsContext';
 import { triggerHaptic } from '../utils/haptics';
@@ -152,21 +152,6 @@ function ImportantAlertsBanner({ isDark = true }) {
             </Text>
           </Animated.View>
         </View>
-
-        {/* Botão circular com seta '>' */}
-        <View
-          style={[
-            styles.chevronCircle,
-            !isDark && styles.chevronCircleLight,
-            hasUrgentAlert && styles.chevronCircleUrgent,
-          ]}
-        >
-          <ChevronRight
-            size={14}
-            color={hasUrgentAlert ? '#FF5252' : (isDark ? '#10B981' : '#008751')}
-            strokeWidth={2.4}
-          />
-        </View>
       </Pressable>
     </View>
   );
@@ -187,7 +172,7 @@ const styles = StyleSheet.create({
     height: 46,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(14, 23, 18, 0.78)',
+    backgroundColor: '#000000',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.35)',

@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { X, RefreshCw, WifiOff } from 'lucide-react-native';
 import ClubBadge from './ClubBadge';
-import { RioAveTrophyIcon } from './QuickShortcutsIcons';
+import { GlassTrophyIcon } from './QuickShortcutsIcons';
 import { COLORS, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import { fetchLigaStandings } from '../services/matchesService';
 import SwipeDownSheet from './SwipeDownSheet';
@@ -115,7 +115,7 @@ function TabelaModal({ visible, onClose, isDark = true }) {
             <View style={styles.headerTopRow}>
               <View style={styles.headerLeft}>
                 <View style={styles.headerIconBox}>
-                  <RioAveTrophyIcon size={26} />
+                  <GlassTrophyIcon size={26} isDark={isDark} />
                 </View>
                 <View>
                   <Text style={[styles.title, !isDark && styles.textDark]} maxFontSizeMultiplier={1.25}>
@@ -136,7 +136,7 @@ function TabelaModal({ visible, onClose, isDark = true }) {
                   accessibilityLabel="Atualizar classificação"
                 >
                   <Animated.View style={[styles.spinIconWrap, { transform: [{ rotate: spin }] }]}>
-                    <RefreshCw size={14} color={isDark ? '#00E676' : '#008751'} />
+                    <RefreshCw size={14} color={isDark ? '#10B981' : '#008751'} />
                   </Animated.View>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -293,29 +293,31 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     height: '100%',
-    backgroundColor: '#060907',
+    backgroundColor: '#090D0B',
     borderWidth: 0,
     overflow: 'hidden',
   },
   cardLight: {
-    backgroundColor: '#F5F9F6',
+    backgroundColor: '#F4F9F6',
   },
   header: {
     paddingHorizontal: 18,
-    paddingTop: Platform.OS === 'ios' ? 54 : 14,
+    paddingTop: Platform.OS === 'ios' ? 54 : 16,
     ...Platform.select({
       web: {
-        paddingTop: 'max(14px, calc(env(safe-area-inset-top, 0px) + 10px))',
+        paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 10px))',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
       },
     }),
     paddingBottom: 14,
-    backgroundColor: '#060907',
-    borderBottomWidth: 2,
-    borderBottomColor: '#00E676',
+    backgroundColor: 'rgba(9, 13, 11, 0.88)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(16, 185, 129, 0.22)',
   },
   headerLight: {
-    backgroundColor: '#FFFFFF',
-    borderBottomColor: '#00E676',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderBottomColor: 'rgba(16, 185, 129, 0.2)',
   },
   grabberPill: {
     width: 36,
@@ -354,19 +356,16 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
+    color: '#FFFFFF',
     fontSize: 20,
     fontWeight: '400',
     letterSpacing: 1,
     textTransform: 'uppercase',
-    ...Platform.select({
-      web: { textShadow: '2px 2px 0 #008751' },
-    }),
   },
   subtitle: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
-    fontSize: 10.5,
+    color: '#10B981',
+    fontSize: 10,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
     marginTop: 1,
@@ -386,31 +385,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   refreshBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 4,
-    backgroundColor: '#0B110D',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: 'rgba(18, 28, 23, 0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   refreshBtnLight: {
-    backgroundColor: '#EDF5F0',
-    borderColor: '#008751',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(15, 31, 22, 0.14)',
   },
   closeBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 4,
-    backgroundColor: '#0B110D',
-    borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.24)',
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: 'rgba(18, 28, 23, 0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeBtnLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(15, 31, 22, 0.14)',
   },
   offlineNotice: {
     flexDirection: 'row',

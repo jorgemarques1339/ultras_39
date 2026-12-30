@@ -36,13 +36,19 @@ function FidelidadeModal({
           showHandle={false}
           style={[styles.sheet, isDark ? styles.sheetDark : styles.sheetLight]}
         >
-          {/* Cabeçalho Retro-Ultra Padronizado */}
+          {/* Brilho radial verde subtil no topo */}
+          <View
+            style={[styles.topRadialGlow, !isDark && styles.topRadialGlowLight]}
+            pointerEvents="none"
+          />
+
+          {/* Cabeçalho Glass + Tipografia Retro-Ultra */}
           <View style={[styles.glassHeader, !isDark && styles.glassHeaderLight]}>
             <View style={[styles.grabberPill, !isDark && styles.grabberPillLight]} />
             <View style={styles.headerTopRow}>
               <View style={styles.headerTitleGroup}>
                 <View style={styles.headerIconWrap}>
-                  <Award size={26} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.3} />
+                  <Award size={25} color={isDark ? '#10B981' : '#008751'} strokeWidth={2.1} />
                 </View>
                 <View style={styles.headerTitleCol}>
                   <Text style={[styles.eyebrow, !isDark && styles.eyebrowLight]} numberOfLines={1}>
@@ -64,12 +70,12 @@ function FidelidadeModal({
                 activeOpacity={0.75}
                 accessibilityLabel="Fechar Atividade de Bancada"
               >
-                <X size={18} color={isDark ? '#F2EFE6' : '#0F1F16'} strokeWidth={2.4} />
+                <X size={18} color={isDark ? '#FFFFFF' : '#0E1712'} strokeWidth={2.2} />
               </TouchableOpacity>
             </View>
           </View>
 
-          {/* Corpo limpo sem dados provisórios */}
+          {/* Corpo Glassmorphism sem dados provisórios */}
           <ScrollView
             style={styles.scrollBody}
             contentContainerStyle={styles.scrollContent}
@@ -78,9 +84,9 @@ function FidelidadeModal({
             <View style={[styles.emptyCard, !isDark && styles.emptyCardLight]}>
               <View style={[styles.emptyIconWrap, !isDark && styles.emptyIconWrapLight]}>
                 {hasCheckedIn ? (
-                  <CheckCircle2 size={30} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.1} />
+                  <CheckCircle2 size={30} color={isDark ? '#10B981' : '#008751'} strokeWidth={2.1} />
                 ) : (
-                  <Nfc size={30} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.1} />
+                  <Nfc size={30} color={isDark ? '#10B981' : '#008751'} strokeWidth={2.1} />
                 )}
               </View>
 
@@ -110,9 +116,9 @@ function FidelidadeModal({
                   }}
                   activeOpacity={0.85}
                 >
-                  <Nfc size={16} color="#031008" strokeWidth={2.4} />
+                  <Nfc size={16} color="#05120B" strokeWidth={2.3} />
                   <Text style={styles.primaryBtnText}>Faça Check-In via NFC</Text>
-                  <ChevronRight size={16} color="#031008" strokeWidth={2.5} />
+                  <ChevronRight size={16} color="#05120B" strokeWidth={2.4} />
                 </TouchableOpacity>
               )}
 
@@ -158,40 +164,70 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     overflow: 'hidden',
+    position: 'relative',
   },
   sheetDark: {
-    backgroundColor: '#060907',
+    backgroundColor: '#090D0B',
   },
   sheetLight: {
-    backgroundColor: '#F5F9F6',
+    backgroundColor: '#F4F9F6',
+  },
+  topRadialGlow: {
+    position: 'absolute',
+    top: -40,
+    left: 0,
+    right: 0,
+    height: 260,
+    zIndex: 0,
+    ...Platform.select({
+      web: {
+        backgroundImage: 'radial-gradient(ellipse at top, rgba(16, 185, 129, 0.14), transparent 65%)',
+      },
+      default: {
+        backgroundColor: 'rgba(16, 185, 129, 0.05)',
+      },
+    }),
+  },
+  topRadialGlowLight: {
+    ...Platform.select({
+      web: {
+        backgroundImage: 'radial-gradient(ellipse at top, rgba(16, 185, 129, 0.14), transparent 65%)',
+      },
+      default: {
+        backgroundColor: 'rgba(16, 185, 129, 0.06)',
+      },
+    }),
   },
   glassHeader: {
     paddingTop: Platform.OS === 'ios' ? 54 : 16,
     ...Platform.select({
       web: {
         paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 10px))',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
       },
     }),
     paddingBottom: 15,
     paddingHorizontal: 18,
-    backgroundColor: '#060907',
-    borderBottomWidth: 2,
-    borderBottomColor: '#00E676',
+    backgroundColor: 'rgba(9, 13, 11, 0.88)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(16, 185, 129, 0.22)',
+    zIndex: 2,
   },
   glassHeaderLight: {
-    backgroundColor: '#FFFFFF',
-    borderBottomColor: '#00E676',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderBottomColor: 'rgba(16, 185, 129, 0.2)',
   },
   grabberPill: {
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     alignSelf: 'center',
     marginBottom: 10,
   },
   grabberPillLight: {
-    backgroundColor: 'rgba(15, 31, 22, 0.18)',
+    backgroundColor: 'rgba(15, 31, 22, 0.16)',
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -216,7 +252,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 9.5,
     fontWeight: '800',
     letterSpacing: 1,
@@ -228,37 +264,32 @@ const styles = StyleSheet.create({
   },
   largeTitle: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
+    color: '#FFFFFF',
     fontSize: 20,
     fontWeight: '400',
     letterSpacing: 0.9,
     textTransform: 'uppercase',
-    ...Platform.select({
-      web: { textShadow: '2px 2px 0 #008751' },
-    }),
   },
   largeTitleLight: {
-    color: '#0F1F16',
-    ...Platform.select({
-      web: { textShadow: '2px 2px 0 rgba(0, 200, 83, 0.28)' },
-    }),
+    color: '#0E1712',
   },
   closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 4,
-    backgroundColor: '#0B110D',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.5)',
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: 'rgba(18, 28, 23, 0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeBtnLight: {
-    backgroundColor: '#F3F8F5',
-    borderColor: '#00E676',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(15, 31, 22, 0.14)',
   },
   scrollBody: {
     flex: 1,
+    zIndex: 1,
   },
   scrollContent: {
     flexGrow: 1,
@@ -269,61 +300,44 @@ const styles = StyleSheet.create({
   emptyCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#000000',
-    borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.72)',
     paddingVertical: 28,
     paddingHorizontal: 22,
     alignItems: 'center',
     gap: 12,
-    ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #00C853' },
-      default: {
-        shadowColor: '#00C853',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.9,
-        shadowRadius: 0,
-        elevation: 6,
-      },
-    }),
+    ...RETRO_UI.cardDark,
   },
   emptyCardLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#00E676',
-    ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #00C853' },
-    }),
+    ...RETRO_UI.cardLight,
   },
   emptyIconWrap: {
     width: 60,
     height: 60,
-    borderRadius: 4,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.5)',
+    borderRadius: 14,
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   emptyIconWrapLight: {
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
-    borderColor: '#00E676',
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.32)',
   },
   statusBadge: {
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    borderColor: 'rgba(16, 185, 129, 0.35)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 2,
+    borderRadius: 8,
   },
   statusBadgeLight: {
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
-    borderColor: '#00E676',
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.32)',
   },
   statusBadgeText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 9.5,
     fontWeight: '800',
     letterSpacing: 0.8,
@@ -334,7 +348,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
+    color: '#FFFFFF',
     fontSize: 20,
     fontWeight: '400',
     letterSpacing: 0.8,
@@ -355,39 +369,44 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 13,
-    ...RETRO_UI.btnPrimary,
+    backgroundColor: '#10B981',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   primaryBtnText: {
-    ...RETRO_UI.btnPrimaryText,
-    fontSize: 12.5,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#05120B',
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
   },
   secondaryBtn: {
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 11,
-    backgroundColor: '#000000',
-    borderRadius: 2,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.4)',
+    paddingVertical: 12,
+    ...RETRO_UI.cardDark,
+    borderRadius: 14,
   },
   secondaryBtnLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#00E676',
+    ...RETRO_UI.cardLight,
+    borderRadius: 14,
   },
   secondaryBtnText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#B8C8BF',
+    color: '#FFFFFF',
     fontSize: 11.5,
     fontWeight: '800',
-    letterSpacing: 0.8,
+    letterSpacing: 0.9,
     textTransform: 'uppercase',
   },
   secondaryBtnTextLight: {
-    color: '#0F1F16',
+    color: '#0E1712',
   },
   textDark: {
-    color: '#0F1F16',
+    color: '#0E1712',
   },
   textMutedDark: {
     color: '#556A5E',

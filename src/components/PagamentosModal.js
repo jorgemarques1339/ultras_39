@@ -13,12 +13,13 @@ import {
   X,
   ShieldCheck,
   Receipt,
-  ChevronRight,
   ArrowUpRight,
   History,
   CheckCircle2,
 } from 'lucide-react-native';
-import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS } from '../theme/colors';
+import SwipeDownSheet from './SwipeDownSheet';
+import { triggerHaptic } from '../utils/haptics';
+import { COLORS, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
 function PagamentosModal({
   visible,
@@ -46,38 +47,52 @@ function PagamentosModal({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={[styles.overlay, !isDark && styles.overlayLight]}>
-        <View style={[styles.container, !isDark && styles.containerLight]}>
-          {/* Barra Indicadora Superior (Sheet Handle) */}
-          <View style={[styles.sheetHandle, !isDark && styles.sheetHandleLight]} />
+      <View style={[styles.backdrop, !isDark && styles.backdropLight]}>
+        <SwipeDownSheet
+          onDismiss={onClose}
+          isDark={isDark}
+          showHandle={false}
+          style={[styles.sheet, isDark ? styles.sheetDark : styles.sheetLight]}
+        >
+          {/* Brilho radial verde subtil no topo */}
+          <View
+            style={[styles.topRadialGlow, !isDark && styles.topRadialGlowLight]}
+            pointerEvents="none"
+          />
 
-          {/* Header Padronizado */}
+          {/* Header Glass Padronizado */}
           <View style={[styles.header, !isDark && styles.headerLight]}>
-            <View style={styles.headerLeft}>
-              <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <Receipt size={20} color="#FFFFFF" />
+            <View style={[styles.grabberPill, !isDark && styles.grabberPillLight]} />
+            <View style={styles.headerTopRow}>
+              <View style={styles.headerLeft}>
+                <View style={styles.headerIconWrap}>
+                  <Receipt size={24} color={isDark ? '#10B981' : '#008751'} strokeWidth={2.1} />
+                </View>
+                <View style={styles.headerTitleCol}>
+                  <Text style={[styles.headerSubtitle, !isDark && styles.headerSubtitleLight]} numberOfLines={1}>
+                    GRUPO 39 · COMPROVATIVOS
+                  </Text>
+                  <Text style={[styles.headerTitle, !isDark && styles.headerTitleLight]} numberOfLines={1}>
+                    Histórico de Quotas
+                  </Text>
+                </View>
               </View>
-              <View style={styles.headerTitleCol}>
-                <Text style={[styles.headerTitle, !isDark && styles.headerTitleLight]} numberOfLines={1}>
-                  Pagamentos de Quotas
-                </Text>
-                <Text style={[styles.headerSubtitle, !isDark && styles.headerSubtitleLight]} numberOfLines={1}>
-                  Histórico de Quotas & Comprovativos
-                </Text>
-              </View>
-            </View>
 
-            <TouchableOpacity
-              style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
-              onPress={onClose}
-              activeOpacity={0.7}
-              accessibilityLabel="Fechar pagamentos"
-            >
-              <X size={18} color={isDark ? COLORS.textSecondary : '#5A6E63'} />
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onClose();
+                }}
+                activeOpacity={0.75}
+                accessibilityLabel="Fechar histórico de quotas"
+              >
+                <X size={18} color={isDark ? '#FFFFFF' : '#0E1712'} strokeWidth={2.2} />
+              </TouchableOpacity>
+            </View>
           </View>
 
           {/* Conteúdo Scrollável com Todas as Transações */}
@@ -89,15 +104,17 @@ function PagamentosModal({
             removeClippedSubviews={Platform.OS !== 'web'}
             overScrollMode="never"
           >
-            {/* Resumo Financeiro do Utilizador */}
+            {/* Resumo Financeiro em Glassmorphism */}
             <View style={[styles.summaryCard, !isDark && styles.summaryCardLight]}>
               <View style={styles.summaryTopRow}>
-                <View style={styles.summaryBadge}>
-                  <History size={12} color={COLORS.primaryLight} />
-                  <Text style={styles.summaryBadgeText}>HISTÓRICO EXECUTADO</Text>
+                <View style={[styles.summaryBadge, !isDark && styles.summaryBadgeLight]}>
+                  <History size={12} color={isDark ? '#10B981' : '#008751'} />
+                  <Text style={[styles.summaryBadgeText, !isDark && styles.summaryBadgeTextLight]}>
+                    HISTÓRICO EXECUTADO
+                  </Text>
                 </View>
                 <View style={styles.verifiedBadge}>
-                  <CheckCircle2 size={12} color="#00C853" />
+                  <CheckCircle2 size={12} color="#10B981" />
                   <Text style={styles.verifiedText}>Registo Oficial G39</Text>
                 </View>
               </View>
@@ -115,7 +132,7 @@ function PagamentosModal({
                   <Text style={[styles.summaryCountLabel, !isDark && styles.textMutedDark]}>
                     Quotas Pagas
                   </Text>
-                  <Text style={styles.summaryCountValue}>
+                  <Text style={[styles.summaryCountValue, !isDark && styles.summaryCountValueLight]}>
                     {quotaTransactions.length} {quotaTransactions.length === 1 ? 'registo' : 'registos'}
                   </Text>
                 </View>
@@ -123,10 +140,10 @@ function PagamentosModal({
 
               {user?.name && (
                 <View style={[styles.userRow, !isDark && styles.userRowLight]}>
-                  <Text style={[styles.userNameText, !isDark && styles.textDark]}>
-                    Sócio / Adepto: <Text style={styles.boldWhite}>{user.name}</Text>
+                  <Text style={[styles.userNameText, !isDark && styles.textMutedDark]}>
+                    Sócio: <Text style={[styles.boldWhite, !isDark && styles.textDark]}>{user.name}</Text>
                   </Text>
-                  <Text style={styles.userPhoneText}>
+                  <Text style={[styles.userPhoneText, !isDark && styles.textMutedDark]}>
                     {user.phone || '912 345 678'}
                   </Text>
                 </View>
@@ -148,7 +165,7 @@ function PagamentosModal({
             {/* Lista de Transações */}
             {quotaTransactions.length === 0 ? (
               <View style={[styles.emptyBox, !isDark && styles.emptyBoxLight]}>
-                <CreditCard size={32} color={isDark ? '#4A6154' : '#8A9E93'} />
+                <CreditCard size={32} color={isDark ? '#10B981' : '#008751'} strokeWidth={1.8} />
                 <Text style={[styles.emptyTitle, !isDark && styles.textDark]}>
                   Nenhuma quota registada ainda
                 </Text>
@@ -168,23 +185,27 @@ function PagamentosModal({
                     key={tx.id || `tx-${index}`}
                     style={[styles.txCard, !isDark && styles.txCardLight]}
                     onPress={() => {
-                      if (hasReceipt && onViewReceipt) onViewReceipt(tx);
+                      if (hasReceipt && onViewReceipt) {
+                        triggerHaptic('light');
+                        onViewReceipt(tx);
+                      }
                     }}
                     disabled={!hasReceipt}
-                    activeOpacity={hasReceipt ? 0.75 : 1}
+                    activeOpacity={hasReceipt ? 0.78 : 1}
                   >
                     <View style={styles.txTopRow}>
-                      {/* Badge do Método de Pagamento (Numerário / Transferência) */}
-                      <View style={styles.mbwayBadge}>
-                        <Text style={styles.mbwayText}>{methodLabel}</Text>
+                      <View style={[styles.mbwayBadge, !isDark && styles.mbwayBadgeLight]}>
+                        <Text style={[styles.mbwayText, !isDark && styles.mbwayTextLight]}>
+                          {methodLabel}
+                        </Text>
                       </View>
 
                       <Text style={[styles.txDate, !isDark && styles.textMutedDark]}>
                         {tx.date}
                       </Text>
 
-                      <View style={styles.txStatusBadge}>
-                        <Text style={styles.txStatusText}>
+                      <View style={[styles.txStatusBadge, !isDark && styles.txStatusBadgeLight]}>
+                        <Text style={[styles.txStatusText, !isDark && styles.txStatusTextLight]}>
                           {tx.status || 'Concluído'}
                         </Text>
                       </View>
@@ -199,29 +220,28 @@ function PagamentosModal({
                           {tx.category}
                         </Text>
                         {tx.sibsRef ? (
-                          <Text style={styles.txRefText}>
+                          <Text style={[styles.txRefText, !isDark && styles.textMutedDark]}>
                             Ref: {tx.sibsRef}
                           </Text>
                         ) : null}
                       </View>
 
                       <View style={styles.txAmountCol}>
-                        <Text style={[styles.txAmountText, !isDark && styles.textDark]}>
+                        <Text style={[styles.txAmountText, !isDark && styles.txAmountTextLight]}>
                           {Number(tx.amount || 0).toFixed(2)} €
                         </Text>
                       </View>
                     </View>
 
-                    {/* Botão Ver Comprovativo (apenas para pagamentos seguintes) */}
                     {hasReceipt && (
                       <View style={[styles.receiptBtnRow, !isDark && styles.receiptBtnRowLight]}>
                         <View style={styles.receiptLeftCol}>
-                          <Receipt size={13} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                          <Receipt size={13} color={isDark ? '#10B981' : '#008751'} />
                           <Text style={[styles.receiptBtnLabel, !isDark && styles.receiptBtnLabelLight]}>
                             Comprovativo Oficial
                           </Text>
                         </View>
-                        <ArrowUpRight size={14} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                        <ArrowUpRight size={14} color={isDark ? '#10B981' : '#008751'} />
                       </View>
                     )}
                   </TouchableOpacity>
@@ -231,16 +251,19 @@ function PagamentosModal({
 
             {/* Aviso Informativo */}
             <View style={[styles.footerSecurity, !isDark && styles.footerSecurityLight]}>
-              <ShieldCheck size={14} color={isDark ? COLORS.primaryLight : '#00874E'} />
+              <ShieldCheck size={14} color={isDark ? '#10B981' : '#008751'} />
               <Text style={[styles.footerSecurityText, !isDark && styles.textMutedDark]}>
                 Pagamentos de quotas registados em numerário na Sede ou por transferência bancária.
               </Text>
             </View>
 
-            {/* Botão Fechar */}
+            {/* Botão Fechar Glass */}
             <TouchableOpacity
-              style={styles.closeActionBtn}
-              onPress={onClose}
+              style={[styles.closeActionBtn, !isDark && styles.closeActionBtnLight]}
+              onPress={() => {
+                triggerHaptic('light');
+                onClose();
+              }}
               activeOpacity={0.8}
             >
               <Text style={[styles.closeActionText, !isDark && styles.closeActionTextLight]}>
@@ -248,205 +271,197 @@ function PagamentosModal({
               </Text>
             </TouchableOpacity>
           </ScrollView>
-        </View>
+        </SwipeDownSheet>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.82)',
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
     justifyContent: 'flex-end',
-    alignItems: 'center',
-    ...Platform.select({
-      web: {
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
-      },
-    }),
   },
-  overlayLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+  backdropLight: {
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
   },
-  container: {
+  sheet: {
+    flex: 1,
     width: '100%',
-    maxWidth: 480,
-    backgroundColor: '#000000',
-    borderTopLeftRadius: 6,
-    borderTopRightRadius: 6,
-    borderWidth: 2,
-    borderBottomWidth: 0,
-    borderColor: '#00E676',
-    maxHeight: '90%',
+    height: '100%',
     overflow: 'hidden',
-    paddingBottom: Platform.OS === 'ios' ? 34 : 24,
+    position: 'relative',
+  },
+  sheetDark: {
+    backgroundColor: '#090D0B',
+  },
+  sheetLight: {
+    backgroundColor: '#F4F9F6',
+  },
+  topRadialGlow: {
+    position: 'absolute',
+    top: -40,
+    left: 0,
+    right: 0,
+    height: 260,
+    zIndex: 0,
     ...Platform.select({
       web: {
-        boxShadow: '0 -8px 0 rgba(0, 200, 83, 0.35)',
+        backgroundImage: 'radial-gradient(ellipse at top, rgba(16, 185, 129, 0.14), transparent 65%)',
       },
       default: {
-        elevation: 20,
-        shadowColor: '#00C853',
-        shadowOffset: { width: 0, height: -4 },
-        shadowOpacity: 0.5,
-        shadowRadius: 0,
+        backgroundColor: 'rgba(16, 185, 129, 0.05)',
       },
     }),
   },
-  containerLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#008751',
+  topRadialGlowLight: {
     ...Platform.select({
       web: {
-        boxShadow: '0 -6px 0 rgba(0, 135, 81, 0.2)',
+        backgroundImage: 'radial-gradient(ellipse at top, rgba(16, 185, 129, 0.14), transparent 65%)',
+      },
+      default: {
+        backgroundColor: 'rgba(16, 185, 129, 0.06)',
       },
     }),
   },
-  sheetHandle: {
-    width: 40,
-    height: 4,
-    borderRadius: 1,
-    backgroundColor: '#00E676',
-    alignSelf: 'center',
-    marginTop: 8,
-    marginBottom: 4,
-  },
-  sheetHandleLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.35)',
-  },
   header: {
+    paddingTop: Platform.OS === 'ios' ? 54 : 16,
+    ...Platform.select({
+      web: {
+        paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 10px))',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+      },
+    }),
+    paddingBottom: 15,
+    paddingHorizontal: 18,
+    backgroundColor: 'rgba(9, 13, 11, 0.88)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(16, 185, 129, 0.22)',
+    zIndex: 2,
+  },
+  headerLight: {
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderBottomColor: 'rgba(16, 185, 129, 0.2)',
+  },
+  grabberPill: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    alignSelf: 'center',
+    marginBottom: 10,
+  },
+  grabberPillLight: {
+    backgroundColor: 'rgba(15, 31, 22, 0.16)',
+  },
+  headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: 1.5,
-    borderBottomColor: 'rgba(0, 230, 118, 0.25)',
-  },
-  headerLight: {
-    borderBottomColor: 'rgba(0, 135, 81, 0.18)',
+    gap: 12,
   },
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     flex: 1,
-    paddingRight: 10,
   },
-  headerIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 4,
+  headerIconWrap: {
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    ...DARK_ICON_BOX,
-  },
-  headerIconBoxLight: {
-    ...LIGHT_ICON_BOX,
   },
   headerTitleCol: {
     flex: 1,
   },
-  headerTitle: {
-    fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
-    fontSize: 18,
-    fontWeight: '400',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-  },
-  headerTitleLight: {
-    color: '#121F17',
-  },
   headerSubtitle: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 0.6,
+    color: '#10B981',
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 1,
     textTransform: 'uppercase',
-    marginTop: 2,
+    marginBottom: 1,
   },
   headerSubtitleLight: {
     color: '#008751',
   },
+  headerTitle: {
+    fontFamily: RETRO_FONTS.display,
+    color: '#FFFFFF',
+    fontSize: 21,
+    fontWeight: '400',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+  },
+  headerTitleLight: {
+    color: '#0E1712',
+  },
   closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 2,
-    backgroundColor: '#080D0A',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: 'rgba(18, 28, 23, 0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeBtnLight: {
-    backgroundColor: '#F3F8F5',
-    borderColor: 'rgba(0, 135, 81, 0.35)',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(15, 31, 22, 0.14)',
   },
   scrollBody: {
-    flexGrow: 0,
+    flex: 1,
+    zIndex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 18,
-    paddingTop: 14,
-    paddingBottom: 20,
-    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 32,
+    gap: 14,
   },
   summaryCard: {
-    backgroundColor: '#000000',
-    borderRadius: 4,
-    padding: 14,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.6)',
-    ...Platform.select({
-      web: {
-        boxShadow: '4px 4px 0 #00C853',
-      },
-      default: {
-        shadowColor: '#00C853',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.85,
-        shadowRadius: 0,
-        elevation: 5,
-      },
-    }),
+    padding: 16,
+    ...RETRO_UI.cardDark,
   },
   summaryCardLight: {
-    backgroundColor: '#F7FAF8',
-    borderColor: 'rgba(0, 135, 81, 0.35)',
-    ...Platform.select({
-      web: {
-        boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.2)',
-      },
-    }),
+    ...RETRO_UI.cardLight,
   },
   summaryTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   summaryBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 2,
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    borderColor: 'rgba(16, 185, 129, 0.35)',
+  },
+  summaryBadgeLight: {
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.32)',
   },
   summaryBadgeText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.7,
     textTransform: 'uppercase',
+  },
+  summaryBadgeTextLight: {
+    color: '#008751',
   },
   verifiedBadge: {
     flexDirection: 'row',
@@ -455,7 +470,7 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 9.5,
     fontWeight: '800',
     letterSpacing: 0.4,
@@ -465,11 +480,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'baseline',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   summaryLabel: {
     fontFamily: RETRO_FONTS.mono,
-    color: COLORS.textMuted,
+    color: '#9CAFA4',
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.6,
@@ -478,7 +493,7 @@ const styles = StyleSheet.create({
   },
   summaryTotalAmount: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
+    color: '#FFFFFF',
     fontSize: 28,
     fontWeight: '400',
     letterSpacing: 0.6,
@@ -488,7 +503,7 @@ const styles = StyleSheet.create({
   },
   summaryCountLabel: {
     fontFamily: RETRO_FONTS.mono,
-    color: COLORS.textMuted,
+    color: '#9CAFA4',
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.6,
@@ -497,33 +512,37 @@ const styles = StyleSheet.create({
   },
   summaryCountValue: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 13,
     fontWeight: '800',
+  },
+  summaryCountValueLight: {
+    color: '#008751',
   },
   userRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderTopWidth: 1.5,
-    borderTopColor: 'rgba(0, 230, 118, 0.2)',
-    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.1)',
+    paddingTop: 10,
     marginTop: 2,
   },
   userRowLight: {
-    borderTopColor: 'rgba(0, 135, 81, 0.14)',
+    borderTopColor: 'rgba(15, 31, 22, 0.08)',
   },
   userNameText: {
-    color: COLORS.textSecondary,
-    fontSize: 11,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#B8C8BF',
+    fontSize: 10.5,
   },
   boldWhite: {
-    color: '#F2EFE6',
-    fontWeight: '700',
+    color: '#FFFFFF',
+    fontWeight: '800',
   },
   userPhoneText: {
     fontFamily: RETRO_FONTS.mono,
-    color: COLORS.textMuted,
+    color: '#9CAFA4',
     fontSize: 10.5,
     fontWeight: '700',
   },
@@ -536,15 +555,15 @@ const styles = StyleSheet.create({
   },
   listSectionTitle: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
-    fontSize: 15,
+    color: '#FFFFFF',
+    fontSize: 16,
     fontWeight: '400',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
   listSubText: {
     fontFamily: RETRO_FONTS.mono,
-    color: COLORS.textMuted,
+    color: '#9CAFA4',
     fontSize: 10,
     letterSpacing: 0.3,
   },
@@ -553,19 +572,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 32,
     paddingHorizontal: 20,
-    backgroundColor: '#000000',
-    borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.35)',
     gap: 8,
+    ...RETRO_UI.cardDark,
   },
   emptyBoxLight: {
-    backgroundColor: '#F5F9F6',
-    borderColor: 'rgba(0, 135, 81, 0.25)',
+    ...RETRO_UI.cardLight,
   },
   emptyTitle: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '400',
     letterSpacing: 0.7,
@@ -573,39 +588,18 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   emptyDesc: {
-    color: COLORS.textMuted,
+    color: '#9CAFA4',
     fontSize: 12,
     textAlign: 'center',
     lineHeight: 17,
   },
   txCard: {
-    backgroundColor: '#000000',
-    borderRadius: 4,
-    padding: 13,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.5)',
+    padding: 14,
     gap: 10,
-    ...Platform.select({
-      web: {
-        boxShadow: '3px 3px 0 #00C853',
-      },
-      default: {
-        shadowColor: '#00C853',
-        shadowOffset: { width: 2, height: 2 },
-        shadowOpacity: 0.8,
-        shadowRadius: 0,
-        elevation: 4,
-      },
-    }),
+    ...RETRO_UI.cardDark,
   },
   txCardLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 81, 0.35)',
-    ...Platform.select({
-      web: {
-        boxShadow: '3px 3px 0 rgba(0, 135, 81, 0.2)',
-      },
-    }),
+    ...RETRO_UI.cardLight,
   },
   txTopRow: {
     flexDirection: 'row',
@@ -617,54 +611,56 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-    paddingHorizontal: 7,
-    paddingVertical: 2.5,
-    borderRadius: 2,
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.5)',
+    borderColor: 'rgba(16, 185, 129, 0.38)',
+  },
+  mbwayBadgeLight: {
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.32)',
   },
   mbwayText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.6,
   },
-  mbwayDot: {
-    width: 3,
-    height: 3,
-    borderRadius: 1,
-    backgroundColor: '#00E676',
-  },
-  mbwaySub: {
-    fontFamily: RETRO_FONTS.mono,
-    color: '#F2EFE6',
-    fontSize: 9.5,
-    fontWeight: '800',
+  mbwayTextLight: {
+    color: '#008751',
   },
   txDate: {
     fontFamily: RETRO_FONTS.mono,
     flex: 1,
-    color: COLORS.textMuted,
+    color: '#9CAFA4',
     fontSize: 10,
     marginLeft: 4,
   },
   txStatusBadge: {
-    backgroundColor: 'rgba(0, 230, 118, 0.16)',
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 2,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
+    paddingHorizontal: 7,
+    paddingVertical: 2.5,
+    borderRadius: 6,
+  },
+  txStatusBadgeLight: {
+    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   txStatusText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 9,
     fontWeight: '800',
     letterSpacing: 0.5,
     textTransform: 'uppercase',
+  },
+  txStatusTextLight: {
+    color: '#008751',
   },
   txBodyRow: {
     flexDirection: 'row',
@@ -677,22 +673,23 @@ const styles = StyleSheet.create({
   },
   txTitle: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
-    fontSize: 15,
+    color: '#FFFFFF',
+    fontSize: 16,
     fontWeight: '400',
     letterSpacing: 0.5,
-    lineHeight: 19,
+    lineHeight: 20,
     marginBottom: 2,
     textTransform: 'uppercase',
   },
   txCategory: {
-    color: COLORS.textSecondary,
-    fontSize: 11,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#B8C8BF',
+    fontSize: 10.5,
     marginBottom: 3,
   },
   txRefText: {
     fontFamily: RETRO_FONTS.mono,
-    color: COLORS.textMuted,
+    color: '#9CAFA4',
     fontSize: 10,
     fontWeight: '700',
   },
@@ -701,25 +698,28 @@ const styles = StyleSheet.create({
   },
   txAmountText: {
     fontFamily: RETRO_FONTS.display,
-    color: '#00E676',
-    fontSize: 18,
+    color: '#10B981',
+    fontSize: 19,
     fontWeight: '400',
     letterSpacing: 0.5,
+  },
+  txAmountTextLight: {
+    color: '#008751',
   },
   receiptBtnRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-    borderRadius: 2,
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderRadius: 10,
     paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.55)',
+    paddingHorizontal: 11,
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
   },
   receiptBtnRowLight: {
-    backgroundColor: '#EDF9F2',
-    borderColor: 'rgba(0, 135, 81, 0.35)',
+    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+    borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   receiptLeftCol: {
     flexDirection: 'row',
@@ -728,7 +728,7 @@ const styles = StyleSheet.create({
   },
   receiptBtnLabel: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 10.5,
     fontWeight: '800',
     letterSpacing: 0.7,
@@ -741,39 +741,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#080D0A',
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.25)',
-    padding: 10,
-    marginTop: 4,
+    padding: 12,
+    marginTop: 2,
+    ...RETRO_UI.cardDark,
+    borderRadius: 12,
   },
   footerSecurityLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.04)',
-    borderColor: 'rgba(0, 135, 81, 0.18)',
+    ...RETRO_UI.cardLight,
+    borderRadius: 12,
   },
   footerSecurityText: {
     flex: 1,
-    color: COLORS.textMuted,
-    fontSize: 10.5,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#9CAFA4',
+    fontSize: 10,
     lineHeight: 15,
   },
   closeActionBtn: {
     marginTop: 4,
-    paddingVertical: 11,
+    paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#000000',
-    borderRadius: 2,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.6)',
-    ...Platform.select({
-      web: { boxShadow: '3px 3px 0 #00C853' },
-    }),
+    ...RETRO_UI.cardDark,
+    borderRadius: 14,
+  },
+  closeActionBtnLight: {
+    ...RETRO_UI.cardLight,
+    borderRadius: 14,
   },
   closeActionText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 12,
     fontWeight: '800',
     letterSpacing: 1.1,
@@ -783,7 +781,7 @@ const styles = StyleSheet.create({
     color: '#008751',
   },
   textDark: {
-    color: '#121F17',
+    color: '#0E1712',
   },
   textMutedDark: {
     color: '#556960',

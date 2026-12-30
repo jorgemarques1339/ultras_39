@@ -125,7 +125,7 @@ function LiquidGlassNavBar({
                   <IconComponent
                     size={22}
                     color={isActive ? activeColor : inactiveColor}
-                    fill={isActive ? activeColor : 'none'}
+                    fill={isActive ? 'rgba(16, 185, 129, 0.24)' : 'none'}
                     strokeWidth={isActive ? 2.1 : 1.8}
                   />
                 )}
@@ -182,6 +182,8 @@ const styles = StyleSheet.create({
   },
   dockBar: {
     width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
@@ -189,6 +191,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.08)',
     height: Platform.OS === 'ios' ? 78 : 64,
+    paddingTop: 4,
     paddingBottom: Platform.OS === 'ios' ? 18 : 6,
     paddingHorizontal: 6,
     ...Platform.select({
@@ -213,7 +216,9 @@ const styles = StyleSheet.create({
   },
   topActiveLine: {
     position: 'absolute',
-    top: 0,
+    top: -4,
+    left: '50%',
+    marginLeft: -17,
     width: 34,
     height: 2.5,
     borderRadius: 2,

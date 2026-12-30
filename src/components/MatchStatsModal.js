@@ -27,7 +27,7 @@ import {
 import SwipeDownSheet from './SwipeDownSheet';
 import { fetchMatchStats, fetchMatchHighlightVideo } from '../services/matchesService';
 import { triggerHaptic } from '../utils/haptics';
-import { RETRO_FONTS } from '../theme/colors';
+import { RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
 const NativeWebView = Platform.OS !== 'web' ? require('react-native-webview').WebView : null;
 
@@ -226,6 +226,12 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
           disableSwipeUp
           style={[styles.sheet, isDark ? styles.sheetDark : styles.sheetLight]}
         >
+          {/* Brilho radial esmeralda subtil no topo */}
+          <View
+            pointerEvents="none"
+            style={[styles.topRadialGlow, !isDark && styles.topRadialGlowLight]}
+          />
+
           {/* Cabeçalho Estilo Apple Liquid Glass igual a Eventos / Galeria */}
           <View style={[styles.glassHeader, !isDark && styles.glassHeaderLight]}>
             <View style={[styles.grabberPill, !isDark && styles.grabberPillLight]} />
@@ -857,27 +863,46 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   sheetDark: {
-    backgroundColor: '#060907',
+    backgroundColor: '#090D0B',
   },
   sheetLight: {
-    backgroundColor: '#F5F9F6',
+    backgroundColor: '#F4F9F6',
   },
-  glassHeader: {
-    paddingTop: Platform.OS === 'ios' ? 54 : 20,
+  topRadialGlow: {
+    position: 'absolute',
+    top: -60,
+    left: '10%',
+    right: '10%',
+    height: 160,
+    borderRadius: 999,
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
     ...Platform.select({
       web: {
-        paddingTop: 'max(20px, calc(env(safe-area-inset-top, 0px) + 12px))',
+        filter: 'blur(44px)',
       },
     }),
-    paddingBottom: 16,
+  },
+  topRadialGlowLight: {
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+  },
+  glassHeader: {
+    paddingTop: Platform.OS === 'ios' ? 54 : 16,
+    ...Platform.select({
+      web: {
+        paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 10px))',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+      },
+    }),
+    paddingBottom: 15,
     paddingHorizontal: 18,
-    backgroundColor: '#060907',
-    borderBottomWidth: 2,
-    borderBottomColor: '#008751',
+    backgroundColor: 'rgba(9, 13, 11, 0.88)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(16, 185, 129, 0.22)',
   },
   glassHeaderLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    borderBottomColor: 'rgba(15, 31, 22, 0.08)',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderBottomColor: 'rgba(16, 185, 129, 0.2)',
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -903,22 +928,22 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   appleIconPill: {
-    width: 40,
-    height: 40,
-    borderRadius: 4,
-    backgroundColor: 'rgba(0, 135, 81, 0.24)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.48)',
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   appleIconPillLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.1)',
-    borderColor: '#008751',
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.32)',
   },
   eyebrow: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 9.5,
     fontWeight: '800',
     letterSpacing: 1.2,
@@ -930,23 +955,17 @@ const styles = StyleSheet.create({
   },
   largeTitle: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
-    fontSize: 25,
+    color: '#FFFFFF',
+    fontSize: 23,
     fontWeight: '400',
-    letterSpacing: 1.2,
+    letterSpacing: 1.1,
     textTransform: 'uppercase',
-    ...Platform.select({
-      web: { textShadow: '3px 3px 0 #008751' },
-    }),
   },
   largeTitleSmall: {
-    fontSize: 21,
+    fontSize: 20,
   },
   largeTitleLight: {
-    color: '#0F1F16',
-    ...Platform.select({
-      web: { textShadow: '2px 2px 0 rgba(0, 135, 81, 0.25)' },
-    }),
+    color: '#0E1712',
   },
   headerRight: {
     flexDirection: 'row',
@@ -954,18 +973,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   closeGlassBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 4,
-    backgroundColor: '#0B110D',
-    borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.24)',
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: 'rgba(18, 28, 23, 0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeGlassBtnLight: {
-    backgroundColor: 'rgba(15, 31, 22, 0.06)',
-    borderColor: 'rgba(15, 31, 22, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(15, 31, 22, 0.14)',
   },
   body: {
     flex: 1,
@@ -994,26 +1013,14 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   sectionCard: {
-    backgroundColor: '#0B110D',
-    borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.16)',
+    ...RETRO_UI.cardDark,
+    borderRadius: 16,
     padding: 15,
     gap: 12,
-    ...Platform.select({
-      web: { boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.42)' },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.45,
-        shadowRadius: 0,
-        elevation: 4,
-      },
-    }),
   },
   sectionCardLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 81, 0.28)',
+    ...RETRO_UI.cardLight,
+    borderRadius: 16,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -1050,16 +1057,17 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   momentumChartWrap: {
-    backgroundColor: '#060907',
-    borderRadius: 2,
+    backgroundColor: 'rgba(9, 13, 11, 0.65)',
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(242, 239, 230, 0.1)',
+    borderColor: 'rgba(16, 185, 129, 0.2)',
     paddingHorizontal: 8,
     paddingTop: 10,
     paddingBottom: 6,
   },
   momentumChartWrapLight: {
-    backgroundColor: '#F3F8F5',
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
+    borderColor: 'rgba(16, 185, 129, 0.22)',
   },
   momentumHalfTop: {
     height: 44,
@@ -1154,7 +1162,7 @@ const styles = StyleSheet.create({
   },
   splitBarTrack: {
     height: 7,
-    borderRadius: 2,
+    borderRadius: 4,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     flexDirection: 'row',
     overflow: 'hidden',
@@ -1197,24 +1205,31 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   teamTogglePill: {
+    ...RETRO_UI.btnGhost,
     flex: 1,
     paddingVertical: 9,
     paddingHorizontal: 10,
-    borderRadius: 2,
-    backgroundColor: '#060907',
-    borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.2)',
+    borderRadius: 12,
     alignItems: 'center',
   },
   teamTogglePillLight: {
-    backgroundColor: '#EFF5F1',
-    borderColor: 'rgba(0, 135, 81, 0.25)',
+    backgroundColor: 'rgba(255, 255, 255, 0.78)',
+    borderColor: 'rgba(16, 185, 129, 0.25)',
+    ...Platform.select({
+      web: {
+        backgroundImage: 'none',
+        boxShadow: 'none',
+      },
+    }),
   },
   teamTogglePillActive: {
-    backgroundColor: '#00E676',
-    borderColor: '#031008',
+    backgroundColor: '#10B981',
+    borderColor: 'rgba(255, 255, 255, 0.25)',
     ...Platform.select({
-      web: { boxShadow: '3px 3px 0 #008751' },
+      web: {
+        backgroundImage: 'none',
+        boxShadow: '0 4px 12px rgba(16, 185, 129, 0.28)',
+      },
     }),
   },
   teamToggleText: {
@@ -1232,11 +1247,11 @@ const styles = StyleSheet.create({
   pitchWrap: {
     width: '100%',
     aspectRatio: 9 / 16,
-    borderRadius: 4,
+    borderRadius: 14,
     overflow: 'hidden',
     position: 'relative',
-    borderWidth: 2,
-    borderColor: '#008751',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.45)',
   },
   pitchPlayerNode: {
     position: 'absolute',
@@ -1323,19 +1338,16 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   selectedPlayerCard: {
-    backgroundColor: '#060907',
-    borderRadius: 4,
+    ...RETRO_UI.cardDark,
+    borderRadius: 14,
     padding: 12,
     gap: 10,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
-    ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #008751' },
-    }),
+    borderColor: 'rgba(16, 185, 129, 0.45)',
   },
   selectedPlayerCardLight: {
-    backgroundColor: '#F3F8F5',
-    borderColor: '#008751',
+    ...RETRO_UI.cardLight,
+    borderRadius: 14,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
   },
   selectedPlayerTop: {
     flexDirection: 'row',
@@ -1345,7 +1357,7 @@ const styles = StyleSheet.create({
   jerseyBadge: {
     minWidth: 30,
     height: 30,
-    borderRadius: 3,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
@@ -1435,14 +1447,14 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 9,
     paddingVertical: 6,
-    borderRadius: 2,
-    backgroundColor: '#060907',
-    borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.16)',
+    borderRadius: 10,
+    backgroundColor: 'rgba(18, 28, 23, 0.65)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
   },
   subPillLight: {
-    backgroundColor: '#EFF5F1',
-    borderColor: 'rgba(15, 31, 22, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.78)',
+    borderColor: 'rgba(16, 185, 129, 0.25)',
   },
   subPillActive: {
     borderColor: '#FACC15',
@@ -1476,15 +1488,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    backgroundColor: '#DC2626',
-    borderRadius: 2,
-    borderWidth: 2,
-    borderColor: '#031008',
+    backgroundColor: 'rgba(220, 38, 38, 0.88)',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
     paddingVertical: 14,
     paddingHorizontal: 18,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #7F1D1D',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        boxShadow: '0 4px 14px rgba(220, 38, 38, 0.35)',
         cursor: 'pointer',
       },
       default: {

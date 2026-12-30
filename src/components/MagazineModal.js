@@ -12,7 +12,7 @@ import {
 import { X, Newspaper, Wrench, ChevronRight } from 'lucide-react-native';
 import { triggerHaptic } from '../utils/haptics';
 import SwipeDownSheet from './SwipeDownSheet';
-import { RioAveMagazineIcon } from './QuickShortcutsIcons';
+import { GlassMagazineIcon } from './QuickShortcutsIcons';
 import { RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
 function MagazineModal({ visible, onClose, isDark = true }) {
@@ -35,13 +35,19 @@ function MagazineModal({ visible, onClose, isDark = true }) {
             isDark ? styles.sheetDark : styles.sheetLight,
           ]}
         >
-          {/* Cabeçalho Retro-Ultra padronizado (igual a Eventos / Cânticos / Tabela) */}
+          {/* Brilho radial verde subtil no topo */}
+          <View
+            style={[styles.topRadialGlow, !isDark && styles.topRadialGlowLight]}
+            pointerEvents="none"
+          />
+
+          {/* Cabeçalho Glass + Tipografia Retro-Ultra */}
           <View style={[styles.glassHeader, !isDark && styles.glassHeaderLight]}>
             <View style={[styles.grabberPill, !isDark && styles.grabberPillLight]} />
             <View style={styles.headerTopRow}>
               <View style={styles.headerTitleGroup}>
                 <View style={styles.appleIconPill}>
-                  <RioAveMagazineIcon size={30} />
+                  <GlassMagazineIcon size={28} isDark={isDark} />
                 </View>
                 <View>
                   <Text style={[styles.eyebrow, !isDark && styles.eyebrowLight]}>
@@ -67,13 +73,13 @@ function MagazineModal({ visible, onClose, isDark = true }) {
                   style={[styles.closeGlassBtn, !isDark && styles.closeGlassBtnLight]}
                   accessibilityLabel="Fechar Magazine"
                 >
-                  <X size={18} color={isDark ? '#E2ECE6' : '#1E293B'} strokeWidth={2.4} />
+                  <X size={18} color={isDark ? '#FFFFFF' : '#0E1712'} strokeWidth={2.2} />
                 </TouchableOpacity>
               </View>
             </View>
           </View>
 
-          {/* Corpo em ecrã inteiro igual aos restantes modais */}
+          {/* Corpo Glassmorphism */}
           <ScrollView
             style={styles.bodyScroll}
             contentContainerStyle={[styles.bodyContent, styles.bodyContentEmpty]}
@@ -86,7 +92,7 @@ function MagazineModal({ visible, onClose, isDark = true }) {
               ]}
             >
               <View style={[styles.emptyIconWrap, !isDark && styles.emptyIconWrapLight]}>
-                <Newspaper size={30} color={isDark ? '#00E676' : '#008751'} strokeWidth={2} />
+                <Newspaper size={30} color={isDark ? '#10B981' : '#008751'} strokeWidth={2} />
               </View>
 
               <View style={[styles.statusBadge, !isDark && styles.statusBadgeLight]}>
@@ -115,7 +121,7 @@ function MagazineModal({ visible, onClose, isDark = true }) {
               >
                 <View style={styles.ctaBtn}>
                   <Text style={styles.ctaText}>Voltar ao Início</Text>
-                  <ChevronRight size={16} color="#031008" strokeWidth={2.5} />
+                  <ChevronRight size={16} color="#05120B" strokeWidth={2.4} />
                 </View>
               </Pressable>
             </View>
@@ -140,40 +146,70 @@ const styles = StyleSheet.create({
     height: '100%',
     width: '100%',
     overflow: 'hidden',
+    position: 'relative',
   },
   sheetDark: {
-    backgroundColor: '#060907',
+    backgroundColor: '#090D0B',
   },
   sheetLight: {
-    backgroundColor: '#F5F9F6',
+    backgroundColor: '#F4F9F6',
   },
-  glassHeader: {
-    paddingTop: Platform.OS === 'ios' ? 54 : 20,
+  topRadialGlow: {
+    position: 'absolute',
+    top: -40,
+    left: 0,
+    right: 0,
+    height: 260,
+    zIndex: 0,
     ...Platform.select({
       web: {
-        paddingTop: 'max(20px, calc(env(safe-area-inset-top, 0px) + 12px))',
+        backgroundImage: 'radial-gradient(ellipse at top, rgba(16, 185, 129, 0.14), transparent 65%)',
+      },
+      default: {
+        backgroundColor: 'rgba(16, 185, 129, 0.05)',
       },
     }),
-    paddingBottom: 16,
+  },
+  topRadialGlowLight: {
+    ...Platform.select({
+      web: {
+        backgroundImage: 'radial-gradient(ellipse at top, rgba(16, 185, 129, 0.14), transparent 65%)',
+      },
+      default: {
+        backgroundColor: 'rgba(16, 185, 129, 0.06)',
+      },
+    }),
+  },
+  glassHeader: {
+    paddingTop: Platform.OS === 'ios' ? 54 : 16,
+    ...Platform.select({
+      web: {
+        paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 10px))',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+      },
+    }),
+    paddingBottom: 15,
     paddingHorizontal: 18,
-    backgroundColor: '#060907',
-    borderBottomWidth: 2,
-    borderBottomColor: '#008751',
+    backgroundColor: 'rgba(9, 13, 11, 0.88)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(16, 185, 129, 0.22)',
+    zIndex: 2,
   },
   glassHeaderLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    borderBottomColor: 'rgba(15, 31, 22, 0.08)',
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderBottomColor: 'rgba(16, 185, 129, 0.2)',
   },
   grabberPill: {
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     alignSelf: 'center',
     marginBottom: 10,
   },
   grabberPillLight: {
-    backgroundColor: 'rgba(15, 31, 22, 0.18)',
+    backgroundColor: 'rgba(15, 31, 22, 0.16)',
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -187,17 +223,14 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   appleIconPill: {
-    width: 40,
-    height: 40,
-    borderRadius: 0,
-    backgroundColor: 'transparent',
-    borderWidth: 0,
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
   eyebrow: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 9.5,
     fontWeight: '800',
     letterSpacing: 1.2,
@@ -209,20 +242,14 @@ const styles = StyleSheet.create({
   },
   largeTitle: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
-    fontSize: 23,
+    color: '#FFFFFF',
+    fontSize: 22,
     fontWeight: '400',
     letterSpacing: 1.1,
     textTransform: 'uppercase',
-    ...Platform.select({
-      web: { textShadow: '3px 3px 0 #008751' },
-    }),
   },
   largeTitleLight: {
-    color: '#0F1F16',
-    ...Platform.select({
-      web: { textShadow: '2px 2px 0 rgba(0, 135, 81, 0.25)' },
-    }),
+    color: '#0E1712',
   },
   headerRight: {
     flexDirection: 'row',
@@ -232,19 +259,19 @@ const styles = StyleSheet.create({
   countPill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 2,
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderRadius: 8,
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.42)',
+    borderColor: 'rgba(16, 185, 129, 0.35)',
   },
   countPillLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.08)',
-    borderColor: '#008751',
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.32)',
   },
   countPillText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
-    fontSize: 10.5,
+    color: '#10B981',
+    fontSize: 10,
     fontWeight: '800',
     textTransform: 'uppercase',
   },
@@ -252,21 +279,22 @@ const styles = StyleSheet.create({
     color: '#008751',
   },
   closeGlassBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 4,
-    backgroundColor: '#0B110D',
-    borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.24)',
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: 'rgba(18, 28, 23, 0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeGlassBtnLight: {
-    backgroundColor: 'rgba(15, 31, 22, 0.06)',
-    borderColor: 'rgba(15, 31, 22, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(15, 31, 22, 0.14)',
   },
   bodyScroll: {
     flex: 1,
+    zIndex: 1,
   },
   bodyContent: {
     padding: 16,
@@ -287,41 +315,27 @@ const styles = StyleSheet.create({
     paddingVertical: 30,
     paddingHorizontal: 22,
     alignItems: 'center',
-    borderRadius: 4,
-    borderWidth: 1.5,
-    ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #008751' },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.85,
-        shadowRadius: 0,
-        elevation: 5,
-      },
-    }),
   },
   cardDark: {
-    backgroundColor: '#0B110D',
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    ...RETRO_UI.cardDark,
   },
   cardLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#008751',
+    ...RETRO_UI.cardLight,
   },
   emptyIconWrap: {
     width: 60,
     height: 60,
-    borderRadius: 4,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    borderRadius: 14,
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
   emptyIconWrapLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.08)',
-    borderColor: 'rgba(0, 135, 81, 0.35)',
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.32)',
   },
   statusBadge: {
     flexDirection: 'row',
@@ -329,15 +343,15 @@ const styles = StyleSheet.create({
     gap: 5,
     backgroundColor: 'rgba(212, 175, 55, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.55)',
+    borderColor: 'rgba(212, 175, 55, 0.45)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 2,
+    borderRadius: 8,
     marginBottom: 12,
   },
   statusBadgeLight: {
     backgroundColor: '#FEF3C7',
-    borderColor: 'rgba(217, 119, 6, 0.45)',
+    borderColor: 'rgba(217, 119, 6, 0.35)',
   },
   statusBadgeText: {
     fontFamily: RETRO_FONTS.mono,
@@ -352,7 +366,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
+    color: '#FFFFFF',
     fontSize: 20,
     fontWeight: '400',
     letterSpacing: 0.8,
@@ -368,7 +382,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   textDark: {
-    color: '#0F1F16',
+    color: '#0E1712',
   },
   descLight: {
     color: '#475E52',
@@ -387,11 +401,18 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 13,
     paddingHorizontal: 16,
-    ...RETRO_UI.btnPrimary,
+    backgroundColor: '#10B981',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   ctaText: {
-    ...RETRO_UI.btnPrimaryText,
-    fontSize: 12.5,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#05120B',
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
   },
 });
 
