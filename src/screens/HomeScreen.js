@@ -376,7 +376,7 @@ function HomeScreen({
                 Acesso livre para todos os adeptos · Letra e ritmo
               </Text>
             </View>
-            <ChevronRight size={18} color={isDark ? '#34D399' : '#00874E'} />
+            <ChevronRight size={18} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.4} />
           </TouchableOpacity>
         )}
 
@@ -2825,48 +2825,75 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginTop: 12,
-    paddingVertical: 12,
+    marginTop: 14,
+    paddingVertical: 13,
     paddingHorizontal: 14,
-    borderRadius: 18,
-    backgroundColor: 'rgba(13, 24, 18, 0.92)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 168, 89, 0.3)',
+    borderRadius: 4,
+    backgroundColor: '#000000',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.72)',
+    ...Platform.select({
+      web: {
+        boxShadow: '4px 4px 0 #00C853',
+      },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.9,
+        shadowRadius: 0,
+        elevation: 6,
+      },
+    }),
   },
   publicChantsBannerLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: {
+        boxShadow: '4px 4px 0 #00C853',
+      },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 5,
+      },
+    }),
   },
   publicChantsIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: 'rgba(0, 168, 89, 0.14)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 168, 89, 0.28)',
+    width: 38,
+    height: 38,
+    borderRadius: 4,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
   publicChantsIconWrapLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.08)',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
   },
   publicChantsTitle: {
-    color: '#F4FAF6',
-    fontSize: 14,
-    fontWeight: '800',
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 16.5,
+    fontWeight: '400',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   publicChantsTitleLight: {
-    color: '#0F1F16',
+    color: '#0E1712',
   },
   publicChantsSub: {
-    color: '#9FB3A7',
-    fontSize: 11.5,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#B8C8BF',
+    fontSize: 10.5,
     fontWeight: '600',
     marginTop: 2,
   },
   publicChantsSubLight: {
-    color: '#475569',
+    color: '#4A5D53',
   },
 });
 

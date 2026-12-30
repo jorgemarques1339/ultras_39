@@ -20,7 +20,9 @@ import {
   CreditCard,
   Receipt,
 } from 'lucide-react-native';
-import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
+import SwipeDownSheet from './SwipeDownSheet';
+import { triggerHaptic } from '../utils/haptics';
+import { COLORS, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
 function ForumLoginPromptModal({
   visible,
@@ -42,10 +44,10 @@ function ForumLoginPromptModal({
     ? 'Perfil do Sócio G39'
     : (isPagamentos ? 'Os Meus Pagamentos' : 'Apoio ao Adepto');
   const subtitle = isProfile
-    ? 'Cartão Digital & Quotas'
-    : (isPagamentos ? 'Histórico & Recibos SIBS' : 'Dúvidas Frequentes & Suporte');
+    ? 'CARTÃO DIGITAL & QUOTAS'
+    : (isPagamentos ? 'HISTÓRICO & RECIBOS SIBS' : 'DÚVIDAS FREQUENTES & SUPORTE');
   const description = isProfile
-    ? 'Para acederes ao teu Perfil, Cartão Digital de Sócio, histórico de quotas, precisas de iniciar sessão.'
+    ? 'Para acederes ao teu Perfil, Cartão Digital de Sócio e histórico de quotas, precisas de iniciar sessão.'
     : (isPagamentos
       ? 'Para visualizar os Pagamentos e o histórico de transações executadas, tem que ter Login feito.'
       : 'Para acederes ao Assistente de Apoio e esclarecer dúvidas sobre o Grupo 39, precisas de iniciar sessão na tua conta.');
@@ -54,41 +56,49 @@ function ForumLoginPromptModal({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={[styles.overlay, !isDark && styles.overlayLight]}>
-        <View style={[styles.container, !isDark && styles.containerLight]}>
-          {/* Barra Indicadora de Arraste (Sheet Handle) */}
-          <View style={[styles.sheetHandle, !isDark && styles.sheetHandleLight]} />
+      <View style={[styles.backdrop, !isDark && styles.backdropLight]}>
+        <SwipeDownSheet
+          onDismiss={onClose}
+          isDark={isDark}
+          showHandle={false}
+          style={[styles.sheet, isDark ? styles.sheetDark : styles.sheetLight]}
+        >
+          {/* Cabeçalho Retro-Ultra Padronizado (igual a Eventos / Tabela / Magazine) */}
+          <View style={[styles.glassHeader, !isDark && styles.glassHeaderLight]}>
+            <View style={[styles.grabberPill, !isDark && styles.grabberPillLight]} />
+            <View style={styles.headerTopRow}>
+              <View style={styles.headerTitleGroup}>
+                <View style={styles.headerIconWrap}>
+                  <IconComponent size={24} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.3} />
+                </View>
+                <View style={styles.headerTitleCol}>
+                  <Text style={[styles.eyebrow, !isDark && styles.eyebrowLight]} numberOfLines={1}>
+                    {subtitle}
+                  </Text>
+                  <Text style={[styles.largeTitle, !isDark && styles.largeTitleLight]} numberOfLines={1}>
+                    {title}
+                  </Text>
+                </View>
+              </View>
 
-          {/* Header Padronizado com Ícone, Títulos e Botão Fechar */}
-          <View style={[styles.header, !isDark && styles.headerLight]}>
-            <View style={styles.headerLeft}>
-              <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <IconComponent size={20} color="#FFFFFF" />
-              </View>
-              <View style={styles.headerTitleCol}>
-                <Text style={[styles.headerTitle, !isDark && styles.headerTitleLight]} numberOfLines={1}>
-                  {title}
-                </Text>
-                <Text style={[styles.headerSubtitle, !isDark && styles.headerSubtitleLight]} numberOfLines={1}>
-                  {subtitle}
-                </Text>
-              </View>
+              <TouchableOpacity
+                style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onClose();
+                }}
+                activeOpacity={0.75}
+                accessibilityLabel="Fechar aviso"
+              >
+                <X size={18} color={isDark ? '#F2EFE6' : '#0F1F16'} strokeWidth={2.4} />
+              </TouchableOpacity>
             </View>
-
-            <TouchableOpacity
-              style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
-              onPress={onClose}
-              activeOpacity={0.7}
-              accessibilityLabel="Fechar aviso"
-            >
-              <X size={18} color={isDark ? COLORS.textSecondary : '#5A6E63'} />
-            </TouchableOpacity>
           </View>
 
-          {/* Corpo Scrollável Perfeitamente Enquadrado no Ecrã */}
+          {/* Corpo Scrollável em Ecrã Inteiro */}
           <ScrollView
             style={styles.scrollBody}
             contentContainerStyle={styles.scrollContent}
@@ -97,17 +107,17 @@ function ForumLoginPromptModal({
             removeClippedSubviews={Platform.OS !== 'web'}
             overScrollMode="never"
           >
-            {/* Card de Destaque com Asas Arredondadas */}
+            {/* Card de Destaque Retro-Ultra */}
             <View style={[styles.heroCard, !isDark && styles.heroCardLight]}>
               <View style={styles.heroBadgeRow}>
                 <View style={[styles.tagPill, !isDark && styles.tagPillLight]}>
-                  <ShieldCheck size={12} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                  <ShieldCheck size={12} color={isDark ? '#00E676' : '#008751'} />
                   <Text style={[styles.tagText, !isDark && styles.tagTextLight]}>
                     {tagLabel}
                   </Text>
                 </View>
                 <View style={[styles.statusBadge, !isDark && styles.statusBadgeLight]}>
-                  <Lock size={10} color={isDark ? '#F2B600' : '#8A6D00'} />
+                  <Lock size={10} color={isDark ? '#D4AF37' : '#B45309'} />
                   <Text style={[styles.statusBadgeText, !isDark && styles.statusBadgeTextLight]}>
                     REQUER LOGIN
                   </Text>
@@ -119,13 +129,13 @@ function ForumLoginPromptModal({
               </Text>
             </View>
 
-            {/* Caixa de Benefícios / Destaques com Cantos Arredondados */}
+            {/* Caixa de Benefícios Retro-Ultra */}
             <View style={[styles.benefitsCard, !isDark && styles.benefitsCardLight]}>
               {isProfile ? (
                 <>
                   <View style={styles.benefitRow}>
                     <View style={[styles.benefitBullet, !isDark && styles.benefitBulletLight]}>
-                      <CreditCard size={13} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                      <CreditCard size={14} color={isDark ? '#00E676' : '#008751'} />
                     </View>
                     <Text style={[styles.benefitText, !isDark && styles.benefitTextLight]}>
                       Cartão Digital G39
@@ -134,7 +144,7 @@ function ForumLoginPromptModal({
 
                   <View style={styles.benefitRow}>
                     <View style={[styles.benefitBullet, !isDark && styles.benefitBulletLight]}>
-                      <ShieldCheck size={13} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                      <ShieldCheck size={14} color={isDark ? '#00E676' : '#008751'} />
                     </View>
                     <Text style={[styles.benefitText, !isDark && styles.benefitTextLight]}>
                       Regularização das suas quotas
@@ -143,7 +153,7 @@ function ForumLoginPromptModal({
 
                   <View style={styles.benefitRow}>
                     <View style={[styles.benefitBullet, !isDark && styles.benefitBulletLight]}>
-                      <Receipt size={13} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                      <Receipt size={14} color={isDark ? '#00E676' : '#008751'} />
                     </View>
                     <Text style={[styles.benefitText, !isDark && styles.benefitTextLight]}>
                       Histórico e comprovativos
@@ -154,7 +164,7 @@ function ForumLoginPromptModal({
                 <>
                   <View style={styles.benefitRow}>
                     <View style={[styles.benefitBullet, !isDark && styles.benefitBulletLight]}>
-                      <Receipt size={13} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                      <Receipt size={14} color={isDark ? '#00E676' : '#008751'} />
                     </View>
                     <Text style={[styles.benefitText, !isDark && styles.benefitTextLight]}>
                       Consulta todas as transações executadas pelo utilizador
@@ -163,7 +173,7 @@ function ForumLoginPromptModal({
 
                   <View style={styles.benefitRow}>
                     <View style={[styles.benefitBullet, !isDark && styles.benefitBulletLight]}>
-                      <ShieldCheck size={13} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                      <ShieldCheck size={14} color={isDark ? '#00E676' : '#008751'} />
                     </View>
                     <Text style={[styles.benefitText, !isDark && styles.benefitTextLight]}>
                       Comprovativos e recibos oficiais com autenticação SIBS
@@ -172,7 +182,7 @@ function ForumLoginPromptModal({
 
                   <View style={styles.benefitRow}>
                     <View style={[styles.benefitBullet, !isDark && styles.benefitBulletLight]}>
-                      <CreditCard size={13} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                      <CreditCard size={14} color={isDark ? '#00E676' : '#008751'} />
                     </View>
                     <Text style={[styles.benefitText, !isDark && styles.benefitTextLight]}>
                       Regularização de quotas de época e Loja Oficial via MB WAY
@@ -183,7 +193,7 @@ function ForumLoginPromptModal({
                 <>
                   <View style={styles.benefitRow}>
                     <View style={[styles.benefitBullet, !isDark && styles.benefitBulletLight]}>
-                      <Flame size={13} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                      <Flame size={14} color={isDark ? '#00E676' : '#008751'} />
                     </View>
                     <Text style={[styles.benefitText, !isDark && styles.benefitTextLight]}>
                       Respostas rápidas 24/7 às perguntas mais frequentes
@@ -192,7 +202,7 @@ function ForumLoginPromptModal({
 
                   <View style={styles.benefitRow}>
                     <View style={[styles.benefitBullet, !isDark && styles.benefitBulletLight]}>
-                      <ShieldCheck size={13} color={isDark ? COLORS.primaryLight : '#00874E'} />
+                      <ShieldCheck size={14} color={isDark ? '#00E676' : '#008751'} />
                     </View>
                     <Text style={[styles.benefitText, !isDark && styles.benefitTextLight]}>
                       Atendimento oficial dedicado a sócios do Grupo 39
@@ -202,14 +212,17 @@ function ForumLoginPromptModal({
               )}
             </View>
 
-            {/* Botões de Ação */}
+            {/* Botões de Ação Retro-Ultra */}
             <View style={styles.actionsCol}>
               <TouchableOpacity
                 style={styles.primaryBtn}
-                onPress={onOpenLogin}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onOpenLogin && onOpenLogin();
+                }}
                 activeOpacity={0.85}
               >
-                <LogIn size={17} color="#0D1310" strokeWidth={2.4} />
+                <LogIn size={17} color="#031008" strokeWidth={2.4} />
                 <Text style={styles.primaryBtnText}>
                   Fazer Login
                 </Text>
@@ -218,10 +231,13 @@ function ForumLoginPromptModal({
               {isPagamentos && (
                 <TouchableOpacity
                   style={[styles.secondaryBtn, !isDark && styles.secondaryBtnLight]}
-                  onPress={onOpenRegister}
+                  onPress={() => {
+                    triggerHaptic('light');
+                    onOpenRegister && onOpenRegister();
+                  }}
                   activeOpacity={0.8}
                 >
-                  <UserPlus size={16} color={isDark ? COLORS.textPrimary : '#18241D'} />
+                  <UserPlus size={16} color={isDark ? '#F2EFE6' : '#0F1F16'} />
                   <Text style={[styles.secondaryBtnText, !isDark && styles.secondaryBtnTextLight]}>
                     Quero ser Sócio do Grupo 39
                   </Text>
@@ -229,9 +245,12 @@ function ForumLoginPromptModal({
               )}
 
               <TouchableOpacity
-                style={styles.cancelBtn}
-                onPress={onClose}
-                activeOpacity={0.7}
+                style={[styles.cancelBtn, !isDark && styles.cancelBtnLight]}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onClose();
+                }}
+                activeOpacity={0.75}
               >
                 <Text style={[styles.cancelBtnText, !isDark && styles.cancelBtnTextLight]}>
                   Mais Tarde
@@ -239,305 +258,250 @@ function ForumLoginPromptModal({
               </TouchableOpacity>
             </View>
           </ScrollView>
-        </View>
+        </SwipeDownSheet>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.82)',
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
     justifyContent: 'flex-end',
-    alignItems: 'center',
-    ...Platform.select({
-      web: {
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
-      },
-    }),
   },
-  overlayLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+  backdropLight: {
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
   },
-  container: {
+  sheet: {
+    flex: 1,
     width: '100%',
-    maxWidth: 480,
-    backgroundColor: '#0F1A14',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: 'rgba(0, 179, 104, 0.3)',
-    maxHeight: '90%',
+    height: '100%',
     overflow: 'hidden',
-    paddingBottom: Platform.OS === 'ios' ? 34 : 24,
+  },
+  sheetDark: {
+    backgroundColor: '#060907',
+  },
+  sheetLight: {
+    backgroundColor: '#F5F9F6',
+  },
+  glassHeader: {
+    paddingTop: Platform.OS === 'ios' ? 54 : 16,
     ...Platform.select({
       web: {
-        boxShadow: '0 -10px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 179, 104, 0.1)',
-      },
-      default: {
-        elevation: 20,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: -4 },
-        shadowOpacity: 0.5,
-        shadowRadius: 16,
+        paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 10px))',
       },
     }),
+    paddingBottom: 15,
+    paddingHorizontal: 18,
+    backgroundColor: '#060907',
+    borderBottomWidth: 2,
+    borderBottomColor: '#00E676',
   },
-  containerLight: {
+  glassHeaderLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
-    ...Platform.select({
-      web: {
-        boxShadow: '0 -8px 30px rgba(0, 0, 0, 0.12)',
-      },
-    }),
+    borderBottomColor: '#00E676',
   },
-  sheetHandle: {
-    width: 38,
+  grabberPill: {
+    width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
     alignSelf: 'center',
-    marginTop: 8,
-    marginBottom: 4,
+    marginBottom: 10,
   },
-  sheetHandleLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.15)',
+  grabberPillLight: {
+    backgroundColor: 'rgba(15, 31, 22, 0.18)',
   },
-  header: {
+  headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    gap: 12,
   },
-  headerLight: {
-    borderBottomColor: 'rgba(0, 135, 78, 0.12)',
-  },
-  headerLeft: {
+  headerTitleGroup: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     flex: 1,
-    paddingRight: 10,
   },
-  headerIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+  headerIconWrap: {
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    ...DARK_ICON_BOX,
-  },
-  headerIconBoxLight: {
-    ...LIGHT_ICON_BOX,
   },
   headerTitleCol: {
     flex: 1,
   },
-  headerTitle: {
-    color: '#FFF',
-    fontSize: 16,
+  eyebrow: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
+    fontSize: 9.5,
     fontWeight: '800',
-    letterSpacing: -0.2,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    marginBottom: 1,
   },
-  headerTitleLight: {
-    color: '#121F17',
+  eyebrowLight: {
+    color: '#008751',
   },
-  headerSubtitle: {
-    color: COLORS.primaryLight,
-    fontSize: 11.5,
-    fontWeight: '600',
-    marginTop: 1,
+  largeTitle: {
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 21,
+    fontWeight: '400',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    ...Platform.select({
+      web: { textShadow: '2px 2px 0 #008751' },
+    }),
   },
-  headerSubtitleLight: {
-    color: '#00874E',
+  largeTitleLight: {
+    color: '#0F1F16',
+    ...Platform.select({
+      web: { textShadow: '2px 2px 0 rgba(0, 200, 83, 0.28)' },
+    }),
   },
   closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    width: 36,
+    height: 36,
+    borderRadius: 4,
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.5)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeBtnLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+    backgroundColor: '#F3F8F5',
+    borderColor: '#00E676',
   },
   scrollBody: {
-    flexGrow: 0,
+    flex: 1,
   },
   scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
     paddingHorizontal: 18,
-    paddingTop: 16,
-    paddingBottom: 16,
+    paddingVertical: 20,
+    gap: 14,
   },
   heroCard: {
-    backgroundColor: '#142219',
-    borderRadius: 18,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.25)',
-    marginBottom: 12,
+    backgroundColor: '#000000',
+    borderRadius: 4,
+    padding: 16,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.72)',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.9,
+        shadowRadius: 0,
+        elevation: 6,
+      },
+    }),
   },
   heroCardLight: {
-    backgroundColor: '#F7FAF8',
-    borderColor: 'rgba(0, 135, 78, 0.16)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
     ...Platform.select({
-      web: {
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-      },
+      web: { boxShadow: '4px 4px 0 #00C853' },
     }),
   },
   heroBadgeRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
     gap: 8,
+    flexWrap: 'wrap',
   },
   tagPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
     paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: 12,
-    backgroundColor: 'rgba(0, 179, 104, 0.15)',
+    paddingVertical: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.3)',
+    borderColor: 'rgba(0, 230, 118, 0.48)',
   },
   tagPillLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.08)',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderColor: '#00E676',
   },
   tagText: {
-    color: COLORS.primaryLight,
-    fontSize: 10,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
+    fontSize: 9.5,
     fontWeight: '800',
-    letterSpacing: 0.5,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
   },
   tagTextLight: {
-    color: '#00874E',
+    color: '#008751',
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 8,
-    paddingVertical: 3.5,
-    borderRadius: 12,
-    backgroundColor: 'rgba(242, 182, 0, 0.15)',
+    paddingVertical: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(212, 175, 55, 0.14)',
     borderWidth: 1,
-    borderColor: 'rgba(242, 182, 0, 0.3)',
+    borderColor: 'rgba(212, 175, 55, 0.5)',
   },
   statusBadgeLight: {
-    backgroundColor: 'rgba(242, 182, 0, 0.1)',
-    borderColor: 'rgba(242, 182, 0, 0.25)',
+    backgroundColor: '#FEF3C7',
+    borderColor: 'rgba(217, 119, 6, 0.45)',
   },
   statusBadgeText: {
-    color: '#F2B600',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#D4AF37',
     fontSize: 9.5,
     fontWeight: '800',
-    letterSpacing: 0.3,
+    letterSpacing: 0.5,
   },
   statusBadgeTextLight: {
-    color: '#8A6D00',
+    color: '#B45309',
   },
   heroDescription: {
-    fontSize: 13,
-    color: COLORS.textSecondary,
-    lineHeight: 19,
+    fontSize: 13.5,
+    color: '#C2D6CB',
+    lineHeight: 20,
   },
   heroDescriptionLight: {
     color: '#3F5246',
   },
-  priceCompareBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#0D1510',
-    borderRadius: 16,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-    marginBottom: 12,
-  },
-  priceCompareBoxLight: {
-    backgroundColor: '#F5F9F6',
-    borderColor: 'rgba(0, 135, 78, 0.15)',
-  },
-  priceCol: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  priceDivider: {
-    width: 1,
-    height: 46,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  priceDividerLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.08)',
-  },
-  priceColLabel: {
-    color: COLORS.textMuted,
-    fontSize: 9.5,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-    marginBottom: 2,
-  },
-  textMutedDark: {
-    color: '#607368',
-  },
-  textDark: {
-    color: '#121F17',
-  },
-  priceValueRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 3,
-  },
-  priceValueHighlight: {
-    color: COLORS.primaryLight,
-    fontSize: 20,
-    fontWeight: '900',
-  },
-  priceValueStandard: {
-    color: '#FFF',
-    fontSize: 20,
-    fontWeight: '900',
-  },
-  priceAvailableNow: {
-    color: '#00B368',
-    fontSize: 10,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  priceUnlockDate: {
-    color: '#F2B600',
-    fontSize: 10,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  priceUnlockDateLight: {
-    color: '#8A6D00',
-  },
   benefitsCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.07)',
-    padding: 12,
-    marginBottom: 16,
-    gap: 8,
+    backgroundColor: '#000000',
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.6)',
+    padding: 14,
+    gap: 10,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 5,
+      },
+    }),
   },
   benefitsCardLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.02)',
-    borderColor: 'rgba(0, 0, 0, 0.06)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+    }),
   },
   benefitRow: {
     flexDirection: 'row',
@@ -545,104 +509,88 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   benefitBullet: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: 'rgba(0, 179, 104, 0.15)',
+    width: 28,
+    height: 28,
+    borderRadius: 2,
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   benefitBulletLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.1)',
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderColor: '#00E676',
   },
   benefitText: {
     flex: 1,
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
+    fontFamily: RETRO_FONTS.mono,
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#F2EFE6',
   },
   benefitTextLight: {
-    color: '#24332A',
+    color: '#0F1F16',
   },
   actionsCol: {
     width: '100%',
-    gap: 9,
+    gap: 10,
+    marginTop: 4,
   },
   primaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.primaryLight,
-    paddingVertical: 13,
-    borderRadius: 16,
-    ...Platform.select({
-      web: {
-        boxShadow: '0 4px 16px rgba(0, 179, 104, 0.35)',
-      },
-    }),
+    paddingVertical: 14,
+    ...RETRO_UI.btnPrimary,
   },
   primaryBtnText: {
-    color: '#08120C',
-    fontSize: 14,
-    fontWeight: '800',
-    letterSpacing: 0.2,
+    ...RETRO_UI.btnPrimaryText,
+    fontSize: 13,
   },
   secondaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
-    paddingVertical: 11,
-    borderRadius: 16,
+    paddingVertical: 12,
+    ...RETRO_UI.btnGhost,
   },
   secondaryBtnLight: {
-    backgroundColor: 'rgba(0, 0, 0, 0.04)',
-    borderColor: 'rgba(0, 0, 0, 0.12)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
   },
   secondaryBtnText: {
-    color: COLORS.textPrimary,
-    fontSize: 13.5,
-    fontWeight: '700',
+    ...RETRO_UI.btnGhostText,
+    fontSize: 12,
   },
   secondaryBtnTextLight: {
-    color: '#1F2E25',
-  },
-  simulateBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(242, 182, 0, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(242, 182, 0, 0.3)',
-    paddingVertical: 10,
-    borderRadius: 16,
-  },
-  simulateBtnLight: {
-    backgroundColor: '#FFFDF0',
-    borderColor: 'rgba(242, 182, 0, 0.35)',
-  },
-  simulateBtnText: {
-    color: '#F2B600',
-    fontSize: 12,
-    fontWeight: '700',
+    color: '#0F1F16',
   },
   cancelBtn: {
-    paddingVertical: 6,
+    paddingVertical: 11,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#000000',
+    borderRadius: 2,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.4)',
+  },
+  cancelBtnLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
   },
   cancelBtnText: {
-    color: COLORS.textSecondary,
-    fontSize: 12.5,
-    fontWeight: '600',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#B8C8BF',
+    fontSize: 11.5,
+    fontWeight: '800',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
   },
   cancelBtnTextLight: {
-    color: '#65786C',
+    color: '#0F1F16',
   },
 });
 

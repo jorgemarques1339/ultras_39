@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { View, Text, Image, StyleSheet, Platform } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { RETRO_FONTS } from '../theme/colors';
+import HeaderAlertsBell from './HeaderAlertsBell';
 
 const HEADER_TITLES = {
   home: { prefix: 'GRUPO', accent: '39' },
@@ -11,59 +11,28 @@ const HEADER_TITLES = {
   settings: { prefix: 'DEFIN', accent: 'IÇÕES', noSpace: true },
 };
 
-const MATCH_CENTER_HEADER_DARK = [
-  'rgba(10, 46, 30, 0.90)',
-  'rgba(0, 90, 54, 0.88)',
-  'rgba(9, 30, 21, 0.92)',
-];
-
-const MATCH_CENTER_HEADER_LIGHT = [
-  'rgba(217, 244, 229, 0.88)',
-  'rgba(236, 249, 242, 0.86)',
-  'rgba(203, 238, 219, 0.88)',
-];
-
 function AppTopHeader({ activeTab, isDark = true }) {
   const { prefix, accent, noSpace } = HEADER_TITLES[activeTab] || HEADER_TITLES.home;
-  const isHome = activeTab === 'home';
-
-  const content = (
-    <View style={styles.brandRow}>
-      <View style={[styles.logoCircle, !isDark && styles.logoCircleLight]}>
-        <Image
-          source={require('../../assets/logo_39.png')}
-          style={styles.logoImg}
-          resizeMode="contain"
-        />
-      </View>
-      <Text style={[styles.brandName, !isDark && styles.brandNameLight]} maxFontSizeMultiplier={1.25}>
-        {prefix}
-        {noSpace ? '' : ' '}
-        <Text style={[styles.greenText, !isDark && styles.greenTextLight]}>{accent}</Text>
-      </Text>
-    </View>
-  );
-
-  if (isHome) {
-    return (
-      <LinearGradient
-        colors={isDark ? MATCH_CENTER_HEADER_DARK : MATCH_CENTER_HEADER_LIGHT}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[
-          styles.header,
-          styles.headerHomeBorder,
-          !isDark && styles.headerHomeBorderLight,
-        ]}
-      >
-        {content}
-      </LinearGradient>
-    );
-  }
 
   return (
     <View style={[styles.header, !isDark && styles.headerLight]}>
-      {content}
+      <View style={styles.headerInner}>
+        <View style={styles.brandRow}>
+          <View style={[styles.logoCircle, !isDark && styles.logoCircleLight]}>
+            <Image
+              source={require('../../assets/logo_39.png')}
+              style={styles.logoImg}
+              resizeMode="contain"
+            />
+          </View>
+          <Text style={[styles.brandName, !isDark && styles.brandNameLight]} maxFontSizeMultiplier={1.25}>
+            {prefix}
+            {noSpace ? '' : ' '}
+            <Text style={[styles.greenText, !isDark && styles.greenTextLight]}>{accent}</Text>
+          </Text>
+        </View>
+        <HeaderAlertsBell isDark={isDark} style={styles.bellRight} />
+      </View>
     </View>
   );
 }
@@ -96,6 +65,17 @@ const styles = StyleSheet.create({
   },
   headerHomeBorderLight: {
     borderBottomColor: '#008751',
+  },
+  headerInner: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  bellRight: {
+    position: 'absolute',
+    right: 0,
   },
   brandRow: {
     flexDirection: 'row',

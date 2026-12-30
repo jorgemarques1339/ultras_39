@@ -513,20 +513,6 @@ function MatchCenterCarousel({
       onMouseLeave={Platform.OS === 'web' ? () => setIsPaused(false) : undefined}
       style={[styles.carouselContainer, !isDark && styles.carouselContainerLight]}
     >
-      {/* Cabeçalho Integrado GRUPO 39 (Parte única com o Match Center) */}
-      <View style={styles.integratedHeaderRow}>
-        <View style={[styles.integratedLogoCircle, !isDark && styles.integratedLogoCircleLight]}>
-          <Image
-            source={require('../../assets/logo_39.png')}
-            style={styles.integratedLogoImg}
-            resizeMode="contain"
-          />
-        </View>
-        <Text style={[styles.integratedBrandName, !isDark && styles.integratedBrandNameLight]}>
-          GRUPO <Text style={[styles.integratedGreenText, !isDark && styles.integratedGreenTextLight]}>39</Text>
-        </Text>
-      </View>
-
       <FlatList
         ref={flatListRef}
         data={listData}
@@ -611,11 +597,17 @@ const styles = StyleSheet.create({
     borderColor: '#008751',
   },
   integratedHeaderRow: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
     marginBottom: 12,
+    position: 'relative',
+  },
+  integratedBellRight: {
+    position: 'absolute',
+    right: 0,
   },
   integratedLogoCircle: {
     width: 42,

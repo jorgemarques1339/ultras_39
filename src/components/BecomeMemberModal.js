@@ -6,11 +6,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  TextInput,
   Platform,
-  KeyboardAvoidingView,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   X,
   CheckCircle2,
@@ -19,7 +16,9 @@ import {
   ChevronRight,
   MapPin,
 } from 'lucide-react-native';
-import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '../theme/colors';
+import SwipeDownSheet from './SwipeDownSheet';
+import { triggerHaptic } from '../utils/haptics';
+import { RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
 const MEMBERSHIP_CRITERIA = [
   {
@@ -50,53 +49,75 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
 
   if (!visible) return null;
 
+  const handleDismissOrBack = () => {
+    triggerHaptic('light');
+    if (step === 'sede') {
+      setStep('criteria');
+    } else {
+      onClose();
+    }
+  };
+
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
-      onRequestClose={onClose}
+      animationType="fade"
+      onRequestClose={handleDismissOrBack}
     >
-      <KeyboardAvoidingView
-        style={styles.overlay}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <View style={[styles.container, !isDark && styles.containerLight]}>
-          {/* Header */}
-          <View style={[styles.header, !isDark && styles.headerLight]}>
-            <View style={styles.headerLeft}>
-              {step === 'sede' ? (
-                <TouchableOpacity
-                  onPress={() => setStep('criteria')}
-                  style={[styles.backBtn, !isDark && styles.closeBtnLight]}
-                  activeOpacity={0.7}
-                >
-                  <ArrowLeft size={15} color={isDark ? COLORS.primaryLight : '#00874E'} />
-                </TouchableOpacity>
-              ) : (
-                <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                  <ShieldCheck size={18} color="#FFFFFF" />
+      <View style={[styles.backdrop, !isDark && styles.backdropLight]}>
+        <SwipeDownSheet
+          onDismiss={handleDismissOrBack}
+          isDark={isDark}
+          showHandle={false}
+          style={[styles.sheet, isDark ? styles.sheetDark : styles.sheetLight]}
+        >
+          {/* Cabeçalho Retro-Ultra Padronizado */}
+          <View style={[styles.glassHeader, !isDark && styles.glassHeaderLight]}>
+            <View style={[styles.grabberPill, !isDark && styles.grabberPillLight]} />
+            <View style={styles.headerTopRow}>
+              <View style={styles.headerTitleGroup}>
+                {step === 'sede' ? (
+                  <TouchableOpacity
+                    onPress={() => {
+                      triggerHaptic('light');
+                      setStep('criteria');
+                    }}
+                    style={[styles.backBtn, !isDark && styles.closeBtnLight]}
+                    activeOpacity={0.75}
+                    accessibilityLabel="Voltar aos critérios"
+                  >
+                    <ArrowLeft size={16} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.4} />
+                  </TouchableOpacity>
+                ) : (
+                  <View style={styles.headerIconWrap}>
+                    <ShieldCheck size={24} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.3} />
+                  </View>
+                )}
+                <View style={styles.headerTitleCol}>
+                  <Text style={[styles.eyebrow, !isDark && styles.eyebrowLight]} numberOfLines={1}>
+                    {step === 'sede'
+                      ? 'COMO CONCLUIR A TUA ADESÃO'
+                      : 'CRITÉRIOS OBRIGATÓRIOS DE ADESÃO'}
+                  </Text>
+                  <Text style={[styles.largeTitle, !isDark && styles.largeTitleLight]} numberOfLines={1}>
+                    {step === 'sede' ? 'Inscrição na Sede G39' : 'Ser Sócio do Grupo 39'}
+                  </Text>
                 </View>
-              )}
-              <View style={styles.headerTitleCol}>
-                <Text style={[styles.headerTitle, !isDark && styles.textDark]} numberOfLines={1}>
-                  {step === 'sede' ? 'Inscrição na Sede G39' : 'Ser Sócio do Grupo 39'}
-                </Text>
-                <Text style={[styles.headerSubtitle, !isDark && styles.headerSubtitleLight]} numberOfLines={1}>
-                  {step === 'sede'
-                    ? 'Como concluir a tua adesão'
-                    : 'Critérios obrigatórios de adesão'}
-                </Text>
               </View>
-            </View>
 
-            <TouchableOpacity
-              onPress={onClose}
-              style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
-              activeOpacity={0.7}
-            >
-              <X size={15} color={isDark ? COLORS.textSecondary : '#5A6E63'} />
-            </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  triggerHaptic('light');
+                  onClose();
+                }}
+                style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
+                activeOpacity={0.75}
+                accessibilityLabel="Fechar"
+              >
+                <X size={18} color={isDark ? '#F2EFE6' : '#0F1F16'} strokeWidth={2.4} />
+              </TouchableOpacity>
+            </View>
           </View>
 
           <ScrollView
@@ -109,7 +130,7 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
               <>
                 <View style={[styles.noticeBanner, !isDark && styles.noticeBannerLight]}>
                   <Text style={[styles.noticeBannerText, !isDark && styles.textDark]}>
-                    Para seres sócio do <Text style={styles.boldGreen}>Grupo 39</Text>, tens de cumprir obrigatoriamente os seguintes critérios:
+                    Para seres sócio do <Text style={[styles.boldGreen, !isDark && styles.boldGreenLight]}>Grupo 39</Text>, tens de cumprir obrigatoriamente os seguintes critérios:
                   </Text>
                 </View>
 
@@ -119,8 +140,8 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
                       key={item.id}
                       style={[styles.criteriaCard, !isDark && styles.criteriaCardLight]}
                     >
-                      <View style={styles.criteriaCheckBox}>
-                        <CheckCircle2 size={18} color={isDark ? '#00E676' : '#00874E'} />
+                      <View style={[styles.criteriaCheckBox, !isDark && styles.criteriaCheckBoxLight]}>
+                        <CheckCircle2 size={18} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.3} />
                       </View>
                       <View style={styles.criteriaTextCol}>
                         <Text style={[styles.criteriaTitle, !isDark && styles.textDark]}>
@@ -140,26 +161,29 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
                   </Text>
                 </View>
 
-                <TouchableOpacity onPress={() => setStep('sede')} activeOpacity={0.86}>
-                  <LinearGradient
-                    colors={['#00B368', '#00874E']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={styles.primaryBtn}
-                  >
-                    <Text style={styles.primaryBtnText}>
-                      Sim, preencho os critérios
-                    </Text>
-                    <ChevronRight size={16} color="#FFFFFF" />
-                  </LinearGradient>
+                <TouchableOpacity
+                  style={styles.primaryBtn}
+                  onPress={() => {
+                    triggerHaptic('light');
+                    setStep('sede');
+                  }}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.primaryBtnText}>
+                    Sim, preencho os critérios
+                  </Text>
+                  <ChevronRight size={16} color="#031008" strokeWidth={2.5} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={[styles.cancelBtn, !isDark && styles.cancelBtnLight]}
-                  onPress={onClose}
+                  onPress={() => {
+                    triggerHaptic('light');
+                    onClose();
+                  }}
                   activeOpacity={0.8}
                 >
-                  <Text style={[styles.cancelBtnText, !isDark && styles.textMutedDark]}>
+                  <Text style={[styles.cancelBtnText, !isDark && styles.cancelBtnTextLight]}>
                     Ainda não cumpro os critérios
                   </Text>
                 </TouchableOpacity>
@@ -168,14 +192,14 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
 
             {step === 'sede' && (
               <View style={styles.confirmedWrap}>
-                <View style={styles.confirmedIconCircle}>
-                  <MapPin size={32} color="#00E676" />
+                <View style={[styles.confirmedIconCircle, !isDark && styles.confirmedIconCircleLight]}>
+                  <MapPin size={30} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.2} />
                 </View>
                 <Text style={[styles.confirmedTitle, !isDark && styles.textDark]}>
                   Dirige-te à Sede do Grupo 39
                 </Text>
                 <Text style={[styles.confirmedSub, !isDark && styles.textMutedDark]}>
-                  Para concluíres a tua inscrição, vais ter de te dirigir à <Text style={styles.boldGreen}>Sede do Grupo 39</Text> para preencher o formulário oficial, efetuar o pagamento da quota anual e receber os teus <Text style={styles.boldGreen}>dados de acesso</Text> para fazer login na app.
+                  Para concluíres a tua inscrição, vais ter de te dirigir à <Text style={[styles.boldGreen, !isDark && styles.boldGreenLight]}>Sede do Grupo 39</Text> para preencher o formulário oficial, efetuar o pagamento da quota anual e receber os teus <Text style={[styles.boldGreen, !isDark && styles.boldGreenLight]}>dados de acesso</Text> para fazer login na app.
                 </Text>
 
                 <View style={[styles.summaryCard, !isDark && styles.summaryCardLight]}>
@@ -185,7 +209,7 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
                   </View>
                   <View style={styles.summaryRow}>
                     <Text style={[styles.summaryLabel, !isDark && styles.textMutedDark]}>2. Pagamento</Text>
-                    <Text style={styles.summaryValGreen}>12,00 € / ano</Text>
+                    <Text style={[styles.summaryValGreen, !isDark && styles.boldGreenLight]}>12,00 € / ano</Text>
                   </View>
                   <View style={styles.summaryRow}>
                     <Text style={[styles.summaryLabel, !isDark && styles.textMutedDark]}>3. Acesso à App</Text>
@@ -193,186 +217,271 @@ function BecomeMemberModal({ visible, onClose, isDark = true }) {
                   </View>
                 </View>
 
-                <TouchableOpacity style={styles.doneBtn} onPress={onClose} activeOpacity={0.85}>
+                <TouchableOpacity
+                  style={styles.doneBtn}
+                  onPress={() => {
+                    triggerHaptic('light');
+                    onClose();
+                  }}
+                  activeOpacity={0.85}
+                >
                   <Text style={styles.doneBtnText}>Entendido</Text>
                 </TouchableOpacity>
               </View>
             )}
           </ScrollView>
-        </View>
-      </KeyboardAvoidingView>
+        </SwipeDownSheet>
+      </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
+  backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.82)',
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
     justifyContent: 'flex-end',
   },
-  container: {
-    backgroundColor: '#060907',
-    borderTopLeftRadius: 6,
-    borderTopRightRadius: 6,
-    maxHeight: '90%',
-    borderWidth: 2,
-    borderColor: 'rgba(0, 230, 118, 0.48)',
+  backdropLight: {
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+  },
+  sheet: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
     overflow: 'hidden',
   },
-  containerLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
+  sheetDark: {
+    backgroundColor: '#060907',
   },
-  header: {
+  sheetLight: {
+    backgroundColor: '#F5F9F6',
+  },
+  glassHeader: {
+    paddingTop: Platform.OS === 'ios' ? 54 : 16,
+    ...Platform.select({
+      web: {
+        paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 10px))',
+      },
+    }),
+    paddingBottom: 15,
+    paddingHorizontal: 18,
+    backgroundColor: '#060907',
+    borderBottomWidth: 2,
+    borderBottomColor: '#00E676',
+  },
+  glassHeaderLight: {
+    backgroundColor: '#FFFFFF',
+    borderBottomColor: '#00E676',
+  },
+  grabberPill: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    alignSelf: 'center',
+    marginBottom: 10,
+  },
+  grabberPillLight: {
+    backgroundColor: 'rgba(15, 31, 22, 0.18)',
+  },
+  headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    gap: 12,
   },
-  headerLight: {
-    borderBottomColor: 'rgba(0, 135, 78, 0.12)',
-  },
-  headerLeft: {
+  headerTitleGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     flex: 1,
   },
-  headerIconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+  headerIconWrap: {
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    ...DARK_ICON_BOX,
-  },
-  headerIconBoxLight: {
-    ...LIGHT_ICON_BOX,
   },
   backBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(0, 179, 104, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.3)',
+    width: 36,
+    height: 36,
+    borderRadius: 4,
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.5)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitleCol: {
     flex: 1,
   },
-  headerTitle: {
-    color: '#FFFFFF',
-    fontSize: 15.5,
+  eyebrow: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#00E676',
+    fontSize: 9.5,
     fontWeight: '800',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    marginBottom: 1,
   },
-  headerSubtitle: {
-    color: COLORS.primaryLight,
-    fontSize: 11,
-    fontWeight: '700',
-    marginTop: 1,
+  eyebrowLight: {
+    color: '#008751',
   },
-  headerSubtitleLight: {
-    color: '#00874E',
+  largeTitle: {
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 20,
+    fontWeight: '400',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
+    ...Platform.select({
+      web: { textShadow: '2px 2px 0 #008751' },
+    }),
+  },
+  largeTitleLight: {
+    color: '#0F1F16',
+    ...Platform.select({
+      web: { textShadow: '2px 2px 0 rgba(0, 200, 83, 0.28)' },
+    }),
   },
   closeBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    width: 36,
+    height: 36,
+    borderRadius: 4,
+    backgroundColor: '#0B110D',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.5)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeBtnLight: {
-    backgroundColor: '#EDF5F0',
+    backgroundColor: '#F3F8F5',
+    borderColor: '#00E676',
   },
   scrollBody: {
-    flexGrow: 0,
+    flex: 1,
   },
   scrollContent: {
-    padding: 16,
-    paddingBottom: 28,
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: 18,
+    paddingBottom: 30,
     gap: 12,
   },
   noticeBanner: {
-    backgroundColor: '#132119',
-    borderRadius: 14,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.22)',
+    backgroundColor: '#000000',
+    borderRadius: 4,
+    padding: 14,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.65)',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 5,
+      },
+    }),
   },
   noticeBannerLight: {
-    backgroundColor: '#F3FAF6',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+    }),
   },
   noticeBannerText: {
-    color: '#FFFFFF',
+    color: '#F2EFE6',
     fontSize: 13,
     lineHeight: 19,
     fontWeight: '600',
   },
   boldGreen: {
-    color: '#00B368',
+    color: '#00E676',
     fontWeight: '800',
   },
+  boldGreenLight: {
+    color: '#008751',
+  },
   criteriaList: {
-    gap: 9,
+    gap: 10,
   },
   criteriaCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
-    backgroundColor: '#121E18',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.2)',
-    borderRadius: 14,
-    padding: 12,
+    gap: 12,
+    backgroundColor: '#000000',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.65)',
+    borderRadius: 4,
+    padding: 13,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 5,
+      },
+    }),
   },
   criteriaCardLight: {
-    backgroundColor: '#F8FAF9',
-    borderColor: 'rgba(0, 135, 78, 0.16)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+    }),
   },
   criteriaCheckBox: {
     width: 34,
     height: 34,
-    borderRadius: 10,
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
+    borderRadius: 2,
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  criteriaCheckBoxLight: {
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderColor: '#00E676',
   },
   criteriaTextCol: {
     flex: 1,
   },
   criteriaTitle: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '800',
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 15.5,
+    fontWeight: '400',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
   },
   criteriaDesc: {
-    color: '#8FA89B',
+    color: '#B8C8BF',
     fontSize: 11.5,
     marginTop: 2,
-    lineHeight: 15,
+    lineHeight: 16,
   },
   questionBox: {
-    backgroundColor: 'rgba(0, 135, 78, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.3)',
-    borderRadius: 12,
-    padding: 11,
+    backgroundColor: '#000000',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.55)',
+    borderRadius: 4,
+    padding: 12,
   },
   questionBoxLight: {
-    backgroundColor: '#EBF7F0',
-    borderColor: 'rgba(0, 135, 78, 0.25)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
   },
   questionText: {
-    color: '#FFFFFF',
-    fontSize: 12.5,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#F2EFE6',
+    fontSize: 11.5,
     fontWeight: '700',
     textAlign: 'center',
   },
@@ -382,7 +491,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     ...RETRO_UI.btnPrimary,
-    paddingVertical: 13,
+    paddingVertical: 14,
   },
   primaryBtnText: {
     ...RETRO_UI.btnPrimaryText,
@@ -391,114 +500,87 @@ const styles = StyleSheet.create({
   cancelBtn: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 11,
-    ...RETRO_UI.btnGhost,
+    paddingVertical: 12,
+    backgroundColor: '#000000',
+    borderRadius: 2,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.4)',
   },
   cancelBtnLight: {
-    backgroundColor: '#F3F6F4',
-    borderColor: 'rgba(0, 0, 0, 0.16)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
   },
   cancelBtnText: {
     fontFamily: RETRO_FONTS.mono,
     color: '#B8C8BF',
-    fontSize: 11.5,
-    fontWeight: '700',
+    fontSize: 11,
+    fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
-  whatsappNotice: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 9,
-    backgroundColor: 'rgba(0, 179, 104, 0.1)',
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.25)',
-  },
-  whatsappNoticeLight: {
-    backgroundColor: '#EDF7F1',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
-  },
-  whatsappNoticeText: {
-    flex: 1,
-    color: '#FFFFFF',
-    fontSize: 12,
-    lineHeight: 17,
-    fontWeight: '600',
-  },
-  inputsGroup: {
-    gap: 11,
-  },
-  inputField: {
-    gap: 5,
-  },
-  inputLabel: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  input: {
-    backgroundColor: '#131F19',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-    borderRadius: 12,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '600',
-  },
-  inputLight: {
-    backgroundColor: '#F4F8F6',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
-    color: '#0E1712',
-  },
-  errorText: {
-    color: '#FF5252',
-    fontSize: 12,
-    fontWeight: '700',
+  cancelBtnTextLight: {
+    color: '#0F1F16',
   },
   confirmedWrap: {
     alignItems: 'center',
     paddingVertical: 10,
-    gap: 10,
+    gap: 12,
   },
   confirmedIconCircle: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: 4,
     backgroundColor: 'rgba(0, 230, 118, 0.14)',
     borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.4)',
+    borderColor: '#00E676',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  confirmedIconCircleLight: {
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderColor: '#00E676',
+  },
   confirmedTitle: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '900',
+    fontFamily: RETRO_FONTS.display,
+    color: '#F2EFE6',
+    fontSize: 20,
+    fontWeight: '400',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
     textAlign: 'center',
   },
   confirmedSub: {
-    color: '#8FA89B',
-    fontSize: 12.5,
+    color: '#B8C8BF',
+    fontSize: 13,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 19,
   },
   summaryCard: {
     width: '100%',
-    backgroundColor: '#121E18',
-    borderRadius: 14,
-    padding: 13,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: '#000000',
+    borderRadius: 4,
+    padding: 14,
+    gap: 10,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.65)',
     marginTop: 4,
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+      default: {
+        shadowColor: '#00C853',
+        shadowOffset: { width: 3, height: 3 },
+        shadowOpacity: 0.85,
+        shadowRadius: 0,
+        elevation: 5,
+      },
+    }),
   },
   summaryCardLight: {
-    backgroundColor: '#F4FAF6',
-    borderColor: 'rgba(0, 135, 78, 0.16)',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#00E676',
+    ...Platform.select({
+      web: { boxShadow: '4px 4px 0 #00C853' },
+    }),
   },
   summaryRow: {
     flexDirection: 'row',
@@ -506,36 +588,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   summaryLabel: {
-    color: '#8FA89B',
-    fontSize: 12,
-    fontWeight: '600',
+    fontFamily: RETRO_FONTS.mono,
+    color: '#7B8F84',
+    fontSize: 11.5,
+    fontWeight: '700',
   },
   summaryVal: {
-    color: '#FFFFFF',
-    fontSize: 12.5,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#F2EFE6',
+    fontSize: 12,
     fontWeight: '800',
   },
   summaryValGreen: {
+    fontFamily: RETRO_FONTS.mono,
     color: '#00E676',
-    fontSize: 13.5,
-    fontWeight: '900',
+    fontSize: 13,
+    fontWeight: '800',
   },
   doneBtn: {
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 13,
-    borderRadius: 12,
-    backgroundColor: '#00874E',
+    paddingVertical: 14,
+    ...RETRO_UI.btnPrimary,
     marginTop: 6,
   },
   doneBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '800',
+    ...RETRO_UI.btnPrimaryText,
+    fontSize: 12.5,
   },
   textDark: {
-    color: '#0E1712',
+    color: '#0F1F16',
   },
   textMutedDark: {
     color: '#556A5E',

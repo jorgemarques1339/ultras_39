@@ -310,10 +310,8 @@ function MainApp() {
           !isDark && !isTablet && styles.appContainerMobileLight,
         ]}
       >
-        {/* Header Superior Unificado nas abas Loja, Apoio, Perfil e Definições (no Início está integrado no Match Center) */}
-        {activeTab !== 'home' && (
-          <AppTopHeader activeTab={activeTab} isDark={isDark} />
-        )}
+        {/* Header Superior Unificado em todas as abas (Início, Loja, Apoio, Perfil e Definições) */}
+        <AppTopHeader activeTab={activeTab} isDark={isDark} />
 
         {/* Ecrãs Conforme a Aba Ativa com Lazy-Mount, Keep-Alive e Transição Suave */}
         <View style={[styles.screenArea, !isDark && styles.screenAreaLight]}>

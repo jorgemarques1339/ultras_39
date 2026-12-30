@@ -1,288 +1,193 @@
-import React, { useState, useEffect, useRef, useMemo, memo } from 'react';
+import React, { useEffect, useMemo, useRef, useState, memo } from 'react';
 import {
   View,
   Text,
   Pressable,
-  StyleSheet,
   Animated,
+  Easing,
+  StyleSheet,
   Platform,
-  useWindowDimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import {
-  BellRing,
-  TriangleAlert,
-  Megaphone,
-  ChevronRight,
-} from 'lucide-react-native';
+import { ChevronRight, Megaphone } from 'lucide-react-native';
 import { useAlerts } from '../context/AlertsContext';
-import { GROUP_EVENTS } from './EventosModal';
+import { useAppSettings } from '../context/AppSettingsContext';
 import { triggerHaptic } from '../utils/haptics';
 import { RETRO_FONTS } from '../theme/colors';
 
-const PRIORITY_THEMES = {
-  urgent: {
-    accent: '#FF5252',
-    badgeBgDark: 'rgba(255, 82, 82, 0.2)',
-    badgeBgLight: 'rgba(220, 38, 38, 0.1)',
-    badgeBorderDark: 'rgba(255, 82, 82, 0.5)',
-    badgeBorderLight: 'rgba(220, 38, 38, 0.32)',
-    cardGradientDark: ['rgba(46, 16, 20, 0.96)', 'rgba(15, 19, 17, 0.98)'],
-    cardGradientLight: ['#FEF2F2', '#FFFFFF'],
-    textDark: '#FF7B7B',
-    textLight: '#DC2626',
-    label: 'URGENTE',
-    Icon: TriangleAlert,
-  },
-  high: {
-    accent: '#F59E0B',
-    badgeBgDark: 'rgba(245, 158, 11, 0.2)',
-    badgeBgLight: 'rgba(217, 119, 6, 0.1)',
-    badgeBorderDark: 'rgba(245, 158, 11, 0.5)',
-    badgeBorderLight: 'rgba(217, 119, 6, 0.32)',
-    cardGradientDark: ['rgba(38, 28, 12, 0.96)', 'rgba(14, 20, 16, 0.98)'],
-    cardGradientLight: ['#FFFBEB', '#FFFFFF'],
-    textDark: '#FBBF24',
-    textLight: '#B45309',
-    label: 'IMPORTANTE',
-    Icon: Megaphone,
-  },
-  normal: {
-    accent: '#00A859',
-    badgeBgDark: 'rgba(0, 168, 89, 0.2)',
-    badgeBgLight: 'rgba(0, 135, 78, 0.1)',
-    badgeBorderDark: 'rgba(0, 168, 89, 0.48)',
-    badgeBorderLight: 'rgba(0, 135, 78, 0.28)',
-    cardGradientDark: ['rgba(0, 128, 70, 0.48)', 'rgba(8, 28, 17, 0.96)'],
-    cardGradientLight: ['#F0FAF4', '#FFFFFF'],
-    textDark: '#34D399',
-    textLight: '#00874E',
-    label: 'COMUNICADO',
-    Icon: BellRing,
-  },
-};
+function ImportantAlertsBanner({ isDark = true }) {
+  const { activeBannerAlerts, openAlertsModal } = useAlerts();
+  const { appSettings } = useAppSettings();
+  const notificationsEnabled = appSettings?.notifications !== false;
 
-function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive = true, onOpenEventos }) {
-  const { width } = useWindowDimensions();
-  const isNarrowPhone = width < 370;
-  const { activeBannerAlerts, unreadCount, openAlertsModal } = useAlerts();
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const fadeAnim = useRef(new Animated.Value(1)).current;
-  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const hasUrgentAlert = useMemo(
+    () =>
+      (activeBannerAlerts || []).some(
+        (a) =>
+          String(a?.priority || '').toLowerCase() === 'urgent' ||
+          String(a?.category || '').toLowerCase() === 'urgente' ||
+          String(a?.badge || '').toLowerCase() === 'urgente'
+      ),
+    [activeBannerAlerts]
+  );
 
-  const combinedAlerts = useMemo(() => {
-    const eventItems = (GROUP_EVENTS || []).map((ev) => ({
-      id: `event-${ev.id}`,
-      isEvent: true,
-      category: 'evento',
-      priority: 'normal',
-      badge: 'EVENTO',
-      bannerTitle: ev.title,
-      bannerSubtitle: `${ev.dateLabel} · ${ev.match || ev.location}`,
-      timeLabel: `${ev.day} ${ev.month}`,
-    }));
-    return [...eventItems, ...activeBannerAlerts];
+  const tickerText = useMemo(() => {
+    if (!activeBannerAlerts || activeBannerAlerts.length === 0) return '';
+    return (
+      activeBannerAlerts
+        .map((a) => {
+          const tag = (a.badge || a.category || 'ALERTA').toUpperCase();
+          const title = a.bannerTitle || a.title || '';
+          return `● ${tag}: ${title}`;
+        })
+        .join('     ///     ') + '     ///     '
+    );
   }, [activeBannerAlerts]);
 
-  const total = combinedAlerts.length;
-  const safeIndex = total > 0 ? currentIndex % total : 0;
-  const currentAlert = total > 0 ? combinedAlerts[safeIndex] : null;
+  const [trackWidth, setTrackWidth] = useState(0);
+  const scrollX = useRef(new Animated.Value(0)).current;
+  const pulseAnim = useRef(new Animated.Value(1)).current;
 
-  // Pulso discreto no indicador ao vivo
   useEffect(() => {
-    if (!isActive || total === 0) return undefined;
-    const loop = Animated.loop(
+    if (!hasUrgentAlert) {
+      pulseAnim.setValue(1);
+      return undefined;
+    }
+    const pulseLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, {
-          toValue: 0.35,
-          duration: 950,
+          toValue: 0.25,
+          duration: 600,
           useNativeDriver: Platform.OS !== 'web',
         }),
         Animated.timing(pulseAnim, {
           toValue: 1,
-          duration: 950,
+          duration: 600,
           useNativeDriver: Platform.OS !== 'web',
         }),
       ])
     );
-    loop.start();
-    return () => loop.stop();
-  }, [isActive, total, pulseAnim]);
+    pulseLoop.start();
+    return () => pulseLoop.stop();
+  }, [hasUrgentAlert, pulseAnim]);
 
-  // Rotação automática suave entre alertas importantes (reinicia ao interagir nos pontos)
   useEffect(() => {
-    if (!isActive || total <= 1) return undefined;
-    const timer = setTimeout(() => {
-      Animated.timing(fadeAnim, {
-        toValue: 0.25,
-        duration: 180,
+    if (!trackWidth || !tickerText) return undefined;
+
+    scrollX.setValue(0);
+    const durationMs = Math.max(9000, Math.round(trackWidth * 24));
+    const anim = Animated.loop(
+      Animated.timing(scrollX, {
+        toValue: -trackWidth,
+        duration: durationMs,
+        easing: Easing.linear,
         useNativeDriver: Platform.OS !== 'web',
-      }).start(() => {
-        setCurrentIndex((prev) => (prev + 1) % total);
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          duration: 240,
-          useNativeDriver: Platform.OS !== 'web',
-        }).start();
-      });
-    }, 4500);
-    return () => clearTimeout(timer);
-  }, [isActive, total, safeIndex, fadeAnim]);
+      })
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [trackWidth, tickerText, scrollX]);
 
-  if (!currentAlert) return null;
-
-  const theme = PRIORITY_THEMES[currentAlert.priority] || PRIORITY_THEMES.normal;
-  const PriorityIcon = theme.Icon;
-  const accentColor = theme.accent;
-
-  const handleOpen = () => {
-    triggerHaptic('light');
-    if (currentAlert.isEvent && onOpenEventos) {
-      onOpenEventos();
-      return;
-    }
-    openAlertsModal(currentAlert.category || 'all');
-  };
-
-  const handleSelectDot = (idx) => {
-    triggerHaptic('light');
-    setCurrentIndex(idx);
-  };
+  if (!notificationsEnabled || !activeBannerAlerts || activeBannerAlerts.length === 0) {
+    return null;
+  }
 
   return (
-    <View style={[styles.wrapper, isSmallScreen && styles.wrapperSmall]}>
+    <View style={styles.wrapper}>
       <Pressable
-        onPress={handleOpen}
+        onPress={() => {
+          triggerHaptic('light');
+          openAlertsModal();
+        }}
         style={({ pressed }) => [
           styles.pressable,
           pressed && styles.pressed,
         ]}
         accessibilityRole="button"
-        accessibilityLabel={`Alerta importante: ${currentAlert.bannerTitle}. Toca para ver detalhes.`}
+        accessibilityLabel="Abrir alertas do Grupo 39"
       >
         <LinearGradient
-          colors={isDark ? theme.cardGradientDark : theme.cardGradientLight}
+          colors={
+            isDark
+              ? ['#F7FAF8', '#EFECE3']
+              : ['#0D1711', '#040806']
+          }
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[
-            styles.card,
-            isDark ? styles.cardDark : styles.cardLight,
-            { borderColor: isDark ? theme.badgeBorderDark : theme.badgeBorderLight },
-            isSmallScreen && styles.cardSmall,
+            styles.tickerBar,
+            !isDark && styles.tickerBarLight,
+            hasUrgentAlert && styles.tickerBarUrgent,
           ]}
         >
-          {/* Barra lateral de prioridade */}
-          <View style={[styles.leftBar, { backgroundColor: accentColor }]} />
-
-          {/* Ícone com halo discreto */}
+          {/* Filete superior rústico-moderno */}
           <View
             style={[
-              styles.iconBox,
-              {
-                backgroundColor: isDark ? theme.badgeBgDark : theme.badgeBgLight,
-                borderColor: isDark ? theme.badgeBorderDark : theme.badgeBorderLight,
-              },
+              styles.topHairline,
+              hasUrgentAlert && styles.topHairlineUrgent,
+            ]}
+          />
+
+          {/* Etiqueta fixa à esquerda */}
+          <View
+            style={[
+              styles.leadPill,
+              !isDark && styles.leadPillLight,
+              hasUrgentAlert && styles.leadPillUrgent,
             ]}
           >
-            <PriorityIcon
-              size={21}
-              strokeWidth={2.2}
-              color={isDark ? theme.textDark : theme.textLight}
-            />
+            {hasUrgentAlert ? (
+              <Animated.View style={[styles.urgentDot, { opacity: pulseAnim }]} />
+            ) : (
+              <Megaphone size={11} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.5} />
+            )}
+            <Text style={[styles.leadText, !isDark && styles.leadTextLight, hasUrgentAlert && styles.leadTextUrgent]}>
+              {hasUrgentAlert ? 'URGENTE' : 'ALERTAS'}
+            </Text>
           </View>
 
-          {/* Conteúdo central animado */}
-          <Animated.View style={[styles.contentCol, { opacity: fadeAnim }]}>
-            <View style={styles.metaRow}>
-              <View
-                style={[
-                  styles.priorityPill,
-                  {
-                    backgroundColor: isDark ? theme.badgeBgDark : theme.badgeBgLight,
-                    borderColor: isDark ? theme.badgeBorderDark : theme.badgeBorderLight,
-                  },
-                ]}
-              >
-                <Animated.View
-                  style={[
-                    styles.liveDot,
-                    { backgroundColor: accentColor, opacity: pulseAnim },
-                  ]}
-                />
-                <Text
-                  style={[
-                    styles.priorityText,
-                    { color: isDark ? theme.textDark : theme.textLight },
-                  ]}
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.15}
-                >
-                  {currentAlert.badge || theme.label}
-                </Text>
-              </View>
-
-              {unreadCount > 0 && (
-                <Text
-                  style={[styles.unreadInlineText, !isDark && styles.unreadTextLight]}
-                  maxFontSizeMultiplier={1.15}
-                >
-                  {`${unreadCount} ${unreadCount === 1 ? 'novo' : 'novos'}`}
-                </Text>
-              )}
-            </View>
-
-            <Text
-              style={[styles.title, !isDark && styles.titleLight]}
-              numberOfLines={2}
-              maxFontSizeMultiplier={1.2}
-            >
-              {currentAlert.bannerTitle || currentAlert.title}
-            </Text>
-
-            <Text
-              style={[styles.subtitle, !isDark && styles.subtitleLight]}
-              numberOfLines={1}
-              maxFontSizeMultiplier={1.15}
-            >
-              {currentAlert.bannerSubtitle || currentAlert.summary}
-            </Text>
-
-            {total > 1 && (
-              <View style={styles.dotsRow}>
-                {combinedAlerts.map((item, idx) => (
-                  <Pressable
-                    key={item.id}
-                    onPress={(e) => {
-                      e.stopPropagation?.();
-                      handleSelectDot(idx);
-                    }}
-                    hitSlop={6}
-                    style={[
-                      styles.dot,
-                      idx === safeIndex && [styles.dotActive, { backgroundColor: accentColor }],
-                      !isDark && idx !== safeIndex && styles.dotLight,
-                    ]}
-                    accessibilityLabel={`Ver alerta ${idx + 1} de ${total}`}
-                  />
-                ))}
-              </View>
-            )}
-          </Animated.View>
-
-          {/* Indicador de ação simétrico */}
-          <View style={styles.rightCol}>
-            <View
+          {/* Faixa deslizante contínua (Marquee) */}
+          <View style={styles.marqueeViewport}>
+            <Animated.View
               style={[
-                styles.chevronBox,
-                !isDark && styles.chevronBoxLight,
-                {
-                  backgroundColor: isDark ? theme.badgeBgDark : theme.badgeBgLight,
-                  borderColor: isDark ? theme.badgeBorderDark : theme.badgeBorderLight,
-                },
+                styles.marqueeTrack,
+                { transform: [{ translateX: scrollX }] },
               ]}
             >
-              <ChevronRight size={18} strokeWidth={2.4} color={isDark ? theme.textDark : theme.textLight} />
-            </View>
+              <Text
+                onLayout={(e) => {
+                  const w = e.nativeEvent.layout.width;
+                  if (w > 0 && Math.abs(w - trackWidth) > 2) {
+                    setTrackWidth(w);
+                  }
+                }}
+                style={[styles.marqueeText, !isDark && styles.marqueeTextLight]}
+                numberOfLines={1}
+              >
+                {tickerText}
+              </Text>
+              <Text
+                style={[styles.marqueeText, !isDark && styles.marqueeTextLight]}
+                numberOfLines={1}
+              >
+                {tickerText}
+              </Text>
+            </Animated.View>
+          </View>
+
+          {/* Botão seta moderno-rústico à direita */}
+          <View
+            style={[
+              styles.chevronWrap,
+              !isDark && styles.chevronWrapLight,
+              hasUrgentAlert && styles.chevronWrapUrgent,
+            ]}
+          >
+            <ChevronRight
+              size={14}
+              color={hasUrgentAlert ? '#FF5252' : (isDark ? '#008751' : '#00E676')}
+              strokeWidth={2.6}
+            />
           </View>
         </LinearGradient>
       </Pressable>
@@ -293,198 +198,150 @@ function ImportantAlertsBanner({ isDark = true, isSmallScreen = false, isActive 
 const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
-    marginTop: 12,
-    marginBottom: 8,
-  },
-  wrapperSmall: {
-    marginTop: 10,
+    marginTop: 14,
+    marginBottom: 26,
   },
   pressable: {
     width: '100%',
-    borderRadius: 4,
   },
   pressed: {
-    opacity: 0.9,
+    opacity: 0.88,
     transform: [{ scale: 0.99 }],
   },
-  card: {
+  tickerBar: {
     width: '100%',
-    borderRadius: 4,
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    paddingLeft: 18,
+    height: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 135, 81, 0.55)',
+    paddingHorizontal: 8,
+    gap: 9,
     overflow: 'hidden',
     position: 'relative',
-    borderWidth: 1.5,
     ...Platform.select({
-      ios: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 4, height: 4 },
-        shadowOpacity: 0.55,
-        shadowRadius: 0,
+      web: {
+        boxShadow: '3px 3px 0 rgba(0, 135, 81, 0.35), 0 6px 18px rgba(0, 0, 0, 0.22)',
+        cursor: 'pointer',
       },
-      android: {
+      default: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 2, height: 3 },
+        shadowOpacity: 0.35,
+        shadowRadius: 6,
         elevation: 5,
       },
-      web: {
-        boxShadow: '4px 4px 0 rgba(0, 135, 81, 0.5)',
-      },
     }),
   },
-  cardDark: {
-    borderColor: 'rgba(0, 168, 89, 0.34)',
-  },
-  cardLight: {
-    borderColor: '#00E676',
+  tickerBarLight: {
+    borderColor: 'rgba(0, 135, 81, 0.55)',
     ...Platform.select({
-      ios: {
-        shadowColor: '#00C853',
-        shadowOpacity: 0.8,
-      },
-      android: {
-        elevation: 4,
-      },
-      web: {
-        boxShadow: '4px 4px 0 #00C853',
-      },
+      web: { boxShadow: '3px 3px 0 rgba(0, 135, 81, 0.28), 0 6px 16px rgba(0, 0, 0, 0.14)' },
     }),
   },
-  cardSmall: {
-    paddingVertical: 12,
-    paddingHorizontal: 13,
-    paddingLeft: 16,
-    gap: 10,
+  tickerBarUrgent: {
+    borderColor: '#FF5252',
+    ...Platform.select({
+      web: { boxShadow: '3px 3px 0 #FF3B30, 0 6px 18px rgba(255, 59, 48, 0.18)' },
+      default: { shadowColor: '#FF3B30' },
+    }),
   },
-  leftBar: {
+  topHairline: {
     position: 'absolute',
-    left: 0,
     top: 0,
-    bottom: 0,
-    width: 5,
+    left: 12,
+    right: 12,
+    height: 1,
+    backgroundColor: 'rgba(212, 175, 55, 0.45)',
   },
-  iconBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 3,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
+  topHairlineUrgent: {
+    backgroundColor: 'rgba(255, 82, 82, 0.55)',
   },
-  contentCol: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: 'center',
-    gap: 3,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 2,
-  },
-  priorityPill: {
+  leadPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 2,
+    backgroundColor: '#060907',
+    borderRadius: 4,
     borderWidth: 1,
+    borderColor: 'rgba(0, 135, 81, 0.5)',
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    flexShrink: 0,
   },
-  liveDot: {
-    width: 6.5,
-    height: 6.5,
+  leadPillLight: {
+    backgroundColor: '#F5F8F6',
+    borderColor: 'rgba(0, 135, 81, 0.45)',
+  },
+  leadPillUrgent: {
+    backgroundColor: '#FF3B30',
+    borderColor: 'rgba(255, 255, 255, 0.35)',
+  },
+  urgentDot: {
+    width: 6,
+    height: 6,
     borderRadius: 1,
+    backgroundColor: '#FFFFFF',
   },
-  priorityText: {
+  leadText: {
     fontFamily: RETRO_FONTS.mono,
-    fontSize: 9.5,
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
-  unreadInlineText: {
-    fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
-    fontSize: 10.5,
-    fontWeight: '700',
-  },
-  unreadTextLight: {
-    color: '#008751',
-  },
-  timeText: {
-    fontFamily: RETRO_FONTS.mono,
-    color: '#B8C8BF',
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  timeTextLight: {
-    color: '#64748B',
-  },
-  title: {
-    fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
-    fontSize: 17,
-    lineHeight: 20,
-    fontWeight: '400',
+    fontSize: 9.5,
+    fontWeight: '900',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    textAlign: 'center',
   },
-  titleLight: {
-    color: '#0F1F16',
+  leadTextLight: {
+    color: '#060907',
   },
-  subtitle: {
-    color: '#B2C5BA',
-    fontSize: 12.5,
-    lineHeight: 17,
-    fontWeight: '600',
-    textAlign: 'center',
+  leadTextUrgent: {
+    color: '#FFFFFF',
   },
-  subtitleLight: {
-    color: '#475569',
+  marqueeViewport: {
+    flex: 1,
+    overflow: 'hidden',
+    justifyContent: 'center',
   },
-  rightCol: {
-    width: 38,
+  marqueeTrack: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    ...Platform.select({
+      web: { width: 'max-content' },
+    }),
+  },
+  marqueeText: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#060907',
+    fontSize: 11.5,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    ...Platform.select({
+      web: { whiteSpace: 'nowrap' },
+    }),
+  },
+  marqueeTextLight: {
+    color: '#F2EFE6',
+  },
+  chevronWrap: {
+    width: 26,
+    height: 26,
+    borderRadius: 4,
+    backgroundColor: 'rgba(0, 135, 81, 0.12)',
+    borderWidth: 1,
+    borderColor: '#008751',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
-  chevronBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 3,
-    backgroundColor: 'rgba(0, 168, 89, 0.14)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 168, 89, 0.25)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  chevronWrapLight: {
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderColor: '#00E676',
   },
-  chevronBoxLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.08)',
-    borderColor: 'rgba(0, 135, 78, 0.18)',
-  },
-  dotsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-  },
-  dot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
-  },
-  dotLight: {
-    backgroundColor: 'rgba(15, 31, 22, 0.18)',
-  },
-  dotActive: {
-    width: 12,
+  chevronWrapUrgent: {
+    backgroundColor: 'rgba(255, 59, 48, 0.14)',
+    borderColor: 'rgba(255, 82, 82, 0.45)',
   },
 });
 
