@@ -877,26 +877,6 @@ function StoreScreen({ isDark = true, isActive = false }) {
                   },
                 ]}
               >
-                {/* Badge */}
-                <View
-                  style={[
-                    styles.cardBadge,
-                    isCompactPhone && { top: 12, left: 12, paddingHorizontal: 6, paddingVertical: 2 },
-                    product.badgeType === 'top' ? styles.cardBadgeTop : styles.cardBadgeExclusive,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.cardBadgeText,
-                      isCompactPhone && { fontSize: 8.5 },
-                      { color: product.badgeType === 'top' ? '#34D399' : '#FDE047' },
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {product.badge}
-                  </Text>
-                </View>
-
                 {/* Imagem */}
                 <Pressable
                   onPress={() => {
@@ -950,10 +930,52 @@ function StoreScreen({ isDark = true, isActive = false }) {
                     setDetailProductId(product.id);
                   }}
                   activeOpacity={0.8}
+                  style={styles.cardTitleWrap}
                 >
-                  <Text style={[styles.cardTitle, isCompactPhone && { fontSize: 13.5 }, !isDark && styles.textDark]} numberOfLines={2}>
-                    {product.name}
-                  </Text>
+                  {(() => {
+                    const parenMatch =
+                      product.category === 'cachecois'
+                        ? String(product.name || '').match(/^(.*?)\s*(\([^)]+\))$/)
+                        : null;
+                    if (parenMatch) {
+                      return (
+                        <>
+                          <Text
+                            style={[
+                              styles.cardTitle,
+                              { marginBottom: 2 },
+                              isCompactPhone && { fontSize: 13.5 },
+                              !isDark && styles.textDark,
+                            ]}
+                            numberOfLines={1}
+                          >
+                            {parenMatch[1]}
+                          </Text>
+                          <Text
+                            style={[
+                              styles.cardSubtitleParen,
+                              !isDark && styles.cardSubtitleParenLight,
+                            ]}
+                            numberOfLines={1}
+                          >
+                            {parenMatch[2]}
+                          </Text>
+                        </>
+                      );
+                    }
+                    return (
+                      <Text
+                        style={[
+                          styles.cardTitle,
+                          isCompactPhone && { fontSize: 13.5 },
+                          !isDark && styles.textDark,
+                        ]}
+                        numberOfLines={2}
+                      >
+                        {product.name}
+                      </Text>
+                    );
+                  })()}
                   <View style={[styles.cardDetailBadge, !isDark && styles.cardDetailBadgeLight]}>
                     <Text style={[styles.cardDetailHint, !isDark && styles.cardDetailHintLight]} numberOfLines={1}>
                       Clique para ver Detalhes
@@ -1487,6 +1509,9 @@ const styles = StyleSheet.create({
   thumbArrowRight: {
     right: 6,
   },
+  cardTitleWrap: {
+    alignItems: 'center',
+  },
   cardTitle: {
     fontFamily: RETRO_FONTS.display,
     color: '#F2EFE6',
@@ -1495,10 +1520,23 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
+    textAlign: 'center',
     marginBottom: 4,
   },
+  cardSubtitleParen: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#A7F3D0',
+    fontSize: 10.5,
+    fontWeight: '700',
+    letterSpacing: 0.4,
+    textAlign: 'center',
+    marginBottom: 6,
+  },
+  cardSubtitleParenLight: {
+    color: '#008751',
+  },
   cardDetailBadge: {
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
     backgroundColor: 'rgba(16, 185, 129, 0.14)',
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.35)',

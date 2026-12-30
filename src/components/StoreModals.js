@@ -212,20 +212,24 @@ export const ProductDetailModal = memo(function ProductDetailModal({
             </TouchableOpacity>
 
             {/* Badge + Descrição */}
-            <View style={[styles.badgePill, product.badgeType === 'top' ? styles.badgeTop : styles.badgeExclusive]}>
-              <Text
-                style={[
-                  styles.badgePillText,
-                  { color: product.badgeType === 'top' ? '#34D399' : '#FDE047' },
-                ]}
-              >
-                {product.badge}
-              </Text>
-            </View>
+            {Boolean(product.badge) && (
+              <View style={[styles.badgePill, product.badgeType === 'top' ? styles.badgeTop : styles.badgeExclusive]}>
+                <Text
+                  style={[
+                    styles.badgePillText,
+                    { color: product.badgeType === 'top' ? '#34D399' : '#FDE047' },
+                  ]}
+                >
+                  {product.badge}
+                </Text>
+              </View>
+            )}
 
-            <Text style={[styles.detailDesc, !isDark && styles.textMutedDark]}>
-              {product.desc}
-            </Text>
+            {Boolean(product.desc) && (
+              <Text style={[styles.detailDesc, !isDark && styles.textMutedDark]}>
+                {product.desc}
+              </Text>
+            )}
 
             {product.orderAlert ? (
               <View style={[styles.madeToOrderBox, !isDark && styles.madeToOrderBoxLight]}>

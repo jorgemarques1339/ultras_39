@@ -91,7 +91,7 @@ export const INITIAL_PRODUCTS = [
     madeToOrder: true,
     requireSizeSelection: true,
     hideCardDesc: true,
-    desc: 'Casaco oficial do Grupo 39 com acabamento premium e identidade vilacondense. Artigo produzido exclusivamente por encomenda — seleciona o teu tamanho obrigatório para encomendar.',
+    desc: '',
     orderAlert:
       'FABRICO POR ENCOMENDA (sem stock imediato): Este casaco é produzido por encomenda. É obrigatório escolher o tamanho antes de adicionar ao carrinho.',
     badge: 'Por Encomenda',
@@ -114,8 +114,8 @@ export const INITIAL_PRODUCTS = [
       'https://i.imgur.com/CmWzuxvh.jpg',
     ],
     price: 10.0,
-    desc: 'T-Shirt oficial do Grupo 39 com as cores e identidade da bancada vilacondense. Leve, fresca e pronta para acompanhar o Rio Ave FC em casa e fora.',
-    badge: 'Edição Especial',
+    desc: '',
+    badge: '',
     badgeType: 'exclusive',
     hasSizes: true,
     specs: [
