@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     height: 46,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#000000',
+    backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: 'rgba(16, 185, 129, 0.35)',
@@ -196,13 +196,13 @@ const styles = StyleSheet.create({
     }),
   },
   tickerBarLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.78)',
+    backgroundColor: '#000000',
     borderColor: 'rgba(16, 185, 129, 0.35)',
     ...Platform.select({
       web: {
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
-        boxShadow: '0 6px 18px rgba(15, 31, 22, 0.08)',
+        boxShadow: '0 6px 18px rgba(15, 31, 22, 0.16)',
       },
     }),
   },
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
   marqueeText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#FFFFFF',
+    color: '#000000',
     fontSize: 11.5,
     fontWeight: '600',
     letterSpacing: 0.5,
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     }),
   },
   marqueeTextLight: {
-    color: '#0E1712',
+    color: '#FFFFFF',
   },
   chevronCircle: {
     width: 28,
