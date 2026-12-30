@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, memo } from 'react';
-import { View, Text, Pressable, StyleSheet, Platform, Image, Animated, useWindowDimensions } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { View, Text, Pressable, StyleSheet, Platform, Animated } from 'react-native';
 import { Lock } from 'lucide-react-native';
 import ClubBadge from './ClubBadge';
 import { GROUP_EVENTS } from './EventosModal';
 import {
-  RioAveTrophyIcon,
-  RioAveMagazineIcon,
-  RioAveEventsIcon,
+  GlassEventsIcon,
+  GlassTrophyIcon,
+  GlassMagazineIcon,
+  GlassChantsIcon,
 } from './QuickShortcutsIcons';
 import { triggerHaptic } from '../utils/haptics';
 import { RETRO_FONTS } from '../theme/colors';
@@ -23,13 +23,10 @@ function QuickShortcutsSection({
   onOpenEventos,
   children,
 }) {
-  const { width } = useWindowDimensions();
-  const isNarrowPhone = width < 380;
   const isGaleriaUnlocked = Boolean(onOpenGaleria);
   const isEventosUnlocked = Boolean(onOpenEventos);
   const nextEvent = GROUP_EVENTS[0] || null;
   const hasActiveEvent = Boolean(isEventosUnlocked && nextEvent);
-  const lockedSubtext = isLoggedIn ? 'Em breve' : 'Requer Login';
 
   const eventPulseScale = useRef(new Animated.Value(1)).current;
   const eventDotOpacity = useRef(new Animated.Value(1)).current;
@@ -46,7 +43,7 @@ function QuickShortcutsSection({
     const scaleLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(eventPulseScale, {
-          toValue: 1.032,
+          toValue: 1.025,
           duration: 950,
           useNativeDriver: useNative,
         }),
@@ -94,35 +91,21 @@ function QuickShortcutsSection({
     inputRange: [-1, 0, 1],
     outputRange: ['-8deg', '0deg', '8deg'],
   });
+
   return (
     <View style={[styles.section, isSmallScreen && styles.sectionSmall]}>
-      <LinearGradient
-        colors={
-          isDark
-            ? ['rgba(0, 0, 0, 0.96)', 'rgba(6, 12, 8, 0.98)']
-            : ['#FFFFFF', '#ECFFF4']
-        }
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[
-          styles.panel,
-          isDark ? styles.panelDark : styles.panelLight,
-          isSmallScreen && styles.panelSmall,
-        ]}
-      >
-        <View style={styles.grid}>
+      <View style={styles.grid}>
         <View style={styles.row}>
           {isEventosUnlocked ? (
             <Animated.View style={[{ flex: 1, minWidth: 0 }, hasActiveEvent && { transform: [{ scale: eventPulseScale }] }]}>
               <Pressable
-                style={({ pressed }) => [
+                style={({ pressed, hovered }) => [
                   styles.card,
                   styles.cardCentered,
                   isSmallScreen && styles.cardCenteredSmall,
                   { width: '100%' },
-                  hasActiveEvent && (isDark ? styles.cardEventActiveDark : styles.cardEventActiveLight),
                   !isDark && styles.cardLight,
-                  pressed && styles.cardPressed,
+                  (hovered || pressed) && styles.cardHoverOrPressed,
                 ]}
                 onPress={() => {
                   triggerHaptic('light');
@@ -134,27 +117,24 @@ function QuickShortcutsSection({
                 <Animated.View
                   style={[
                     styles.cardIconBox,
-                    !isDark && styles.cardIconBoxLight,
                     hasActiveEvent && { transform: [{ rotate: eventIconRotate }] },
                   ]}
                 >
-                  <RioAveEventsIcon size={30} />
+                  <GlassEventsIcon size={34} isDark={isDark} />
                 </Animated.View>
                 <View style={styles.textColCentered}>
                   <Text
                     style={[styles.title, styles.titleCentered, !isDark && styles.textDark]}
                     numberOfLines={1}
-                    maxFontSizeMultiplier={1.25}
+                    maxFontSizeMultiplier={1.2}
                   >
                     Eventos
                   </Text>
                 </View>
                 {hasActiveEvent && (
-                  <View style={[styles.eventLivePill, !isDark && styles.eventLivePillLight]}>
+                  <View style={styles.eventLivePill}>
                     <Animated.View style={[styles.eventLiveDot, { opacity: eventDotOpacity }]} />
-                    <Text style={[styles.eventLiveText, !isDark && styles.eventLiveTextLight]}>
-                      NOVO
-                    </Text>
+                    <Text style={styles.eventLiveText}>NOVO</Text>
                   </View>
                 )}
               </Pressable>
@@ -165,7 +145,7 @@ function QuickShortcutsSection({
                 styles.card,
                 styles.cardCentered,
                 styles.cardLocked,
-                isSmallScreen && styles.cardSmall,
+                isSmallScreen && styles.cardCenteredSmall,
                 !isDark && styles.cardLight,
               ]}
               accessibilityState={{ disabled: true }}
@@ -175,8 +155,8 @@ function QuickShortcutsSection({
                   : 'Eventos Grupo 39 (Requer Login)'
               }
             >
-              <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-                <RioAveEventsIcon size={30} />
+              <View style={styles.cardIconBox}>
+                <GlassEventsIcon size={34} isDark={isDark} />
               </View>
               <View style={styles.textColCentered}>
                 <Text style={[styles.title, styles.titleCentered, !isDark && styles.textDark]} numberOfLines={1}>
@@ -190,13 +170,13 @@ function QuickShortcutsSection({
           )}
 
           <Pressable
-            style={({ pressed }) => [
+            style={({ pressed, hovered }) => [
               styles.card,
               styles.cardCentered,
               isSmallScreen && styles.cardCenteredSmall,
               { minWidth: 0 },
               !isDark && styles.cardLight,
-              pressed && styles.cardPressed,
+              (hovered || pressed) && styles.cardHoverOrPressed,
             ]}
             onPress={() => {
               triggerHaptic('light');
@@ -206,14 +186,14 @@ function QuickShortcutsSection({
             accessibilityLabel="Abrir Tabela Classificativa da Liga Portugal Betclic"
             accessibilityHint="Mostra a classificação atualizada da Liga"
           >
-            <View style={[styles.cardIconBox, !isDark && styles.cardIconBoxLight]}>
-              <RioAveTrophyIcon size={32} />
+            <View style={styles.cardIconBox}>
+              <GlassTrophyIcon size={34} isDark={isDark} />
             </View>
             <View style={styles.textColCentered}>
               <Text
                 style={[styles.title, styles.titleCentered, !isDark && styles.textDark]}
                 numberOfLines={1}
-                maxFontSizeMultiplier={1.25}
+                maxFontSizeMultiplier={1.2}
               >
                 Tabela
               </Text>
@@ -224,13 +204,13 @@ function QuickShortcutsSection({
         <View style={styles.row}>
           {isGaleriaUnlocked ? (
             <Pressable
-              style={({ pressed }) => [
+              style={({ pressed, hovered }) => [
                 styles.card,
                 styles.cardCentered,
                 isSmallScreen && styles.cardCenteredSmall,
-                styles.cardGaleriaShrink,
+                styles.cardFlex,
                 !isDark && styles.cardLight,
-                pressed && styles.cardPressed,
+                (hovered || pressed) && styles.cardHoverOrPressed,
               ]}
               onPress={() => {
                 triggerHaptic('light');
@@ -239,14 +219,14 @@ function QuickShortcutsSection({
               accessibilityRole="button"
               accessibilityLabel="Abrir Magazine Grupo 39"
             >
-              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
-                <RioAveMagazineIcon size={28} />
+              <View style={styles.cardIconBox}>
+                <GlassMagazineIcon size={34} isDark={isDark} />
               </View>
               <View style={styles.textColCentered}>
                 <Text
-                  style={[styles.title, styles.titleCompact, styles.titleCentered, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCentered, !isDark && styles.textDark]}
                   numberOfLines={1}
-                  maxFontSizeMultiplier={1.25}
+                  maxFontSizeMultiplier={1.2}
                 >
                   Magazine
                 </Text>
@@ -256,10 +236,10 @@ function QuickShortcutsSection({
             <View
               style={[
                 styles.card,
-                styles.cardCompact,
                 styles.cardCentered,
                 styles.cardLocked,
-                isSmallScreen && styles.cardCompactSmall,
+                styles.cardFlex,
+                isSmallScreen && styles.cardCenteredSmall,
                 !isDark && styles.cardLight,
               ]}
               accessibilityState={{ disabled: true }}
@@ -269,14 +249,14 @@ function QuickShortcutsSection({
                   : 'Magazine Grupo 39 (Requer Login)'
               }
             >
-              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
-                <RioAveMagazineIcon size={28} />
+              <View style={styles.cardIconBox}>
+                <GlassMagazineIcon size={34} isDark={isDark} />
               </View>
               <View style={styles.textColCentered}>
                 <Text
-                  style={[styles.title, styles.titleCompact, styles.titleCentered, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCentered, !isDark && styles.textDark]}
                   numberOfLines={1}
-                  maxFontSizeMultiplier={1.25}
+                  maxFontSizeMultiplier={1.2}
                 >
                   Magazine
                 </Text>
@@ -293,29 +273,25 @@ function QuickShortcutsSection({
                 triggerHaptic('light');
                 onOpenChants();
               }}
-              style={({ pressed }) => [
+              style={({ pressed, hovered }) => [
                 styles.card,
                 styles.cardCentered,
                 isSmallScreen && styles.cardCenteredSmall,
-                styles.cardCanticosAsym,
+                styles.cardFlex,
                 !isDark && styles.cardLight,
-                pressed && styles.pressed,
+                (hovered || pressed) && styles.cardHoverOrPressed,
               ]}
               accessibilityRole="button"
               accessibilityLabel="Abrir Cânticos Grupo 39"
             >
-              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
-                <Image
-                  source={require('../../assets/logo_39.png')}
-                  style={{ width: 28, height: 28 }}
-                  resizeMode="contain"
-                />
+              <View style={styles.cardIconBox}>
+                <GlassChantsIcon size={34} isDark={isDark} />
               </View>
               <View style={styles.textColCentered}>
                 <Text
-                  style={[styles.title, styles.titleCompact, styles.titleCentered, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCentered, !isDark && styles.textDark]}
                   numberOfLines={1}
-                  maxFontSizeMultiplier={1.25}
+                  maxFontSizeMultiplier={1.2}
                 >
                   Cânticos
                 </Text>
@@ -325,28 +301,23 @@ function QuickShortcutsSection({
             <View
               style={[
                 styles.card,
-                styles.cardCompact,
                 styles.cardCentered,
                 styles.cardLocked,
-                styles.cardCanticosAsym,
-                isSmallScreen && styles.cardCompactSmall,
+                styles.cardFlex,
+                isSmallScreen && styles.cardCenteredSmall,
                 !isDark && styles.cardLight,
               ]}
               accessibilityState={{ disabled: true }}
               accessibilityLabel="Cânticos Grupo 39 (Em breve)"
             >
-              <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight]}>
-                <Image
-                  source={require('../../assets/logo_39.png')}
-                  style={{ width: 28, height: 28 }}
-                  resizeMode="contain"
-                />
+              <View style={styles.cardIconBox}>
+                <GlassChantsIcon size={34} isDark={isDark} />
               </View>
               <View style={styles.textColCentered}>
                 <Text
-                  style={[styles.title, styles.titleCompact, styles.titleCentered, !isDark && styles.textDark]}
+                  style={[styles.title, styles.titleCentered, !isDark && styles.textDark]}
                   numberOfLines={1}
-                  maxFontSizeMultiplier={1.25}
+                  maxFontSizeMultiplier={1.2}
                 >
                   Cânticos
                 </Text>
@@ -360,13 +331,13 @@ function QuickShortcutsSection({
 
         <View style={styles.row}>
           <Pressable
-            style={({ pressed }) => [
+            style={({ pressed, hovered }) => [
               styles.card,
-              styles.cardCompact,
               styles.cardCentered,
+              styles.cardWide,
               isSmallScreen && styles.cardCenteredSmall,
               !isDark && styles.cardLight,
-              pressed && styles.cardPressed,
+              (hovered || pressed) && styles.cardHoverOrPressed,
             ]}
             onPress={() => {
               triggerHaptic('light');
@@ -376,19 +347,14 @@ function QuickShortcutsSection({
             accessibilityLabel="Abrir Rio-Ave"
             accessibilityHint="Mostra o plantel, os top, estatísticas e equipa técnica"
           >
-            <View style={[styles.cardIconBox, styles.cardIconBoxCompact, !isDark && styles.cardIconBoxLight, { width: 38, height: 38, borderRadius: 4 }]}>
+            <View style={styles.cardIconBox}>
               <ClubBadge name="Rio Ave FC" size="md" showContainer={false} />
             </View>
             <View style={styles.textColCentered}>
               <Text
-                style={[
-                  styles.title,
-                  styles.titleCompact,
-                  styles.titleCentered,
-                  !isDark && styles.textDark,
-                ]}
+                style={[styles.title, styles.titleCentered, !isDark && styles.textDark]}
                 numberOfLines={1}
-                maxFontSizeMultiplier={1.25}
+                maxFontSizeMultiplier={1.2}
               >
                 Rio-Ave
               </Text>
@@ -396,8 +362,7 @@ function QuickShortcutsSection({
           </Pressable>
         </View>
         {children}
-        </View>
-      </LinearGradient>
+      </View>
     </View>
   );
 }
@@ -405,225 +370,99 @@ function QuickShortcutsSection({
 const styles = StyleSheet.create({
   section: {
     width: '100%',
-    marginTop: 26,
+    marginTop: 82,
     marginBottom: 0,
   },
   sectionSmall: {
-    marginTop: 20,
-  },
-  panel: {
-    width: '100%',
-    borderRadius: 20,
-    padding: 10,
-    borderWidth: 1,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#00A859',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.14,
-        shadowRadius: 16,
-      },
-      android: {
-        elevation: 4,
-      },
-      web: {
-        boxShadow: '0 8px 24px rgba(0, 168, 89, 0.12)',
-      },
-    }),
-  },
-  panelDark: {
-    borderColor: 'rgba(0, 230, 118, 0.45)',
-  },
-  panelLight: {
-    borderColor: 'rgba(0, 230, 118, 0.58)',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#00C853',
-        shadowOpacity: 0.14,
-      },
-      android: {
-        elevation: 3,
-      },
-      web: {
-        boxShadow: '0 8px 22px rgba(0, 200, 83, 0.15)',
-      },
-    }),
-  },
-  panelSmall: {
-    padding: 10,
-    borderRadius: 4,
+    marginTop: 56,
   },
   grid: {
-    gap: 8,
+    gap: 12,
   },
   row: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 12,
   },
-  eventCardWrap: {
+  cardFlex: {
     flex: 1,
     minWidth: 0,
-  },
-  cardGaleriaShrink: {
-    flex: 1,
-    minWidth: 0,
-  },
-  cardCanticosAsym: {
-    flex: 1,
-    minWidth: 0,
-  },
-  cardEventActiveDark: {
-    borderColor: '#4D6156',
-    borderWidth: 2,
-  },
-  cardEventActiveLight: {
-    borderColor: '#BCC7C0',
-    borderWidth: 2,
-  },
-  eventLivePill: {
-    position: 'absolute',
-    top: 7,
-    right: 7,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 2,
-    backgroundColor: '#00E676',
-    borderWidth: 1,
-    borderColor: '#031008',
-  },
-  eventLivePillLight: {
-    backgroundColor: '#00E676',
-    borderColor: '#031008',
-  },
-  eventLiveDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 1,
-    backgroundColor: '#031008',
-  },
-  eventLiveText: {
-    fontFamily: RETRO_FONTS.mono,
-    color: '#031008',
-    fontSize: 8.5,
-    fontWeight: '800',
-    letterSpacing: 0.7,
-  },
-  eventLiveTextLight: {
-    color: '#031008',
   },
   card: {
     flex: 1,
-    minHeight: 78,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: 10,
-    backgroundColor: '#000000',
-    borderWidth: 2,
-    borderColor: '#4D6156',
-    borderRadius: 4,
+    backgroundColor: 'rgba(12, 20, 16, 0.65)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
+    borderRadius: 16,
     paddingHorizontal: 12,
-    paddingVertical: 12,
-    opacity: 1,
+    paddingVertical: 14,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #008751',
-        transition: 'transform 140ms ease, opacity 140ms ease',
+        backgroundColor: 'transparent',
+        backgroundImage: 'linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(12, 20, 16, 0.65) 100%)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 8px 20px rgba(16, 185, 129, 0.08), 0 4px 12px rgba(0, 0, 0, 0.4)',
+        transition: 'border-color 160ms ease, box-shadow 160ms ease, transform 140ms ease',
         cursor: 'pointer',
       },
       default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.9,
-        shadowRadius: 0,
-        elevation: 6,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.4,
+        shadowRadius: 12,
+        elevation: 4,
       },
     }),
   },
-  cardSmall: {
-    minHeight: 70,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    gap: 8,
+  cardLight: {
+    backgroundColor: 'rgba(255, 255, 255, 0.78)',
+    borderColor: 'rgba(16, 185, 129, 0.35)',
+    ...Platform.select({
+      web: {
+        backgroundColor: 'transparent',
+        backgroundImage: 'linear-gradient(180deg, rgba(16, 185, 129, 0.10) 0%, rgba(255, 255, 255, 0.78) 100%)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 8px 20px rgba(16, 185, 129, 0.06), 0 4px 12px rgba(15, 31, 22, 0.08)',
+      },
+    }),
   },
-  cardCompact: {
-    minHeight: 78,
-    borderRadius: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    gap: 10,
-  },
-  cardCompactSmall: {
-    minHeight: 70,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    gap: 8,
+  cardHoverOrPressed: {
+    borderColor: 'rgba(16, 185, 129, 0.68)',
+    transform: [{ scale: 0.985 }],
+    ...Platform.select({
+      web: {
+        boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 8px 24px rgba(16, 185, 129, 0.14), 0 0 18px rgba(16, 185, 129, 0.25)',
+      },
+    }),
   },
   cardCentered: {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    minHeight: 72,
-    paddingVertical: 8,
-    paddingHorizontal: 8,
+    gap: 2,
+    minHeight: 82,
+    paddingVertical: 11,
+    paddingHorizontal: 10,
   },
   cardCenteredSmall: {
-    minHeight: 66,
-    paddingVertical: 6,
-    gap: 3,
+    minHeight: 74,
+    paddingVertical: 9,
+    gap: 2,
   },
-  cardLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#BCC7C0',
-    borderWidth: 2,
-    opacity: 1,
-    ...Platform.select({
-      web: {
-        boxShadow: '4px 4px 0 #008751',
-      },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.85,
-        shadowRadius: 0,
-        elevation: 5,
-      },
-    }),
-  },
-  cardPressed: {
-    transform: [{ scale: 0.965 }],
-    opacity: 0.86,
+  cardWide: {
+    minHeight: 76,
+    paddingVertical: 11,
   },
   cardLocked: {
-    opacity: 1,
+    opacity: 0.72,
   },
   cardIconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 0,
-    backgroundColor: 'transparent',
-    borderWidth: 0,
+    width: 42,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-  },
-  cardIconBoxCompact: {
-    width: 34,
-    height: 34,
-    borderRadius: 0,
-  },
-  cardIconBoxLight: {
-    backgroundColor: 'transparent',
-    borderWidth: 0,
-  },
-  textCol: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: 'flex-start',
   },
   textColCentered: {
     width: '100%',
@@ -631,17 +470,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    color: '#F2EFE6',
-    fontFamily: RETRO_FONTS.display,
-    fontSize: 15.5,
-    lineHeight: 18,
-    fontWeight: '400',
-    letterSpacing: 0.8,
+    color: '#FFFFFF',
+    fontFamily: RETRO_FONTS.sans,
+    fontSize: 12.5,
+    lineHeight: 16,
+    fontWeight: '600',
+    letterSpacing: 0.2,
     textTransform: 'uppercase',
-  },
-  titleCompact: {
-    fontSize: 15,
-    lineHeight: 17,
   },
   titleCentered: {
     textAlign: 'center',
@@ -649,44 +484,44 @@ const styles = StyleSheet.create({
   textDark: {
     color: '#0E1712',
   },
-  sub: {
-    color: '#B8C8BF',
+  eventLivePill: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: '#10B981',
+  },
+  eventLiveDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: '#05120B',
+  },
+  eventLiveText: {
     fontFamily: RETRO_FONTS.mono,
-    fontSize: 10.5,
-    lineHeight: 14,
-    fontWeight: '600',
-  },
-  subCompact: {
-    fontSize: 11,
-    lineHeight: 14,
-  },
-  subLight: {
-    color: '#5A6E63',
-  },
-  subRequireLogin: {
-    color: '#FACC15',
+    color: '#05120B',
+    fontSize: 8.5,
     fontWeight: '800',
-  },
-  subRequireLoginLight: {
-    color: '#CA8A04',
-    fontWeight: '800',
+    letterSpacing: 0.6,
   },
   lockBadge: {
     position: 'absolute',
-    top: 6,
-    right: 6,
+    top: 8,
+    right: 8,
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   lockBadgeLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.08)',
-    borderColor: 'rgba(0, 135, 78, 0.2)',
+    backgroundColor: 'rgba(0, 135, 81, 0.1)',
   },
 });
 

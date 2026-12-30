@@ -186,13 +186,15 @@ const MatchSlide = memo(function MatchSlide({
       <View style={styles.matchRow}>
         {/* Esquerda: Equipa da Casa */}
         <View style={styles.teamCol}>
-          <ClubBadge
-            name={item.homeTeam?.name}
-            logo={item.homeTeam?.logo}
-            size="lg"
-            showContainer={false}
-            isDark={isDark}
-          />
+          <View style={[styles.teamCircle, !isDark && styles.teamCircleLight]}>
+            <ClubBadge
+              name={item.homeTeam?.name}
+              logo={item.homeTeam?.logo}
+              size="md"
+              showContainer={false}
+              isDark={isDark}
+            />
+          </View>
           <Text style={[styles.teamNameText, !isDark && styles.textDark]} numberOfLines={2}>
             {(item.homeTeam?.name || 'CASA').toUpperCase()}
           </Text>
@@ -277,13 +279,15 @@ const MatchSlide = memo(function MatchSlide({
 
         {/* Direita: Equipa Visitante */}
         <View style={styles.teamCol}>
-          <ClubBadge
-            name={item.awayTeam?.name}
-            logo={item.awayTeam?.logo}
-            size="lg"
-            showContainer={false}
-            isDark={isDark}
-          />
+          <View style={[styles.teamCircle, !isDark && styles.teamCircleLight]}>
+            <ClubBadge
+              name={item.awayTeam?.name}
+              logo={item.awayTeam?.logo}
+              size="md"
+              showContainer={false}
+              isDark={isDark}
+            />
+          </View>
           <Text style={[styles.teamNameText, !isDark && styles.textDark]} numberOfLines={2}>
             {(item.awayTeam?.name || 'FORA').toUpperCase()}
           </Text>
@@ -491,17 +495,9 @@ function MatchCenterCarousel({
   const isActiveNext = activeItem?.type === 'next';
   const isActivePast = activeItem?.type === 'past';
 
-  const carouselColors = isActiveNext
-    ? isDark
-      ? ['rgba(10, 46, 30, 0.90)', 'rgba(0, 90, 54, 0.88)', 'rgba(9, 30, 21, 0.92)']
-      : ['rgba(217, 244, 229, 0.88)', 'rgba(236, 249, 242, 0.86)', 'rgba(203, 238, 219, 0.88)']
-    : isActivePast
-      ? isDark
-        ? ['rgba(13, 17, 20, 0.90)', 'rgba(20, 27, 30, 0.88)', 'rgba(9, 12, 14, 0.92)']
-        : ['rgba(245, 247, 246, 0.88)', 'rgba(236, 239, 237, 0.86)', 'rgba(228, 233, 230, 0.88)']
-      : isDark
-        ? ['rgba(13, 19, 16, 0.90)', 'rgba(11, 36, 25, 0.88)', 'rgba(8, 18, 22, 0.92)']
-        : ['rgba(255, 255, 255, 0.88)', 'rgba(241, 248, 244, 0.86)', 'rgba(230, 244, 236, 0.88)'];
+  const carouselColors = isDark
+    ? ['rgba(16, 185, 129, 0.12)', 'rgba(9, 13, 11, 0.4)', 'transparent']
+    : ['rgba(16, 185, 129, 0.14)', 'rgba(245, 249, 246, 0.65)', 'transparent'];
 
   return (
     <LinearGradient
@@ -572,29 +568,14 @@ const styles = StyleSheet.create({
   carouselContainer: {
     width: '100%',
     borderRadius: 0,
-    borderTopWidth: 0,
-    borderBottomWidth: 2,
-    borderColor: '#008751',
+    borderWidth: 0,
     overflow: 'hidden',
     position: 'relative',
-    paddingTop: Platform.OS === 'android' ? Math.max(14, (StatusBar.currentHeight || 0) + 8) : 14,
-    paddingBottom: 16,
-    ...Platform.select({
-      web: {
-        paddingTop: 'max(14px, env(safe-area-inset-top))',
-        boxShadow: '0 10px 26px rgba(0, 0, 0, 0.55)',
-      },
-      default: {
-        shadowColor: COLORS.primary,
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.25,
-        shadowRadius: 12,
-        elevation: 6,
-      },
-    }),
+    paddingTop: 12,
+    paddingBottom: 14,
   },
   carouselContainerLight: {
-    borderColor: '#008751',
+    borderColor: 'transparent',
   },
   integratedHeaderRow: {
     width: '100%',
@@ -703,27 +684,17 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
-    fontSize: 20,
-    lineHeight: 23,
-    fontWeight: '400',
-    letterSpacing: 1.4,
+    color: '#FFFFFF',
+    fontSize: 18,
+    lineHeight: 22,
+    fontWeight: '700',
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
     marginTop: 0,
     textAlign: 'center',
-    ...Platform.select({
-      web: {
-        textShadow: '2px 2px 0 rgba(0, 135, 81, 0.7)',
-      },
-    }),
   },
   dateTextLight: {
     color: '#0E1712',
-    ...Platform.select({
-      web: {
-        textShadow: 'none',
-      },
-    }),
   },
   matchRow: {
     flexDirection: 'row',
@@ -740,11 +711,25 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     gap: 8,
   },
+  teamCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: 'rgba(18, 28, 23, 0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  teamCircleLight: {
+    backgroundColor: 'rgba(255, 255, 255, 0.78)',
+    borderColor: 'rgba(16, 185, 129, 0.25)',
+  },
   teamNameText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#F2EFE6',
+    color: '#E2ECE6',
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '700',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
     textAlign: 'center',
@@ -760,54 +745,52 @@ const styles = StyleSheet.create({
   },
   mainHighlightText: {
     fontFamily: RETRO_FONTS.display,
-    color: '#F2EFE6',
-    fontSize: 36,
-    lineHeight: 38,
-    fontWeight: '400',
-    letterSpacing: 1.5,
+    color: '#FFFFFF',
+    fontSize: 38,
+    lineHeight: 40,
+    fontWeight: '800',
+    letterSpacing: 1.2,
     textAlign: 'center',
-    ...Platform.select({
-      web: {
-        textShadow: '3px 3px 0 rgba(0, 135, 81, 0.7)',
-      },
-    }),
   },
   actionBtnPlaceholder: {
     height: 33,
   },
   mainHighlightNextDark: {
-    color: '#00E676',
+    color: '#FFFFFF',
   },
   mainHighlightNextLight: {
-    color: RIO_AVE_GREEN,
+    color: '#0E1712',
   },
   actionBtn: {
-    minHeight: 38,
-    paddingHorizontal: 16,
-    paddingVertical: 8.5,
-    borderRadius: 2,
+    minHeight: 36,
+    paddingHorizontal: 14,
+    paddingVertical: 7.5,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   actionBtnPrimary: {
-    ...RETRO_UI.btnPrimary,
+    backgroundColor: '#10B981',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
   },
   actionBtnNext: {
-    ...RETRO_UI.btnPrimary,
+    backgroundColor: '#10B981',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
   },
   actionBtnSecondary: {
-    ...RETRO_UI.btnGhost,
+    backgroundColor: 'rgba(18, 28, 23, 0.75)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
   },
   actionBtnStats: {
-    backgroundColor: 'rgba(11, 17, 13, 0.88)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.55)',
+    backgroundColor: 'rgba(18, 28, 23, 0.75)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
     flexDirection: 'row',
     gap: 5,
     paddingHorizontal: 14,
-    ...Platform.select({
-      web: { boxShadow: '3px 3px 0 #008751' },
-    }),
   },
   actionBtnStatsLight: {
     backgroundColor: '#E6F5EC',
@@ -815,37 +798,43 @@ const styles = StyleSheet.create({
   },
   actionBtnStatsText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#00E676',
+    color: '#10B981',
     fontSize: 10.5,
     fontWeight: '800',
-    letterSpacing: 1,
+    letterSpacing: 0.9,
     textTransform: 'uppercase',
   },
   actionBtnStatsTextLight: {
     color: '#008751',
   },
   actionBtnText: {
-    ...RETRO_UI.btnPrimaryText,
+    fontFamily: RETRO_FONTS.mono,
+    color: '#05120B',
     fontSize: 10.5,
+    fontWeight: '800',
+    letterSpacing: 0.9,
+    textTransform: 'uppercase',
   },
   actionBtnTextSecondary: {
     color: '#F2EFE6',
   },
   actionBtnLocked: {
     flexDirection: 'row',
-    gap: 5,
-    paddingHorizontal: 14,
-    backgroundColor: 'rgba(11, 17, 13, 0.82)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(242, 239, 230, 0.22)',
+    gap: 6,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
   },
   actionBtnLockedLight: {
     backgroundColor: 'rgba(0, 135, 81, 0.07)',
-    borderColor: 'rgba(0, 135, 81, 0.3)',
+    borderColor: 'rgba(0, 135, 81, 0.22)',
   },
   actionBtnLockedText: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#B8C8BF',
+    color: '#9CAFA4',
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.8,
@@ -875,21 +864,23 @@ const styles = StyleSheet.create({
   dot: {
     width: 6,
     height: 6,
-    borderRadius: 1,
-    backgroundColor: 'rgba(242, 239, 230, 0.24)',
+    borderRadius: 3,
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
   },
   dotLight: {
     backgroundColor: 'rgba(0, 135, 81, 0.2)',
   },
   dotNextHint: {
-    backgroundColor: 'rgba(0, 230, 118, 0.45)',
+    backgroundColor: 'rgba(16, 185, 129, 0.45)',
   },
   dotActive: {
-    width: 18,
-    backgroundColor: '#00E676',
+    width: 22,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#10B981',
   },
   dotActiveLight: {
-    backgroundColor: RIO_AVE_GREEN,
+    backgroundColor: '#10B981',
   },
   textDark: {
     color: '#0E1712',

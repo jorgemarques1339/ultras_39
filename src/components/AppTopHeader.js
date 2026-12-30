@@ -17,14 +17,15 @@ function AppTopHeader({ activeTab, isDark = true }) {
   return (
     <View style={[styles.header, !isDark && styles.headerLight]}>
       <View style={styles.headerInner}>
+        <View style={styles.logoLeft}>
+          <Image
+            source={require('../../assets/logo_39.png')}
+            style={styles.logoImg}
+            resizeMode="contain"
+          />
+        </View>
+
         <View style={styles.brandRow}>
-          <View style={[styles.logoCircle, !isDark && styles.logoCircleLight]}>
-            <Image
-              source={require('../../assets/logo_39.png')}
-              style={styles.logoImg}
-              resizeMode="contain"
-            />
-          </View>
           <Text
             style={[styles.brandName, !isDark && styles.brandNameLight]}
             numberOfLines={1}
@@ -37,6 +38,7 @@ function AppTopHeader({ activeTab, isDark = true }) {
             <Text style={[styles.greenText, !isDark && styles.greenTextLight]}>{accent}</Text>
           </Text>
         </View>
+
         <HeaderAlertsBell isDark={isDark} style={styles.bellRight} />
       </View>
     </View>
@@ -46,38 +48,46 @@ function AppTopHeader({ activeTab, isDark = true }) {
 const styles = StyleSheet.create({
   header: {
     width: '100%',
-    backgroundColor: '#060907',
-    borderBottomWidth: 2,
-    borderBottomColor: '#008751',
-    paddingVertical: 11,
+    backgroundColor: 'rgba(9, 13, 11, 0.92)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(16, 185, 129, 0.14)',
+    paddingVertical: 12,
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 40,
     ...Platform.select({
       web: {
-        paddingTop: 'max(11px, env(safe-area-inset-top))',
+        paddingTop: 'max(12px, env(safe-area-inset-top))',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
       },
     }),
   },
   headerLight: {
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 2,
-    borderBottomColor: '#008751',
-  },
-  headerHomeBorder: {
-    borderBottomWidth: 2,
-    borderBottomColor: '#008751',
-  },
-  headerHomeBorderLight: {
-    borderBottomColor: '#008751',
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(16, 185, 129, 0.2)',
   },
   headerInner: {
     width: '100%',
+    minHeight: 38,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
+  },
+  logoLeft: {
+    position: 'absolute',
+    left: 0,
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoImg: {
+    width: '100%',
+    height: '100%',
   },
   bellRight: {
     position: 'absolute',
@@ -87,51 +97,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
-    maxWidth: '76%',
-  },
-  logoCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 0,
-    backgroundColor: 'transparent',
-    borderWidth: 0,
-    padding: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'visible',
-  },
-  logoCircleLight: {
-    backgroundColor: 'transparent',
-    borderWidth: 0,
-  },
-  logoImg: {
-    width: '100%',
-    height: '100%',
+    maxWidth: '68%',
   },
   brandName: {
     fontFamily: RETRO_FONTS.display,
     fontSize: 22,
-    fontWeight: '400',
-    letterSpacing: 1.8,
+    fontWeight: '700',
+    letterSpacing: 1.4,
     textTransform: 'uppercase',
-    color: '#F2EFE6',
-    ...Platform.select({
-      web: {
-        textShadow: '3px 3px 0 #008751',
-      },
-    }),
+    color: '#FFFFFF',
   },
   brandNameLight: {
     color: '#0E1712',
-    ...Platform.select({
-      web: {
-        textShadow: '2px 2px 0 rgba(0, 135, 81, 0.25)',
-      },
-    }),
   },
   greenText: {
-    color: '#00E676',
+    color: '#10B981',
   },
   greenTextLight: {
     color: '#008751',

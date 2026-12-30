@@ -1857,34 +1857,13 @@ const styles = StyleSheet.create({
   },
   bentoCard: {
     padding: 13,
-    borderRadius: 4,
-    backgroundColor: '#000000',
-    borderWidth: 2,
-    borderColor: '#4D6156',
     minHeight: 114,
     justifyContent: 'space-between',
     gap: 8,
-    ...Platform.select({
-      web: {
-        boxShadow: '4px 4px 0 #008751',
-      },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.9,
-        shadowRadius: 0,
-        elevation: 6,
-      },
-    }),
+    ...RETRO_UI.cardDark,
   },
   bentoCardLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#BCC7C0',
-    borderWidth: 2,
-    ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #008751' },
-      default: { shadowColor: '#008751' },
-    }),
+    ...RETRO_UI.cardLight,
   },
   bentoTopRow: {
     flexDirection: 'row',
@@ -1948,33 +1927,12 @@ const styles = StyleSheet.create({
   },
   stadiumOuterCard: {
     marginTop: 26,
-    backgroundColor: '#000000',
-    borderRadius: 4,
-    borderWidth: 2,
-    borderColor: '#4D6156',
     padding: 12,
     gap: 10,
-    ...Platform.select({
-      web: {
-        boxShadow: '4px 4px 0 #008751',
-      },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.9,
-        shadowRadius: 0,
-        elevation: 6,
-      },
-    }),
+    ...RETRO_UI.cardDark,
   },
   stadiumOuterCardLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#BCC7C0',
-    borderWidth: 2,
-    ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #008751' },
-      default: { shadowColor: '#008751' },
-    }),
+    ...RETRO_UI.cardLight,
   },
   stadiumOuterCardCompact: {
     marginTop: 16,

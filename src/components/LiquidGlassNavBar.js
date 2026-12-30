@@ -1,131 +1,97 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform, useWindowDimensions, Image, Animated } from 'react-native';
-import { Home, Bot, ShoppingBag, User, Settings, Lock } from 'lucide-react-native';
-import { COLORS, RETRO_FONTS } from '../theme/colors';
+import React, { useEffect, useRef, memo } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+  useWindowDimensions,
+  Animated,
+} from 'react-native';
+import {
+  Home,
+  Bot,
+  User,
+  ShoppingBag,
+  Settings,
+  Lock,
+} from 'lucide-react-native';
 import { triggerHaptic } from '../utils/haptics';
+import { RETRO_FONTS } from '../theme/colors';
 
-const NAV_ITEMS = [
-  { id: 'home', icon: Home, label: 'Início' },
-  { id: 'store', icon: ShoppingBag, label: 'Loja' },
-  { id: 'apoio', icon: Bot, label: 'Apoio' },
-  { id: 'profile', icon: User, label: 'Perfil' },
-  { id: 'settings', icon: Settings, label: 'Definições' },
+const TABS = [
+  { id: 'home', label: 'Início', icon: Home },
+  { id: 'store', label: 'Loja', icon: ShoppingBag },
+  { id: 'apoio', label: 'Apoio', icon: Bot },
+  { id: 'profile', label: 'Perfil', icon: User },
+  { id: 'settings', label: 'Definições', icon: Settings },
 ];
 
-function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn = false, unreadCount = 0 }) {
+function LiquidGlassNavBar({
+  activeTab,
+  onSelectTab,
+  isDark = true,
+  isLoggedIn = false,
+  hasVisitedApoio = false,
+}) {
   const { width } = useWindowDimensions();
   const isTablet = width >= 650;
-  const isSmallPhone = width < 360;
-  const [barWidth, setBarWidth] = useState(0);
-  const [hasVisitedApoio, setHasVisitedApoio] = useState(activeTab === 'apoio');
-  const indicatorX = useRef(new Animated.Value(0)).current;
+  const isSmallPhone = width < 380;
+
   const apoioPulse = useRef(new Animated.Value(0)).current;
-  const apoioTilt = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (activeTab === 'apoio') {
-      setHasVisitedApoio(true);
+    if (hasVisitedApoio || activeTab === 'apoio') {
       apoioPulse.setValue(0);
-      apoioTilt.setValue(0);
-      return undefined;
-    }
-    if (hasVisitedApoio) {
-      apoioPulse.setValue(0);
-      apoioTilt.setValue(0);
-      return undefined;
+      return;
     }
 
     const useNative = Platform.OS !== 'web';
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.delay(3800),
-        Animated.parallel([
-          Animated.sequence([
-            Animated.timing(apoioPulse, { toValue: 1, duration: 320, useNativeDriver: useNative }),
-            Animated.timing(apoioPulse, { toValue: 0.25, duration: 240, useNativeDriver: useNative }),
-            Animated.timing(apoioPulse, { toValue: 1, duration: 280, useNativeDriver: useNative }),
-            Animated.timing(apoioPulse, { toValue: 0, duration: 420, useNativeDriver: useNative }),
-          ]),
-          Animated.sequence([
-            Animated.timing(apoioTilt, { toValue: -1, duration: 160, useNativeDriver: useNative }),
-            Animated.timing(apoioTilt, { toValue: 1, duration: 260, useNativeDriver: useNative }),
-            Animated.timing(apoioTilt, { toValue: -0.6, duration: 200, useNativeDriver: useNative }),
-            Animated.timing(apoioTilt, { toValue: 0, duration: 220, useNativeDriver: useNative }),
-          ]),
-        ]),
+        Animated.timing(apoioPulse, {
+          toValue: 1,
+          duration: 1400,
+          useNativeDriver: useNative,
+        }),
+        Animated.timing(apoioPulse, {
+          toValue: 0,
+          duration: 1400,
+          useNativeDriver: useNative,
+        }),
       ])
     );
     loop.start();
     return () => loop.stop();
-  }, [activeTab, hasVisitedApoio, apoioPulse, apoioTilt]);
+  }, [hasVisitedApoio, activeTab, apoioPulse]);
 
   const apoioScale = apoioPulse.interpolate({
     inputRange: [0, 1],
-    outputRange: [1, 1.18],
+    outputRange: [1, 1.07],
   });
-  const apoioRotate = apoioTilt.interpolate({
-    inputRange: [-1, 0, 1],
-    outputRange: ['-10deg', '0deg', '10deg'],
-  });
-  const apoioAuraOpacity = apoioPulse.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.18, 0.72],
-  });
-
-  const horizontalPadding = isTablet ? 12 : 6;
-  const innerWidth = Math.max(0, barWidth - horizontalPadding * 2);
-  const slotWidth = innerWidth / NAV_ITEMS.length;
-  const activeIndex = Math.max(0, NAV_ITEMS.findIndex((item) => item.id === activeTab));
-
-  useEffect(() => {
-    if (slotWidth <= 0) return;
-    Animated.spring(indicatorX, {
-      toValue: horizontalPadding + activeIndex * slotWidth + 4,
-      useNativeDriver: Platform.OS !== 'web',
-      tension: 240,
-      friction: 24,
-    }).start();
-  }, [activeIndex, slotWidth, horizontalPadding, indicatorX]);
 
   return (
     <View
       style={[
         styles.outerContainer,
-        isTablet ? styles.outerContainerTablet : styles.outerContainerPhone,
-        isSmallPhone && styles.outerContainerSmallPhone,
-        { pointerEvents: 'box-none' },
+        isTablet && styles.outerContainerTablet,
       ]}
+      pointerEvents="box-none"
     >
       <View
-        onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
         style={[
-          styles.glassBar,
-          isTablet ? styles.glassBarTablet : styles.glassBarPhone,
-          !isDark && styles.glassBarLight,
+          styles.dockBar,
+          !isDark && styles.dockBarLight,
         ]}
       >
-        {/* Apple Specular Highlight Line (Reflexo de Vidro Líquido Superior) */}
-        <View style={[styles.specularHighlight, !isDark && styles.specularHighlightLight]} />
-
-        {slotWidth > 0 && (
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.activeIndicator,
-              !isDark && styles.activeIndicatorLight,
-              {
-                width: Math.max(0, slotWidth - 8),
-                transform: [{ translateX: indicatorX }],
-              },
-            ]}
-          />
-        )}
-
-        {NAV_ITEMS.map((item) => {
-          const IconComponent = item.icon;
+        {TABS.map((item) => {
           const isActive = activeTab === item.id;
-          const isItemLocked = item.id === 'profile' && !isLoggedIn;
-          const badgeValue = item.badge;
+          const isItemLocked = !isLoggedIn && (item.id === 'apoio' || item.id === 'profile');
+          const IconComponent = item.icon;
+          const activeColor = isDark ? '#10B981' : '#008751';
+          const inactiveColor = isItemLocked
+            ? (isDark ? '#5C6962' : '#9CA3AF')
+            : (isDark ? '#8E9B94' : '#5A6E63');
 
           return (
             <TouchableOpacity
@@ -141,74 +107,37 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
               accessibilityState={{ selected: isActive, disabled: isItemLocked }}
               accessibilityLabel={isItemLocked ? `${item.label} (Requer início de sessão)` : item.label}
             >
-              <View
-                style={[
-                  styles.iconCapsule,
-                  !isTablet && styles.iconCapsulePhone,
-                  isActive && styles.iconCapsuleActiveLogo,
-                  isItemLocked && (isDark ? styles.iconCapsuleLockedDark : styles.iconCapsuleLockedLight),
-                ]}
-              >
-                {item.id === 'apoio' && !isActive && !hasVisitedApoio && (
-                  <Animated.View
-                    pointerEvents="none"
-                    style={[
-                      styles.apoioGlowRing,
-                      !isDark && styles.apoioGlowRingLight,
-                      { opacity: apoioAuraOpacity, transform: [{ scale: apoioScale }] },
-                    ]}
-                  />
-                )}
-                {isActive ? (
-                  <Image
-                    source={require('../../assets/logo_39.png')}
-                    style={styles.activeTabLogo}
-                    resizeMode="contain"
-                  />
-                ) : item.id === 'apoio' ? (
-                  <Animated.View style={{ transform: [{ scale: apoioScale }, { rotate: apoioRotate }] }}>
+              {/* Pequena linha indicadora verde no topo do separador ativo */}
+              {isActive && (
+                <View style={[styles.topActiveLine, !isDark && styles.topActiveLineLight]} />
+              )}
+
+              <View style={styles.iconBox}>
+                {item.id === 'apoio' && !isActive && !hasVisitedApoio ? (
+                  <Animated.View style={{ transform: [{ scale: apoioScale }] }}>
                     <IconComponent
                       size={22}
-                      color={isDark ? '#34D399' : '#008751'}
-                      strokeWidth={2.2}
+                      color={isDark ? '#10B981' : '#008751'}
+                      strokeWidth={1.9}
                     />
                   </Animated.View>
                 ) : (
                   <IconComponent
                     size={22}
-                    color={
-                      isItemLocked
-                        ? isDark
-                          ? '#6B7280'
-                          : '#9CA3AF'
-                        : isDark
-                        ? 'rgba(255, 255, 255, 0.65)'
-                        : '#5A6E63'
-                    }
-                    strokeWidth={1.9}
+                    color={isActive ? activeColor : inactiveColor}
+                    fill={isActive ? activeColor : 'none'}
+                    strokeWidth={isActive ? 2.1 : 1.8}
                   />
                 )}
 
-                {item.id === 'apoio' && !isActive && !hasVisitedApoio && (
-                  <Animated.View
-                    pointerEvents="none"
-                    style={[styles.apoioPulseDot, { opacity: apoioAuraOpacity }]}
-                  />
-                )}
-
-                {(badgeValue || isItemLocked) && (
+                {isItemLocked && (
                   <View
                     style={[
-                      styles.badgeContainer,
-                      !isDark && styles.badgeContainerLight,
-                      isItemLocked && (isDark ? styles.badgeContainerLockedDark : styles.badgeContainerLockedLight),
+                      styles.lockBadge,
+                      !isDark && styles.lockBadgeLight,
                     ]}
                   >
-                    {isItemLocked ? (
-                      <Lock size={8} color="#FFFFFF" strokeWidth={2.5} />
-                    ) : (
-                      <Text style={styles.badgeText}>{badgeValue}</Text>
-                    )}
+                    <Lock size={8} color="#FFFFFF" strokeWidth={2.5} />
                   </View>
                 )}
               </View>
@@ -222,7 +151,7 @@ function LiquidGlassNavBar({ activeTab, onSelectTab, isDark = true, isLoggedIn =
                   isItemLocked && styles.navLabelLocked,
                 ]}
                 numberOfLines={1}
-                maxFontSizeMultiplier={1.25}
+                maxFontSizeMultiplier={1.2}
               >
                 {item.label}
               </Text>
@@ -239,132 +168,74 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    alignItems: 'center',
+    bottom: 0,
     zIndex: 999,
-  },
-  outerContainerPhone: {
-    bottom: Platform.OS === 'ios' ? 18 : 14,
-    paddingHorizontal: 12,
     ...Platform.select({
       web: {
         position: 'fixed',
-        bottom: 'max(12px, env(safe-area-inset-bottom))',
+        bottom: 0,
       },
     }),
   },
-  outerContainerSmallPhone: {
-    paddingHorizontal: 8,
-  },
   outerContainerTablet: {
-    bottom: 22,
-    paddingHorizontal: 20,
+    alignItems: 'center',
   },
-  glassBar: {
+  dockBar: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#4D6156',
-    backgroundColor: '#000000',
-    height: 60,
-    position: 'relative',
-    overflow: 'hidden',
-    ...Platform.select({
-      web: {
-        pointerEvents: 'auto',
-        backdropFilter: 'blur(18px)',
-        WebkitBackdropFilter: 'blur(18px)',
-        boxShadow: '4px 4px 0 #008751, 0 14px 32px rgba(0, 0, 0, 0.85)',
-      },
-      default: {
-        elevation: 18,
-        shadowColor: '#008751',
-        shadowOffset: { width: 4, height: 4 },
-        shadowOpacity: 0.9,
-        shadowRadius: 0,
-      },
-    }),
-  },
-  glassBarPhone: {
-    width: '100%',
-    maxWidth: 420,
-    height: 68,
+    backgroundColor: 'rgba(10, 15, 12, 0.94)',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    height: Platform.OS === 'ios' ? 78 : 64,
+    paddingBottom: Platform.OS === 'ios' ? 18 : 6,
     paddingHorizontal: 6,
-  },
-  glassBarTablet: {
-    width: 468,
-    maxWidth: '90%',
-    height: 70,
-    paddingHorizontal: 12,
-  },
-  glassBarLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.97)',
-    borderColor: '#BCC7C0',
-    borderWidth: 2,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #008751',
-      },
-      default: {
-        elevation: 14,
-        shadowColor: '#008751',
-        shadowOffset: { width: 4, height: 4 },
-        shadowOpacity: 0.85,
-        shadowRadius: 0,
+        height: 'calc(64px + env(safe-area-inset-bottom, 0px))',
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
       },
     }),
   },
-  specularHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: 14,
-    right: 14,
-    height: 1.5,
-    backgroundColor: 'transparent',
-  },
-  specularHighlightLight: {
-    backgroundColor: 'transparent',
-  },
-  activeIndicator: {
-    position: 'absolute',
-    top: 5,
-    bottom: 5,
-    left: 0,
-    borderRadius: 12,
-    backgroundColor: 'rgba(0, 230, 118, 0.14)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
-  },
-  activeIndicatorLight: {
-    backgroundColor: 'rgba(0, 230, 118, 0.16)',
-    borderColor: '#00E676',
+  dockBarLight: {
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    borderTopColor: 'rgba(15, 31, 22, 0.09)',
   },
   navItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     height: '100%',
+    position: 'relative',
   },
-  iconCapsule: {
-    width: 52,
-    height: 34,
-    borderRadius: 10,
+  topActiveLine: {
+    position: 'absolute',
+    top: 0,
+    width: 34,
+    height: 2.5,
+    borderRadius: 2,
+    backgroundColor: '#10B981',
+  },
+  topActiveLineLight: {
+    backgroundColor: '#008751',
+  },
+  iconBox: {
+    width: 36,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
-  iconCapsulePhone: {
-    width: 48,
-    height: 32,
-  },
   navLabel: {
     fontFamily: RETRO_FONTS.mono,
-    color: '#B8C8BF',
+    color: '#8E9B94',
     fontSize: 9.5,
-    fontWeight: '800',
-    marginTop: 2.5,
-    letterSpacing: 0.7,
+    fontWeight: '700',
+    marginTop: 2,
+    letterSpacing: 0.5,
     textTransform: 'uppercase',
   },
   navLabelSmallPhone: {
@@ -372,10 +243,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   navLabelLight: {
-    color: '#4A5D53',
+    color: '#5A6E63',
   },
   navLabelActive: {
-    color: '#00E676',
+    color: '#10B981',
     fontWeight: '800',
   },
   navLabelActiveLight: {
@@ -385,135 +256,22 @@ const styles = StyleSheet.create({
   navLabelLocked: {
     opacity: 0.65,
   },
-  iconCapsuleActiveDark: {
-    backgroundColor: 'rgba(0, 179, 104, 0.2)',
+  lockBadge: {
+    position: 'absolute',
+    top: 0,
+    right: 2,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: 'rgba(30, 41, 35, 0.95)',
     borderWidth: 1,
-    borderColor: 'rgba(0, 179, 104, 0.38)',
-    ...Platform.select({
-      web: {
-        boxShadow: '0 0 16px rgba(0, 179, 104, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
-      },
-    }),
-  },
-  iconCapsuleActiveLight: {
-    backgroundColor: 'rgba(0, 135, 78, 0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 135, 78, 0.25)',
-    ...Platform.select({
-      web: {
-        boxShadow: '0 2px 8px rgba(0, 135, 78, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
-      },
-    }),
-  },
-  iconCapsuleActiveLogo: {
-    backgroundColor: 'transparent',
-    borderWidth: 0,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
     alignItems: 'center',
     justifyContent: 'center',
-    ...Platform.select({
-      web: {
-        boxShadow: 'none',
-      },
-    }),
   },
-  activeTabLogo: {
-    width: 31,
-    height: 31,
-    borderRadius: 15.5,
-    ...Platform.select({
-      web: {
-        filter: 'drop-shadow(0 2px 8px rgba(0, 179, 104, 0.45))',
-        transition: 'transform 0.2s ease',
-      },
-      default: {
-        shadowColor: COLORS.primaryLight,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.45,
-        shadowRadius: 6,
-      },
-    }),
-  },
-  iconCapsuleLockedDark: {
-    opacity: 0.65,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  iconCapsuleLockedLight: {
-    opacity: 0.65,
-    backgroundColor: 'rgba(0, 0, 0, 0.03)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 0, 0, 0.08)',
-  },
-  activeDot: {
-    position: 'absolute',
-    bottom: 3,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: COLORS.primaryLight,
-    ...Platform.select({
-      web: {
-        boxShadow: '0 0 6px #00B368',
-      },
-    }),
-  },
-  badgeContainer: {
-    position: 'absolute',
-    top: 2,
-    right: 4,
-    backgroundColor: '#00B368',
-    borderRadius: 8,
-    minWidth: 16,
-    height: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-    borderWidth: 1.5,
-    borderColor: '#0C1410',
-  },
-  badgeContainerLight: {
+  lockBadgeLight: {
+    backgroundColor: '#6B7C73',
     borderColor: '#FFFFFF',
-  },
-  badgeContainerAlert: {
-    backgroundColor: '#FF5252',
-  },
-  badgeContainerLockedDark: {
-    backgroundColor: '#4B5563',
-    borderColor: '#0C1410',
-  },
-  badgeContainerLockedLight: {
-    backgroundColor: '#9CA3AF',
-    borderColor: '#FFFFFF',
-  },
-  badgeText: {
-    color: '#FFF',
-    fontSize: 9,
-    fontWeight: '900',
-  },
-  apoioGlowRing: {
-    position: 'absolute',
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(0, 230, 118, 0.16)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(52, 211, 153, 0.65)',
-  },
-  apoioGlowRingLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.12)',
-    borderColor: 'rgba(0, 135, 81, 0.45)',
-  },
-  apoioPulseDot: {
-    position: 'absolute',
-    top: -1,
-    right: -1,
-    width: 8,
-    height: 8,
-    borderRadius: 16,
-    backgroundColor: '#00E676',
-    borderWidth: 1.5,
-    borderColor: '#0C1410',
   },
 });
 

@@ -522,41 +522,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#000000',
-    borderWidth: 2,
-    borderColor: '#4D6156',
-    borderRadius: 4,
     paddingVertical: 14,
     paddingHorizontal: 14,
-    opacity: 1,
-    ...Platform.select({
-      web: {
-        boxShadow: '4px 4px 0 #008751',
-      },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.9,
-        shadowRadius: 0,
-        elevation: 6,
-      },
-    }),
+    ...RETRO_UI.cardDark,
   },
   settingsBtnLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#BCC7C0',
-    borderWidth: 2,
-    opacity: 1,
-    ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #008751' },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.85,
-        shadowRadius: 0,
-        elevation: 5,
-      },
-    }),
+    ...RETRO_UI.cardLight,
   },
   settingsBtnLeft: {
     flexDirection: 'row',
@@ -616,47 +587,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 14,
-    borderRadius: 4,
-    backgroundColor: '#000000',
-    borderWidth: 2,
-    borderColor: '#4D6156',
     gap: 12,
-    opacity: 1,
-    ...Platform.select({
-      web: {
-        boxShadow: '4px 4px 0 #008751',
-      },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.9,
-        shadowRadius: 0,
-        elevation: 5,
-      },
-    }),
+    ...RETRO_UI.cardDark,
   },
   settingCardLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#BCC7C0',
-    borderWidth: 2,
-    opacity: 1,
-    ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #008751' },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.85,
-        shadowRadius: 0,
-        elevation: 5,
-      },
-    }),
+    ...RETRO_UI.cardLight,
   },
   settingCardActive: {
-    ...Platform.select({
-      web: {
-        boxShadow: '4px 4px 0 #008751',
-      },
-    }),
+    borderColor: 'rgba(16, 185, 129, 0.5)',
   },
   themeSettingCard: {
     flexDirection: 'column',

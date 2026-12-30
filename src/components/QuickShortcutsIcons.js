@@ -188,6 +188,111 @@ export function RioAveSquadIcon({ size = 28 }) {
   );
 }
 
+/* ============================================================================
+ * ÍCONES GLASSMORPHISM MINIMALISTAS (TRAÇO FINO BRANCO + DETALHES EM VERDE)
+ * ============================================================================ */
+
+export function GlassEventsIcon({ size = 24, isDark = true }) {
+  const stroke = isDark ? '#FFFFFF' : '#0E1712';
+  const accent = '#10B981';
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="3" y="4.5" width="18" height="16.5" rx="3" stroke={stroke} strokeWidth="1.7" />
+      <Line x1="3" y1="9.5" x2="21" y2="9.5" stroke={stroke} strokeWidth="1.6" />
+      <Line x1="8" y1="2.5" x2="8" y2="6" stroke={stroke} strokeWidth="1.7" strokeLinecap="round" />
+      <Line x1="16" y1="2.5" x2="16" y2="6" stroke={stroke} strokeWidth="1.7" strokeLinecap="round" />
+      <Rect x="7" y="12.5" width="2.5" height="2.5" rx="0.6" fill={accent} />
+      <Rect x="11" y="12.5" width="2.5" height="2.5" rx="0.6" fill={stroke} opacity="0.6" />
+      <Rect x="15" y="12.5" width="2.5" height="2.5" rx="0.6" fill={stroke} opacity="0.6" />
+      <Rect x="7" y="16.2" width="2.5" height="2.5" rx="0.6" fill={stroke} opacity="0.6" />
+      <Rect x="11" y="16.2" width="2.5" height="2.5" rx="0.6" fill={accent} />
+    </Svg>
+  );
+}
+
+export function GlassTrophyIcon({ size = 24, isDark = true }) {
+  const stroke = isDark ? '#FFFFFF' : '#0E1712';
+  const accent = '#10B981';
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M7 4H17V10.5C17 13.3 14.8 15.5 12 15.5C9.2 15.5 7 13.3 7 10.5V4Z"
+        stroke={stroke}
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M7 6H4.5C3.7 6 3 6.7 3 7.5V8.5C3 10.2 4.3 11.5 6 11.5H7"
+        stroke={stroke}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <Path
+        d="M17 6H19.5C20.3 6 21 6.7 21 7.5V8.5C21 10.2 19.7 11.5 18 11.5H17"
+        stroke={stroke}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <Line x1="12" y1="15.5" x2="12" y2="19.5" stroke={stroke} strokeWidth="1.7" />
+      <Path d="M8.5 19.5H15.5" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" />
+      <Path
+        d="M12 7.2L12.75 8.7L14.4 8.95L13.2 10.1L13.48 11.75L12 10.97L10.52 11.75L10.8 10.1L9.6 8.95L11.25 8.7L12 7.2Z"
+        fill={accent}
+      />
+    </Svg>
+  );
+}
+
+export function GlassMagazineIcon({ size = 24, isDark = true }) {
+  const stroke = isDark ? '#FFFFFF' : '#0E1712';
+  const accent = '#10B981';
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="3.5" y="4" width="14" height="16" rx="2" stroke={stroke} strokeWidth="1.7" />
+      <Path d="M17.5 8H19.5C20.3 8 21 8.7 21 9.5V18C21 19.1 20.1 20 19 20H17.5" stroke={stroke} strokeWidth="1.6" />
+      <Rect x="6.5" y="7" width="8" height="2.4" rx="0.8" fill={accent} />
+      <Line x1="6.5" y1="12" x2="14.5" y2="12" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+      <Line x1="6.5" y1="15" x2="14.5" y2="15" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+      <Line x1="6.5" y1="17.8" x2="11.5" y2="17.8" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function GlassChantsIcon({ size = 24, isDark = true }) {
+  const stroke = isDark ? '#FFFFFF' : '#0E1712';
+  const accent = '#10B981';
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 11.5L14.5 6.5V17.5L4 12.5V11.5Z"
+        stroke={stroke}
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M7 14L8.2 18.5H10.5L9.5 15"
+        stroke={stroke}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M17.5 9.2C18.5 10.2 19 11.1 19 12C19 12.9 18.5 13.8 17.5 14.8"
+        stroke={accent}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <Path
+        d="M19.8 7.2C21.2 8.7 21.8 10.3 21.8 12C21.8 13.7 21.2 15.3 19.8 16.8"
+        stroke={accent}
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+    </Svg>
+  );
+}
+
 export function RioAveStatsIcon({ size = 28 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 64 64" fill="none">

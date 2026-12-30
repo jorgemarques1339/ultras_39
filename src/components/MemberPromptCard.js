@@ -120,26 +120,12 @@ function MemberPromptCard({
 const styles = StyleSheet.create({
   card: {
     width: '100%',
-    borderRadius: 4,
-    borderWidth: 2,
-    borderColor: '#4D6156',
     padding: 15,
     gap: 12,
     marginTop: 14,
     position: 'relative',
     overflow: 'hidden',
-    ...Platform.select({
-      web: {
-        boxShadow: '4px 4px 0 #008751',
-      },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.95,
-        shadowRadius: 0,
-        elevation: 6,
-      },
-    }),
+    ...RETRO_UI.cardDark,
   },
   cardSmall: {
     padding: 12,
@@ -147,12 +133,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   cardLight: {
-    borderColor: '#BCC7C0',
-    borderWidth: 2,
-    ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #008751' },
-      default: { shadowColor: '#008751' },
-    }),
+    ...RETRO_UI.cardLight,
   },
   glowOrb: {
     position: 'absolute',

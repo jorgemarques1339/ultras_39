@@ -25,7 +25,7 @@ import {
   Lock,
   ShieldCheck,
 } from 'lucide-react-native';
-import { COLORS, RETRO_FONTS } from '../theme/colors';
+import { COLORS, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import { triggerHaptic } from '../utils/haptics';
 import { useAlerts } from '../context/AlertsContext';
 import { NEXT_MATCH, MATCHDAY_DATA, PAST_RESULTS } from '../data/mockData';
@@ -279,6 +279,12 @@ function HomeScreen({
 
   return (
     <View style={[styles.container, !isDark && styles.containerLight]}>
+      {/* Brilho radial verde muito subtil no topo */}
+      <View
+        style={[styles.topRadialGlow, !isDark && styles.topRadialGlowLight]}
+        pointerEvents="none"
+      />
+
       {/* LOGÓTIPO DE FUNDO DA CLAQUE (GRUPO 39) */}
       <View style={styles.backgroundContainer} pointerEvents="none">
         <Image
@@ -583,9 +589,35 @@ function HomeScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#060907',
+    backgroundColor: '#090D0B',
     position: 'relative',
     overflow: 'hidden',
+  },
+  topRadialGlow: {
+    position: 'absolute',
+    top: -40,
+    left: 0,
+    right: 0,
+    height: 320,
+    zIndex: 0,
+    ...Platform.select({
+      web: {
+        backgroundImage: 'radial-gradient(ellipse at top, rgba(16, 185, 129, 0.14), transparent 65%)',
+      },
+      default: {
+        backgroundColor: 'rgba(16, 185, 129, 0.05)',
+      },
+    }),
+  },
+  topRadialGlowLight: {
+    ...Platform.select({
+      web: {
+        backgroundImage: 'radial-gradient(ellipse at top, rgba(16, 185, 129, 0.14), transparent 65%)',
+      },
+      default: {
+        backgroundColor: 'rgba(16, 185, 129, 0.06)',
+      },
+    }),
   },
   scrollView: {
     flex: 1,
@@ -2828,39 +2860,10 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingVertical: 13,
     paddingHorizontal: 14,
-    borderRadius: 4,
-    backgroundColor: '#000000',
-    borderWidth: 2,
-    borderColor: '#4D6156',
-    ...Platform.select({
-      web: {
-        boxShadow: '4px 4px 0 #008751',
-      },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.9,
-        shadowRadius: 0,
-        elevation: 6,
-      },
-    }),
+    ...RETRO_UI.cardDark,
   },
   publicChantsBannerLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#BCC7C0',
-    borderWidth: 2,
-    ...Platform.select({
-      web: {
-        boxShadow: '4px 4px 0 #008751',
-      },
-      default: {
-        shadowColor: '#008751',
-        shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.85,
-        shadowRadius: 0,
-        elevation: 5,
-      },
-    }),
+    ...RETRO_UI.cardLight,
   },
   publicChantsIconWrap: {
     width: 38,

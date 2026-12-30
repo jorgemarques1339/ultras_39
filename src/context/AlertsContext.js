@@ -75,7 +75,7 @@ export const INITIAL_ALERTS = [
     category: 'loja',
     priority: 'normal',
     badge: 'LOJA',
-    bannerTitle: 'Loja G39 já na App',
+    bannerTitle: 'Cachecóis disponíveis!',
     bannerSubtitle: 'Cachecóis e vestuário oficial',
     title: 'Nova Loja Online G39 já disponível na App',
     summary: 'Cachecóis, vestuário e material oficial sem sair da aplicação',
