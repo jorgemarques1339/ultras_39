@@ -50,7 +50,7 @@ function TicketsSuspendedModal({ visible, onClose, isDark = true, mode = 'desloc
                   <Text style={[styles.eyebrow, !isDark && styles.eyebrowLight]} numberOfLines={1}>
                     {isBigThree
                       ? 'VENDA NÃO DISPONÍVEL NA APP'
-                      : 'MARCAÇÃO TEMPORARIAMENTE SUSPENSA'}
+                      : 'INFORMAÇÕES DE DESLOCAÇÃO'}
                   </Text>
                   <Text style={[styles.largeTitle, !isDark && styles.largeTitleLight]} numberOfLines={1}>
                     {isBigThree ? 'Bilhetes & Deslocações' : 'Deslocações'}
@@ -78,21 +78,41 @@ function TicketsSuspendedModal({ visible, onClose, isDark = true, mode = 'desloc
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.innerCol}>
-              <View style={[styles.alertBox, !isDark && styles.alertBoxLight]}>
-                <View style={[styles.alertIconWrap, !isDark && styles.alertIconWrapLight]}>
-                  <AlertCircle size={20} color={isDark ? '#D4AF37' : '#B45309'} strokeWidth={2.3} />
+              {isBigThree ? (
+                <View style={[styles.alertBox, !isDark && styles.alertBoxLight]}>
+                  <View style={[styles.alertIconWrap, !isDark && styles.alertIconWrapLight]}>
+                    <AlertCircle size={20} color={isDark ? '#D4AF37' : '#B45309'} strokeWidth={2.3} />
+                  </View>
+                  <Text style={[styles.message, !isDark && styles.textDark]}>
+                    Os jogos frente ao Sporting CP, FC Porto e SL Benfica (em casa ou fora) não podem ser vendidos pela aplicação. Dirige-te à Loja do Rio Ave FC para dares o teu nome e efetuares o pagamento na loja.
+                  </Text>
                 </View>
-                <Text style={[styles.message, !isDark && styles.textDark]}>
-                  {isBigThree
-                    ? 'Os jogos frente ao Sporting CP, FC Porto e SL Benfica (em casa ou fora) não podem ser vendidos pela aplicação. Dirige-te à Loja do Rio Ave FC para dares o teu nome e efetuares o pagamento na loja.'
-                    : 'De momento, a marcação de deslocações pela aplicação está suspensa. Para garantires o teu lugar, dirige-te à Loja do Rio Ave FC para dares o teu nome e efetuares o pagamento diretamente na loja.'}
-                </Text>
-              </View>
+              ) : (
+                <View style={[styles.deslocacaoCard, !isDark && styles.deslocacaoCardLight]}>
+                  <Text style={[styles.deslocacaoGreeting, !isDark && styles.textDark]}>
+                    Bom dia Rioavistas 🟢⚪
+                  </Text>
+                  <Text style={[styles.deslocacaoParagraph, !isDark && styles.textDark]}>
+                    Temos um número razoável de pessoas para irmos de autocarro, arranca às 19h.
+                  </Text>
+                  <Text style={[styles.deslocacaoParagraph, !isDark && styles.textDark]}>
+                    <Text style={[styles.deslocacaoBold, !isDark && styles.textDark]}>Às 17h30 reunimos o Grupo na Sede</Text> para conviver antes do jogo e criar espírito.
+                  </Text>
+                  <Text style={[styles.deslocacaoParagraph, !isDark && styles.textDark]}>
+                    Pagamento da deslocação efetuado no próprio dia na sede, por isso cheguem com tempo.
+                  </Text>
+                  <Text style={[styles.deslocacaoSignoff, !isDark && styles.deslocacaoSignoffLight]}>
+                    RIO AVE SEMPRE
+                  </Text>
+                </View>
+              )}
 
               <View style={[styles.storeRow, !isDark && styles.storeRowLight]}>
                 <MapPin size={16} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.3} />
                 <Text style={[styles.storeText, !isDark && styles.textDark]}>
-                  Loja Oficial do Rio Ave FC · Estádio dos Arcos
+                  {isBigThree
+                    ? 'Loja Oficial do Rio Ave FC · Estádio dos Arcos'
+                    : 'Sede do Grupo 39 · Concentração às 17h30'}
                 </Text>
               </View>
 
@@ -305,6 +325,43 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     lineHeight: 20,
     fontWeight: '600',
+  },
+  deslocacaoCard: {
+    ...RETRO_UI.cardDark,
+    borderRadius: 16,
+    padding: 18,
+    gap: 12,
+  },
+  deslocacaoCardLight: {
+    ...RETRO_UI.cardLight,
+    borderRadius: 16,
+  },
+  deslocacaoGreeting: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '700',
+  },
+  deslocacaoParagraph: {
+    color: '#DCE7E0',
+    fontSize: 13.5,
+    lineHeight: 20,
+    fontWeight: '500',
+  },
+  deslocacaoBold: {
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  deslocacaoSignoff: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#10B981',
+    fontSize: 12.5,
+    fontWeight: '800',
+    letterSpacing: 1,
+    marginTop: 2,
+  },
+  deslocacaoSignoffLight: {
+    color: '#008751',
   },
   storeRow: {
     flexDirection: 'row',

@@ -64,7 +64,11 @@ function HeaderAlertsBell({ isDark = true, style }) {
           openAlertsModal();
         }}
         activeOpacity={0.8}
-        style={[styles.bellBtn, !isDark && styles.bellBtnLight]}
+        style={[
+          styles.bellBtn,
+          !isDark && styles.bellBtnLight,
+          hasUrgentAlert && styles.bellBtnUrgent,
+        ]}
         accessibilityRole="button"
         accessibilityLabel={
           effectiveUnreadCount > 0
@@ -75,14 +79,15 @@ function HeaderAlertsBell({ isDark = true, style }) {
       >
         <Bell
           size={18}
-          color={isDark ? '#FFFFFF' : '#0E1712'}
-          strokeWidth={1.9}
+          color={hasUrgentAlert ? (isDark ? '#F87171' : '#DC2626') : isDark ? '#FFFFFF' : '#0E1712'}
+          strokeWidth={hasUrgentAlert ? 2.2 : 1.9}
         />
         {(effectiveUnreadCount > 0 || hasUrgentAlert) && (
           <View
             style={[
               styles.notifDot,
               !isDark && styles.notifDotLight,
+              hasUrgentAlert && styles.notifDotUrgent,
             ]}
           />
         )}
@@ -114,6 +119,22 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderColor: 'rgba(15, 31, 22, 0.14)',
   },
+  bellBtnUrgent: {
+    backgroundColor: 'rgba(239, 68, 68, 0.22)',
+    borderColor: 'rgba(239, 68, 68, 0.75)',
+    ...Platform.select({
+      web: {
+        boxShadow: '0 0 16px rgba(239, 68, 68, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.12)',
+      },
+      default: {
+        shadowColor: '#EF4444',
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0.5,
+        shadowRadius: 8,
+        elevation: 5,
+      },
+    }),
+  },
   notifDot: {
     position: 'absolute',
     top: 7,
@@ -127,6 +148,10 @@ const styles = StyleSheet.create({
   },
   notifDotLight: {
     borderColor: '#FFFFFF',
+  },
+  notifDotUrgent: {
+    backgroundColor: '#EF4444',
+    borderColor: '#090D0B',
   },
 });
 

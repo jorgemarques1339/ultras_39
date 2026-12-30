@@ -9,9 +9,11 @@ import {
   Platform,
   StatusBar,
   Image,
+  Animated,
+  Easing,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Lock, BarChart3 } from 'lucide-react-native';
+import { Lock, BarChart3, Bus, Ticket } from 'lucide-react-native';
 import ClubBadge from './ClubBadge';
 import { COLORS, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
@@ -160,6 +162,70 @@ const MatchSlide = memo(function MatchSlide({
   const isBigThree = names.includes('sporting') || names.includes('porto') || names.includes('benfica');
   const { isOpen: isSalesOpen, openShort } = getMatchSalesWindow(item);
 
+  const pulseAnim = useRef(new Animated.Value(0)).current;
+  const shimmerAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (isPast || isBigThree || !isSalesOpen) {
+      pulseAnim.setValue(0);
+      shimmerAnim.setValue(0);
+      return undefined;
+    }
+
+    const useNative = Platform.OS !== 'web';
+    const pulseLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 1,
+          duration: 1100,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: useNative,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 0,
+          duration: 1100,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: useNative,
+        }),
+      ])
+    );
+
+    const shimmerLoop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(1400),
+        Animated.timing(shimmerAnim, {
+          toValue: 1,
+          duration: 850,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: useNative,
+        }),
+        Animated.timing(shimmerAnim, {
+          toValue: 0,
+          duration: 0,
+          useNativeDriver: useNative,
+        }),
+      ])
+    );
+
+    pulseLoop.start();
+    shimmerLoop.start();
+
+    return () => {
+      pulseLoop.stop();
+      shimmerLoop.stop();
+    };
+  }, [isPast, isBigThree, isSalesOpen, pulseAnim, shimmerAnim]);
+
+  const btnScale = pulseAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 1.05],
+  });
+
+  const shimmerTranslateX = shimmerAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-90, 150],
+  });
+
   const handleActionPress = useCallback(() => {
     if (!isBigThree && !isSalesOpen) return;
     onPressTickets && onPressTickets(item);
@@ -228,21 +294,40 @@ const MatchSlide = memo(function MatchSlide({
                 </Text>
               </TouchableOpacity>
             ) : isSalesOpen ? (
-              <TouchableOpacity
-                activeOpacity={0.84}
-                onPress={handleActionPress}
-                style={[styles.actionBtn, styles.actionBtnPrimary, isNext && styles.actionBtnNext]}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  item.isHome
-                    ? 'Comprar bilhetes para jogo em casa'
-                    : 'Informações sobre deslocação'
-                }
-              >
-                <Text style={styles.actionBtnText}>
-                  {item.isHome ? 'BILHETES' : 'DESLOCAÇÃO'}
-                </Text>
-              </TouchableOpacity>
+              <Animated.View style={{ transform: [{ scale: btnScale }] }}>
+                <TouchableOpacity
+                  activeOpacity={0.84}
+                  onPress={handleActionPress}
+                  style={[
+                    styles.actionBtn,
+                    styles.actionBtnPrimary,
+                    styles.actionBtnHighlight,
+                    isNext && styles.actionBtnNext,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    item.isHome
+                      ? 'Comprar bilhetes para jogo em casa'
+                      : 'Informações sobre deslocação'
+                  }
+                >
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[
+                      styles.shimmerBeam,
+                      { transform: [{ translateX: shimmerTranslateX }, { skewX: '-20deg' }] },
+                    ]}
+                  />
+                  {item.isHome ? (
+                    <Ticket size={12} color="#05120B" strokeWidth={2.5} />
+                  ) : (
+                    <Bus size={12} color="#05120B" strokeWidth={2.5} />
+                  )}
+                  <Text style={styles.actionBtnText}>
+                    {item.isHome ? 'BILHETES' : 'DESLOCAÇÃO'}
+                  </Text>
+                </TouchableOpacity>
+              </Animated.View>
             ) : (
               <View
                 style={[styles.actionBtn, styles.actionBtnLocked, !isDark && styles.actionBtnLockedLight]}
@@ -772,12 +857,38 @@ const styles = StyleSheet.create({
   actionBtnPrimary: {
     backgroundColor: '#10B981',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  actionBtnHighlight: {
+    flexDirection: 'row',
+    gap: 6,
+    overflow: 'hidden',
+    position: 'relative',
+    ...Platform.select({
+      web: {
+        boxShadow: '0 0 18px rgba(16, 185, 129, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35)',
+      },
+      default: {
+        shadowColor: '#10B981',
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0.6,
+        shadowRadius: 10,
+        elevation: 6,
+      },
+    }),
+  },
+  shimmerBeam: {
+    position: 'absolute',
+    top: -10,
+    bottom: -10,
+    left: 0,
+    width: 34,
+    backgroundColor: 'rgba(255, 255, 255, 0.36)',
   },
   actionBtnNext: {
     backgroundColor: '#10B981',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.28)',
   },
   actionBtnSecondary: {
     backgroundColor: 'rgba(18, 28, 23, 0.75)',
