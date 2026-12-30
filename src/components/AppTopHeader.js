@@ -25,7 +25,13 @@ function AppTopHeader({ activeTab, isDark = true }) {
               resizeMode="contain"
             />
           </View>
-          <Text style={[styles.brandName, !isDark && styles.brandNameLight]} maxFontSizeMultiplier={1.25}>
+          <Text
+            style={[styles.brandName, !isDark && styles.brandNameLight]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            maxFontSizeMultiplier={1.2}
+          >
             {prefix}
             {noSpace ? '' : ' '}
             <Text style={[styles.greenText, !isDark && styles.greenTextLight]}>{accent}</Text>
@@ -82,6 +88,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
+    maxWidth: '76%',
   },
   logoCircle: {
     width: 42,

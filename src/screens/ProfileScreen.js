@@ -1179,14 +1179,14 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 11,
     borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.58)',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     ...Platform.select({
-      web: { boxShadow: '3px 3px 0 #00C853' },
+      web: { boxShadow: '3px 3px 0 #008751' },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 2, height: 2 },
-        shadowOpacity: 0.85,
+        shadowOpacity: 0.9,
         shadowRadius: 0,
         elevation: 4,
       },
@@ -1194,9 +1194,9 @@ const styles = StyleSheet.create({
   },
   loyaltyTitleGroupLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#00E676',
+    borderColor: '#000000',
     ...Platform.select({
-      web: { boxShadow: '3px 3px 0 #00C853' },
+      web: { boxShadow: '3px 3px 0 #008751' },
     }),
   },
   loyaltyTitleText: {
@@ -1219,14 +1219,14 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     paddingHorizontal: 6,
     borderRadius: 4,
-    borderWidth: 1.5,
-    borderColor: '#00E676',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     ...Platform.select({
-      web: { boxShadow: '3px 3px 0 #00C853' },
+      web: { boxShadow: '3px 3px 0 #008751' },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 2, height: 2 },
-        shadowOpacity: 0.85,
+        shadowOpacity: 0.9,
         shadowRadius: 0,
         elevation: 4,
       },
@@ -1234,9 +1234,9 @@ const styles = StyleSheet.create({
   },
   loyaltyHeaderBtnLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#00E676',
+    borderColor: '#000000',
     ...Platform.select({
-      web: { boxShadow: '3px 3px 0 #00C853' },
+      web: { boxShadow: '3px 3px 0 #008751' },
     }),
   },
   loyaltyHeaderBtnText: {
@@ -1303,18 +1303,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#000000',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.72)',
+    borderWidth: 2.5,
+    borderColor: '#FFFFFF',
     borderRadius: 4,
     paddingVertical: 9,
     paddingHorizontal: 14,
     opacity: 1,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #00C853',
+        boxShadow: '4px 4px 0 #008751',
       },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 3, height: 3 },
         shadowOpacity: 0.9,
         shadowRadius: 0,
@@ -1324,12 +1324,12 @@ const styles = StyleSheet.create({
   },
   settingsBtnLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#00E676',
+    borderColor: '#000000',
     opacity: 1,
     ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #00C853' },
+      web: { boxShadow: '4px 4px 0 #008751' },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 3, height: 3 },
         shadowOpacity: 0.85,
         shadowRadius: 0,

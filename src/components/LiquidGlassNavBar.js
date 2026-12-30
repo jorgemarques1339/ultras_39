@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: 'rgba(0, 230, 118, 0.72)',
+    borderColor: '#FFFFFF',
     backgroundColor: '#000000',
     height: 60,
     position: 'relative',
@@ -275,11 +275,11 @@ const styles = StyleSheet.create({
         pointerEvents: 'auto',
         backdropFilter: 'blur(18px)',
         WebkitBackdropFilter: 'blur(18px)',
-        boxShadow: '4px 4px 0 #00C853, 0 14px 32px rgba(0, 0, 0, 0.85)',
+        boxShadow: '4px 4px 0 #008751, 0 14px 32px rgba(0, 0, 0, 0.85)',
       },
       default: {
         elevation: 18,
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 4, height: 4 },
         shadowOpacity: 0.9,
         shadowRadius: 0,
@@ -300,14 +300,14 @@ const styles = StyleSheet.create({
   },
   glassBarLight: {
     backgroundColor: 'rgba(255, 255, 255, 0.97)',
-    borderColor: '#00E676',
+    borderColor: '#000000',
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #00C853',
+        boxShadow: '4px 4px 0 #008751',
       },
       default: {
         elevation: 14,
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 4, height: 4 },
         shadowOpacity: 0.85,
         shadowRadius: 0,

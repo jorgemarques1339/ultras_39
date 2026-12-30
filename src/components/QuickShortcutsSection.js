@@ -473,12 +473,12 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   cardEventActiveDark: {
-    borderColor: '#00E676',
-    borderWidth: 1.6,
+    borderColor: '#FFFFFF',
+    borderWidth: 2.5,
   },
   cardEventActiveLight: {
-    borderColor: '#00E676',
-    borderWidth: 1.8,
+    borderColor: '#000000',
+    borderWidth: 2.5,
   },
   eventLivePill: {
     position: 'absolute',
@@ -522,20 +522,20 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     gap: 10,
     backgroundColor: '#000000',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.72)',
+    borderWidth: 2.5,
+    borderColor: '#FFFFFF',
     borderRadius: 4,
     paddingHorizontal: 12,
     paddingVertical: 12,
     opacity: 1,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #00C853',
+        boxShadow: '4px 4px 0 #008751',
         transition: 'transform 140ms ease, opacity 140ms ease',
         cursor: 'pointer',
       },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 3, height: 3 },
         shadowOpacity: 0.9,
         shadowRadius: 0,
@@ -578,14 +578,14 @@ const styles = StyleSheet.create({
   },
   cardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#00E676',
+    borderColor: '#000000',
     opacity: 1,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #00C853',
+        boxShadow: '4px 4px 0 #008751',
       },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 3, height: 3 },
         shadowOpacity: 0.85,
         shadowRadius: 0,

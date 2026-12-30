@@ -2830,14 +2830,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 4,
     backgroundColor: '#000000',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.72)',
+    borderWidth: 2.5,
+    borderColor: '#FFFFFF',
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #00C853',
+        boxShadow: '4px 4px 0 #008751',
       },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 3, height: 3 },
         shadowOpacity: 0.9,
         shadowRadius: 0,
@@ -2847,13 +2847,13 @@ const styles = StyleSheet.create({
   },
   publicChantsBannerLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#00E676',
+    borderColor: '#000000',
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #00C853',
+        boxShadow: '4px 4px 0 #008751',
       },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 3, height: 3 },
         shadowOpacity: 0.85,
         shadowRadius: 0,

@@ -123,18 +123,18 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: 4,
     backgroundColor: '#000000',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.72)',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
     ...Platform.select({
       web: {
-        boxShadow: '3px 3px 0 #00C853',
+        boxShadow: '3px 3px 0 #008751',
         cursor: 'pointer',
       },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 2, height: 2 },
         shadowOpacity: 0.9,
         shadowRadius: 0,
@@ -144,13 +144,13 @@ const styles = StyleSheet.create({
   },
   bellBtnLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#00E676',
+    borderColor: '#000000',
     ...Platform.select({
       web: {
-        boxShadow: '3px 3px 0 #00C853',
+        boxShadow: '3px 3px 0 #008751',
       },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 2, height: 2 },
         shadowOpacity: 0.85,
         shadowRadius: 0,

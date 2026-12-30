@@ -523,18 +523,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#000000',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.72)',
+    borderWidth: 2.5,
+    borderColor: '#FFFFFF',
     borderRadius: 4,
     paddingVertical: 14,
     paddingHorizontal: 14,
     opacity: 1,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #00C853',
+        boxShadow: '4px 4px 0 #008751',
       },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 3, height: 3 },
         shadowOpacity: 0.9,
         shadowRadius: 0,
@@ -544,12 +544,12 @@ const styles = StyleSheet.create({
   },
   settingsBtnLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#00E676',
+    borderColor: '#000000',
     opacity: 1,
     ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #00C853' },
+      web: { boxShadow: '4px 4px 0 #008751' },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 3, height: 3 },
         shadowOpacity: 0.85,
         shadowRadius: 0,
@@ -617,18 +617,18 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 4,
     backgroundColor: '#000000',
-    borderWidth: 1.5,
-    borderColor: 'rgba(0, 230, 118, 0.45)',
+    borderWidth: 2.5,
+    borderColor: '#FFFFFF',
     gap: 12,
     opacity: 1,
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 rgba(0, 200, 83, 0.65)',
+        boxShadow: '4px 4px 0 #008751',
       },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 3, height: 3 },
-        shadowOpacity: 0.7,
+        shadowOpacity: 0.9,
         shadowRadius: 0,
         elevation: 5,
       },
@@ -636,12 +636,12 @@ const styles = StyleSheet.create({
   },
   settingCardLight: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#00E676',
+    borderColor: '#000000',
     opacity: 1,
     ...Platform.select({
-      web: { boxShadow: '4px 4px 0 #00C853' },
+      web: { boxShadow: '4px 4px 0 #008751' },
       default: {
-        shadowColor: '#00C853',
+        shadowColor: '#008751',
         shadowOffset: { width: 3, height: 3 },
         shadowOpacity: 0.85,
         shadowRadius: 0,
@@ -650,10 +650,10 @@ const styles = StyleSheet.create({
     }),
   },
   settingCardActive: {
-    borderColor: 'rgba(0, 230, 118, 0.72)',
+    borderColor: '#FFFFFF',
     ...Platform.select({
       web: {
-        boxShadow: '4px 4px 0 #00C853',
+        boxShadow: '4px 4px 0 #008751',
       },
     }),
   },

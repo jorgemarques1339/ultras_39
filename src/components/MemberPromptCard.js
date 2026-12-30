@@ -121,8 +121,8 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     borderRadius: 4,
-    borderWidth: 2,
-    borderColor: 'rgba(0, 230, 118, 0.65)',
+    borderWidth: 2.5,
+    borderColor: '#FFFFFF',
     padding: 15,
     gap: 12,
     marginTop: 14,
@@ -130,11 +130,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       web: {
-        boxShadow: '5px 5px 0 #00C853',
+        boxShadow: '4px 4px 0 #008751',
       },
       default: {
-        shadowColor: '#00C853',
-        shadowOffset: { width: 4, height: 4 },
+        shadowColor: '#008751',
+        shadowOffset: { width: 3, height: 3 },
         shadowOpacity: 0.95,
         shadowRadius: 0,
         elevation: 6,
@@ -147,10 +147,10 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   cardLight: {
-    borderColor: '#00E676',
+    borderColor: '#000000',
     ...Platform.select({
-      web: { boxShadow: '5px 5px 0 #00C853' },
-      default: { shadowColor: '#00C853' },
+      web: { boxShadow: '4px 4px 0 #008751' },
+      default: { shadowColor: '#008751' },
     }),
   },
   glowOrb: {
