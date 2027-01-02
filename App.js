@@ -18,6 +18,10 @@ import AlertasModal from './src/components/AlertasModal';
 import UrgentAlertPopupModal from './src/components/UrgentAlertPopupModal';
 import WalletPassModal from './src/components/WalletPassModal';
 import ChantsModal from './src/components/ChantsModal';
+import PlantelModal from './src/components/PlantelModal';
+import TabelaModal from './src/components/TabelaModal';
+import MagazineModal from './src/components/MagazineModal';
+import EventosModal from './src/components/EventosModal';
 import PwaInstallPromptModal from './src/components/PwaInstallPromptModal';
 import PermissionsPromptModal from './src/components/PermissionsPromptModal';
 import AuthModal from './src/components/AuthModal';
@@ -121,8 +125,44 @@ function MainApp() {
   const [accessPromptType, setAccessPromptType] = useState('apoio');
   const [pendingTabAfterLogin, setPendingTabAfterLogin] = useState(null);
   const [profileScrollTick, setProfileScrollTick] = useState(0);
+  const [isNavCompact, setIsNavCompact] = useState(false);
+  const lastScrollYRef = useRef(0);
   const [isSplashDone, setIsSplashDone] = useState(false);
   const handleSplashFinish = useCallback(() => setIsSplashDone(true), []);
+
+  const handleContentScroll = useCallback((event) => {
+    const native = event?.nativeEvent;
+    const y = native?.contentOffset?.y ?? 0;
+    const contentHeight = native?.contentSize?.height ?? 0;
+    const layoutHeight = native?.layoutMeasurement?.height ?? 0;
+    const prevY = lastScrollYRef.current;
+    const delta = y - prevY;
+
+    // Topo ou pull-to-refresh (bounce superior no iOS)
+    if (y <= 16) {
+      setIsNavCompact((prev) => (prev ? false : prev));
+      lastScrollYRef.current = Math.max(0, y);
+      return;
+    }
+
+    // Ignorar efeito elástico no fundo da lista (evita abrir/fechar ao bater no fim)
+    if (contentHeight > 0 && layoutHeight > 0 && y + layoutHeight >= contentHeight - 10) {
+      lastScrollYRef.current = y;
+      return;
+    }
+
+    if (delta > 6 && y > 32) {
+      setIsNavCompact((prev) => (prev ? prev : true));
+      lastScrollYRef.current = y;
+    } else if (delta < -6) {
+      setIsNavCompact((prev) => (prev ? false : prev));
+      lastScrollYRef.current = y;
+    }
+  }, []);
+
+  const handleExpandNav = useCallback(() => {
+    setIsNavCompact(false);
+  }, []);
 
   const handleSelectTab = useCallback((tab) => {
     // Páginas de livre acesso sem login: Início, Loja e Apoio.
@@ -135,6 +175,8 @@ function MainApp() {
     if (tab === 'profile') {
       setProfileScrollTick((t) => t + 1);
     }
+    lastScrollYRef.current = 0;
+    setIsNavCompact(false);
     setVisitedTabs((prev) => (prev[tab] ? prev : { ...prev, [tab]: true }));
     setActiveTab(tab);
   }, [isLoggedIn]);
@@ -147,6 +189,10 @@ function MainApp() {
   const [walletPassModalVisible, setWalletPassModalVisible] = useState(false);
   const [walletPassType, setWalletPassType] = useState(Platform.OS === 'android' ? 'google' : 'apple');
   const [chantsModalVisible, setChantsModalVisible] = useState(false);
+  const [eventosModalVisible, setEventosModalVisible] = useState(false);
+  const [tabelaModalVisible, setTabelaModalVisible] = useState(false);
+  const [magazineModalVisible, setMagazineModalVisible] = useState(false);
+  const [plantelModalVisible, setPlantelModalVisible] = useState(false);
   const [pwaModalVisible, setPwaModalVisible] = useState(false);
   const [permissionsModalVisible, setPermissionsModalVisible] = useState(false);
   const [becomeMemberModalVisible, setBecomeMemberModalVisible] = useState(false);
@@ -211,6 +257,10 @@ function MainApp() {
 
   const handleOpenNotifications = useCallback(() => openAlertsModal('all'), [openAlertsModal]);
   const handleOpenChants = useCallback(() => setChantsModalVisible(true), []);
+  const handleOpenEventos = useCallback(() => setEventosModalVisible(true), []);
+  const handleOpenTabela = useCallback(() => setTabelaModalVisible(true), []);
+  const handleOpenMagazine = useCallback(() => setMagazineModalVisible(true), []);
+  const handleOpenRioAve = useCallback(() => setPlantelModalVisible(true), []);
   const handleOpenPwaInstall = useCallback(() => setPwaModalVisible(true), []);
   const handleOpenWalletPass = useCallback((type) => {
     if (typeof type === 'string') {
@@ -311,7 +361,11 @@ function MainApp() {
         ]}
       >
         {/* Header Superior Unificado em todas as abas (Início, Loja, Apoio, Perfil e Definições) */}
-        <AppTopHeader activeTab={activeTab} isDark={isDark} />
+        <AppTopHeader
+          activeTab={activeTab}
+          isDark={isDark}
+          onOpenSettings={() => handleSelectTab('settings')}
+        />
 
         {/* Ecrãs Conforme a Aba Ativa com Lazy-Mount, Keep-Alive e Transição Suave */}
         <View style={[styles.screenArea, !isDark && styles.screenAreaLight]}>
@@ -323,6 +377,9 @@ function MainApp() {
               isActive={activeTab === 'home'}
               isLoggedIn={isLoggedIn}
               onOpenAuth={openAuthModal}
+              onOpenWalletPass={handleOpenWalletPass}
+              onOpenProfile={() => handleSelectTab('profile')}
+              onScroll={handleContentScroll}
             />
           </AnimatedTabPane>
 
@@ -341,6 +398,7 @@ function MainApp() {
               <StoreScreen
                 isDark={isDark}
                 isActive={activeTab === 'store'}
+                onScroll={handleContentScroll}
               />
             </AnimatedTabPane>
           )}
@@ -361,6 +419,7 @@ function MainApp() {
                 onOpenAuth={openAuthModal}
                 onLogout={handleLogout}
                 onUpdateUser={updateUser}
+                onScroll={handleContentScroll}
               />
             </AnimatedTabPane>
           )}
@@ -371,6 +430,7 @@ function MainApp() {
                 isDark={isDark}
                 onOpenNotifications={handleOpenNotifications}
                 unreadCount={effectiveUnreadCount}
+                onScroll={handleContentScroll}
               />
             </AnimatedTabPane>
           )}
@@ -383,6 +443,13 @@ function MainApp() {
           isDark={isDark}
           isLoggedIn={isLoggedIn}
           unreadCount={effectiveUnreadCount}
+          isCompact={isNavCompact}
+          onExpand={handleExpandNav}
+          onOpenEventos={handleOpenEventos}
+          onOpenTabela={handleOpenTabela}
+          onOpenMagazine={handleOpenMagazine}
+          onOpenChants={handleOpenChants}
+          onOpenRioAve={handleOpenRioAve}
         />
 
         {/* Modais montados sob demanda para melhor desempenho em smartphones */}
@@ -458,6 +525,38 @@ function MainApp() {
           <ChantsModal
             visible={chantsModalVisible}
             onClose={() => setChantsModalVisible(false)}
+            isDark={isDark}
+          />
+        )}
+
+        {eventosModalVisible && (
+          <EventosModal
+            visible={eventosModalVisible}
+            onClose={() => setEventosModalVisible(false)}
+            isDark={isDark}
+          />
+        )}
+
+        {tabelaModalVisible && (
+          <TabelaModal
+            visible={tabelaModalVisible}
+            onClose={() => setTabelaModalVisible(false)}
+            isDark={isDark}
+          />
+        )}
+
+        {magazineModalVisible && (
+          <MagazineModal
+            visible={magazineModalVisible}
+            onClose={() => setMagazineModalVisible(false)}
+            isDark={isDark}
+          />
+        )}
+
+        {plantelModalVisible && (
+          <PlantelModal
+            visible={plantelModalVisible}
+            onClose={() => setPlantelModalVisible(false)}
             isDark={isDark}
           />
         )}

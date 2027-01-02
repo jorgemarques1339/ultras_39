@@ -24,6 +24,7 @@ import {
   CreditCard,
 } from 'lucide-react-native';
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '../theme/colors';
+import LiquidGlassSurface from '../components/LiquidGlassSurface';
 import { FAN_ACHIEVEMENTS } from '../data/mockData';
 import NfcCheckInModal from '../components/NfcCheckInModal';
 import EditProfileModal from '../components/EditProfileModal';
@@ -318,7 +319,12 @@ function ProfileScreen({
         overScrollMode="never"
       >
       {!isLoggedIn ? (
-        <View style={[styles.guestCard, !isDark && styles.guestCardLight]}>
+        <LiquidGlassSurface
+          isDark={isDark}
+          variant="card"
+          borderRadius={22}
+          style={styles.guestCard}
+        >
           <View style={styles.guestIconBox}>
             <ShieldCheck size={32} color="#00B368" />
           </View>
@@ -339,7 +345,7 @@ function ProfileScreen({
               Iniciar Sessão
             </Text>
           </TouchableOpacity>
-        </View>
+        </LiquidGlassSurface>
       ) : (
         <>
           {/* 1. CARTÃO DIGITAL DO SÓCIO DA CLAQUE G39 */}

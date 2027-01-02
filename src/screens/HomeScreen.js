@@ -20,6 +20,7 @@ import {
   Clock,
   Navigation,
   ChevronRight,
+  CalendarDays,
   Drum,
   Trophy,
   Lock,
@@ -44,19 +45,23 @@ import DeslocacaoModal from '../components/DeslocacaoModal';
 import PlantelModal from '../components/PlantelModal';
 import MagazineModal from '../components/MagazineModal';
 import EventosModal, { prefetchEventImages } from '../components/EventosModal';
-import QuickShortcutsSection from '../components/QuickShortcutsSection';
 import ImportantAlertsBanner from '../components/ImportantAlertsBanner';
 import MemberPromptCard from '../components/MemberPromptCard';
 import TabelaModal from '../components/TabelaModal';
 import TicketsSuspendedModal from '../components/TicketsSuspendedModal';
 import HomeTicketModal from '../components/HomeTicketModal';
 import BecomeMemberModal from '../components/BecomeMemberModal';
+import NfcCheckInModal from '../components/NfcCheckInModal';
+import HomeFeedSections from '../components/HomeFeedSections';
+import LiquidGlassSurface from '../components/LiquidGlassSurface';
 import MatchCenterCarousel, { SAMPLE_MATCH_CENTER_DATA } from '../components/MatchCenterCarousel';
 
 function HomeScreen({
   user,
   onScroll,
   onOpenChants,
+  onOpenWalletPass,
+  onOpenProfile,
   isDark = true,
   isActive = true,
   isLoggedIn = false,
@@ -73,6 +78,7 @@ function HomeScreen({
   // Modo Dia de Jogo: desativado por agora (só será ativo faltando 1 hora para o jogo)
   const isMatchdayActive = false;
   const [jogosModalVisible, setJogosModalVisible] = useState(false);
+  const [nfcModalVisible, setNfcModalVisible] = useState(false);
   const [statsModalMatch, setStatsModalMatch] = useState(null);
   const [deslocacaoModalVisible, setDeslocacaoModalVisible] = useState(false);
   const [ticketsNoticeVisible, setTicketsNoticeVisible] = useState(false);
@@ -245,13 +251,12 @@ function HomeScreen({
       return SAMPLE_MATCH_CENTER_DATA;
     }
 
-    const pastThree = (liveResults || [])
-      .slice(0, 2)
-      .reverse()
-      .map((r, idx, arr) => ({
+    const lastMatch = (liveResults || [])
+      .slice(0, 1)
+      .map((r, idx) => ({
         id: r.id || `mc-past-${idx}`,
         type: 'past',
-        showStats: idx >= arr.length - 2,
+        showStats: true,
         competition: (r.competition?.split('·')[0] || 'LIGA PORTUGAL BETCLIC').trim().toUpperCase(),
         dateShort: formatShortPt(r.rawDate, (r.date || '').toUpperCase()),
         time: '',
@@ -261,7 +266,7 @@ function HomeScreen({
         isHome: String(r.home || '').toLowerCase().includes('rio ave'),
       }));
 
-    const nextAndFuture = liveUpcoming.slice(0, 3).map((m, idx) => ({
+    const nextAndFuture = liveUpcoming.slice(0, 2).map((m, idx) => ({
       id: m.id || `mc-up-${idx}`,
       type: idx === 0 ? 'next' : 'future',
       competition: (m.competition || 'LIGA PORTUGAL BETCLIC').toUpperCase(),
@@ -274,7 +279,7 @@ function HomeScreen({
       isHome: m.isHome,
     }));
 
-    return [...pastThree, ...nextAndFuture];
+    return [...lastMatch, ...nextAndFuture];
   }, [liveResults, liveUpcoming]);
 
   return (
@@ -347,6 +352,47 @@ function HomeScreen({
           />
         </View>
 
+        {/* ATALHO COMPACTO PARA O CALENDÁRIO COMPLETO (LOGO ABAIXO DO MATCH CENTER) */}
+        <View style={styles.calendarPillWrap}>
+          <TouchableOpacity
+            activeOpacity={0.82}
+            onPress={() => {
+              triggerHaptic('light');
+              setJogosModalVisible(true);
+            }}
+            style={styles.calendarPillTouch}
+            accessibilityRole="button"
+            accessibilityLabel="Proximos jogos"
+          >
+            <LiquidGlassSurface
+              isDark={isDark}
+              variant="pill"
+              isInteractive
+              style={styles.calendarPillBtn}
+            >
+              <CalendarDays
+                size={14}
+                color={isDark ? '#00E676' : '#008751'}
+                strokeWidth={2.2}
+              />
+              <Text
+                style={[
+                  styles.calendarPillText,
+                  !isDark && styles.calendarPillTextLight,
+                ]}
+                allowFontScaling={false}
+              >
+                Proximos jogos
+              </Text>
+              <ChevronRight
+                size={14}
+                color={isDark ? '#00E676' : '#008751'}
+                strokeWidth={2.4}
+              />
+            </LiquidGlassSurface>
+          </TouchableOpacity>
+        </View>
+
         {/* BANNER DE ALERTAS IMPORTANTES (VISÍVEL COM OU SEM LOGIN) */}
         <ImportantAlertsBanner
           isDark={isDark}
@@ -400,17 +446,15 @@ function HomeScreen({
           </View>
         )}
 
-        {/* 5 BOTÕES DE ATALHOS (APENAS COM LOGIN FEITO) */}
+        {/* FEED DA PÁGINA DE INÍCIO (COM LOGIN: ESTADO DO SÓCIO, EVENTOS, MINI-TABELA, MAGAZINE) */}
         {isLoggedIn && (
-          <QuickShortcutsSection
+          <HomeFeedSections
+            user={user}
             isDark={isDark}
-            isSmallScreen={isSmallScreen}
             isLoggedIn={isLoggedIn}
-            onOpenPlantel={() => setPlantelModalVisible(true)}
             onOpenTabela={() => setTabelaModalVisible(true)}
-            onOpenGaleria={() => setGaleriaModalVisible(true)}
-            onOpenChants={onOpenChants}
-            onOpenEventos={() => setEventosModalVisible(true)}
+            onOpenNfcCheckIn={() => setNfcModalVisible(true)}
+            onOpenProfile={onOpenProfile}
           />
         )}
 
@@ -499,6 +543,15 @@ function HomeScreen({
         <JogosModal
           visible={jogosModalVisible}
           onClose={() => setJogosModalVisible(false)}
+          isDark={isDark}
+        />
+      )}
+
+      {nfcModalVisible && (
+        <NfcCheckInModal
+          visible={nfcModalVisible}
+          onClose={() => setNfcModalVisible(false)}
+          user={user}
           isDark={isDark}
         />
       )}
@@ -637,6 +690,54 @@ const styles = StyleSheet.create({
   matchCenterBleed: {
     marginHorizontal: -14,
     marginTop: -14,
+  },
+  calendarPillWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -12,
+    marginBottom: 0,
+  },
+  calendarPillTouch: {
+    alignSelf: 'center',
+  },
+  calendarPillBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    ...Platform.select({
+      web: {
+        cursor: 'pointer',
+        boxShadow: '0 4px 14px rgba(0, 0, 0, 0.28)',
+      },
+      default: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+        elevation: 4,
+      },
+    }),
+  },
+  calendarPillBtnLight: {
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    borderColor: 'rgba(15, 31, 22, 0.12)',
+    ...Platform.select({
+      web: {
+        boxShadow: '0 4px 12px rgba(15, 31, 22, 0.08)',
+      },
+    }),
+  },
+  calendarPillText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: COLORS.chalk,
+    flexShrink: 0,
+  },
+  calendarPillTextLight: {
+    color: '#005D35',
   },
   sectionIconBoxGreen: {
     width: 30,

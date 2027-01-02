@@ -1,7 +1,18 @@
 import React, { memo } from 'react';
-import { View, Text, Image, StyleSheet, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+  useWindowDimensions,
+} from 'react-native';
+import { Settings } from 'lucide-react-native';
 import { RETRO_FONTS } from '../theme/colors';
+import { triggerHaptic } from '../utils/haptics';
 import HeaderAlertsBell from './HeaderAlertsBell';
+import LiquidGlassSurface from './LiquidGlassSurface';
 
 const HEADER_TITLES = {
   home: { prefix: 'GRUPO', accent: '39' },
@@ -11,13 +22,24 @@ const HEADER_TITLES = {
   settings: { prefix: 'DEFIN', accent: 'IÇÕES', noSpace: true },
 };
 
-function AppTopHeader({ activeTab, isDark = true }) {
+function AppTopHeader({ activeTab, isDark = true, onOpenSettings }) {
+  const { width } = useWindowDimensions();
+  const isCompactPhone = width < 375;
   const { prefix, accent, noSpace } = HEADER_TITLES[activeTab] || HEADER_TITLES.home;
+  const isSettingsActive = activeTab === 'settings';
 
   return (
-    <View style={[styles.header, !isDark && styles.headerLight]}>
+    <LiquidGlassSurface
+      isDark={isDark}
+      variant="bar"
+      style={[
+        styles.header,
+        isCompactPhone && styles.headerCompact,
+        !isDark && styles.headerLight,
+      ]}
+    >
       <View style={styles.headerInner}>
-        <View style={styles.logoLeft}>
+        <View style={[styles.logoLeft, isCompactPhone && styles.logoLeftCompact]}>
           <Image
             source={require('../../assets/logo_39.png')}
             style={styles.logoImg}
@@ -25,13 +47,17 @@ function AppTopHeader({ activeTab, isDark = true }) {
           />
         </View>
 
-        <View style={styles.brandRow}>
+        <View style={[styles.brandRow, isCompactPhone && styles.brandRowCompact]}>
           <Text
-            style={[styles.brandName, !isDark && styles.brandNameLight]}
+            style={[
+              styles.brandName,
+              isCompactPhone && styles.brandNameCompact,
+              !isDark && styles.brandNameLight,
+            ]}
             numberOfLines={1}
             adjustsFontSizeToFit
-            minimumFontScale={0.8}
-            maxFontSizeMultiplier={1.2}
+            minimumFontScale={0.72}
+            maxFontSizeMultiplier={1.15}
           >
             {prefix}
             {noSpace ? '' : ' '}
@@ -39,9 +65,56 @@ function AppTopHeader({ activeTab, isDark = true }) {
           </Text>
         </View>
 
-        <HeaderAlertsBell isDark={isDark} style={styles.bellRight} />
+        <View style={[styles.rightActions, isCompactPhone && styles.rightActionsCompact]}>
+          <HeaderAlertsBell isDark={isDark} />
+          {onOpenSettings && (
+            <TouchableOpacity
+              onPress={() => {
+                triggerHaptic('light');
+                onOpenSettings();
+              }}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSettingsActive }}
+              accessibilityLabel="Abrir Definições"
+              hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+            >
+              <LiquidGlassSurface
+                isDark={isDark}
+                variant="button"
+                isInteractive
+                tintColor={
+                  isSettingsActive
+                    ? isDark
+                      ? 'rgba(0, 230, 118, 0.22)'
+                      : 'rgba(0, 135, 81, 0.16)'
+                    : undefined
+                }
+                style={[
+                  styles.settingsBtn,
+                  isCompactPhone && styles.settingsBtnCompact,
+                  isSettingsActive && (isDark ? styles.settingsBtnActive : styles.settingsBtnActiveLight),
+                ]}
+              >
+                <Settings
+                  size={isCompactPhone ? 17 : 18}
+                  color={
+                    isSettingsActive
+                      ? isDark
+                        ? '#6EE7B7'
+                        : '#008751'
+                      : isDark
+                        ? '#FFFFFF'
+                        : '#0E1712'
+                  }
+                  strokeWidth={isSettingsActive ? 2.2 : 1.9}
+                />
+              </LiquidGlassSurface>
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
-    </View>
+    </LiquidGlassSurface>
   );
 }
 
@@ -64,6 +137,10 @@ const styles = StyleSheet.create({
       },
     }),
   },
+  headerCompact: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
   headerLight: {
     backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderBottomWidth: 1,
@@ -85,19 +162,62 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  logoLeftCompact: {
+    width: 34,
+    height: 34,
+  },
   logoImg: {
     width: '100%',
     height: '100%',
   },
-  bellRight: {
+  rightActions: {
     position: 'absolute',
     right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  rightActionsCompact: {
+    gap: 6,
+  },
+  settingsBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...Platform.select({
+      web: {
+        cursor: 'pointer',
+      },
+    }),
+  },
+  settingsBtnCompact: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+  },
+  settingsBtnLight: {
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderColor: 'rgba(15, 31, 22, 0.14)',
+  },
+  settingsBtnActive: {
+    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+    borderColor: 'rgba(52, 211, 153, 0.5)',
+  },
+  settingsBtnActiveLight: {
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    borderColor: 'rgba(0, 135, 81, 0.4)',
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    maxWidth: '68%',
+    maxWidth: '52%',
+  },
+  brandRowCompact: {
+    maxWidth: '46%',
+    marginRight: 20,
   },
   brandName: {
     fontFamily: RETRO_FONTS.display,
@@ -106,6 +226,10 @@ const styles = StyleSheet.create({
     letterSpacing: 1.4,
     textTransform: 'uppercase',
     color: '#FFFFFF',
+  },
+  brandNameCompact: {
+    fontSize: 18,
+    letterSpacing: 1.0,
   },
   brandNameLight: {
     color: '#0E1712',

@@ -31,11 +31,14 @@ import {
   unregisterPushSubscription,
   checkPushSubscriptionStatus,
 } from '../services/pushService';
+import SquashToggle from '../components/SquashToggle';
+import LiquidGlassSurface from '../components/LiquidGlassSurface';
 
 function SettingsScreen({
   isDark: isDarkProp,
   onOpenNotifications,
   unreadCount = 0,
+  onScroll,
 }) {
   const { height } = useWindowDimensions();
   const isSmallScreen = height < 740;
@@ -88,9 +91,15 @@ function SettingsScreen({
     showSavedToast();
   };
 
-  const handleSelectTheme = (targetDark) => {
+  const handleSelectTheme = (targetDark, event) => {
     if (isDark !== targetDark) {
-      toggleTheme();
+      const pageX = event?.nativeEvent?.pageX;
+      const pageY = event?.nativeEvent?.pageY;
+      toggleTheme(
+        typeof pageX === 'number' && typeof pageY === 'number'
+          ? { x: pageX, y: pageY }
+          : undefined
+      );
       showSavedToast();
     }
   };
@@ -114,17 +123,17 @@ function SettingsScreen({
           isSmallScreen && styles.scrollContentSmall,
         ]}
         showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
         {/* PREFERÊNCIAS DA APP (INLINE) */}
         <View style={styles.preferencesList}>
           {/* Tema da Aplicação (Branco / Preto) */}
-          <View
-            style={[
-              styles.settingCard,
-              styles.themeSettingCard,
-              !isDark && styles.settingCardLight,
-              styles.settingCardActive,
-            ]}
+          <LiquidGlassSurface
+            isDark={isDark}
+            variant="card"
+            borderRadius={16}
+            style={[styles.settingCard, styles.themeSettingCard]}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
               <View
@@ -162,7 +171,7 @@ function SettingsScreen({
                   !isDark && styles.themeOptionBtnLightBase,
                   !isDark && styles.themeOptionBtnSelected,
                 ]}
-                onPress={() => handleSelectTheme(false)}
+                onPress={(e) => handleSelectTheme(false, e)}
                 activeOpacity={0.8}
               >
                 <Sun size={14} color={!isDark ? '#031008' : '#B8C8BF'} strokeWidth={2.3} />
@@ -182,7 +191,7 @@ function SettingsScreen({
                   !isDark && styles.themeOptionBtnLightBase,
                   isDark && styles.themeOptionBtnSelected,
                 ]}
-                onPress={() => handleSelectTheme(true)}
+                onPress={(e) => handleSelectTheme(true, e)}
                 activeOpacity={0.8}
               >
                 <Moon size={14} color={isDark ? '#031008' : '#556A5E'} strokeWidth={2.3} />
@@ -197,18 +206,17 @@ function SettingsScreen({
                 </Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </LiquidGlassSurface>
 
           {/* SEPARAÇÃO VISUAL */}
           <View style={[styles.sectionDividerCompact, !isDark && styles.sectionDividerLight]} />
 
           {/* Notificações da App */}
-          <View
-            style={[
-              styles.settingCard,
-              !isDark && styles.settingCardLight,
-              settings.notifications && styles.settingCardActive,
-            ]}
+          <LiquidGlassSurface
+            isDark={isDark}
+            variant="card"
+            borderRadius={16}
+            style={styles.settingCard}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
               <View
@@ -269,8 +277,10 @@ function SettingsScreen({
               </View>
             </View>
 
-            <Switch
+            <SquashToggle
               value={settings.notifications}
+              isDark={isDark}
+              accessibilityLabel="Ativar ou desativar notificações"
               onValueChange={async (val) => {
                 updateSetting('notifications', val);
                 if (val) {
@@ -290,22 +300,15 @@ function SettingsScreen({
                   await unregisterPushSubscription();
                 }
               }}
-              trackColor={{
-                false: isDark ? '#22332A' : '#E2E8F0',
-                true: '#00874E',
-              }}
-              thumbColor={settings.notifications ? '#00E676' : '#94A3B8'}
-              ios_backgroundColor={isDark ? '#22332A' : '#E2E8F0'}
             />
-          </View>
+          </LiquidGlassSurface>
 
           {/* NFC do Dispositivo */}
-          <View
-            style={[
-              styles.settingCard,
-              !isDark && styles.settingCardLight,
-              settings.nfc && styles.settingCardActive,
-            ]}
+          <LiquidGlassSurface
+            isDark={isDark}
+            variant="card"
+            borderRadius={16}
+            style={styles.settingCard}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
               <View
@@ -351,25 +354,20 @@ function SettingsScreen({
               </View>
             </View>
 
-            <Switch
+            <SquashToggle
               value={settings.nfc}
+              isDark={isDark}
+              accessibilityLabel="Ativar ou desativar NFC"
               onValueChange={(val) => updateSetting('nfc', val)}
-              trackColor={{
-                false: isDark ? '#22332A' : '#E2E8F0',
-                true: '#00874E',
-              }}
-              thumbColor={settings.nfc ? '#00E676' : '#94A3B8'}
-              ios_backgroundColor={isDark ? '#22332A' : '#E2E8F0'}
             />
-          </View>
+          </LiquidGlassSurface>
 
           {/* Acesso ao Som */}
-          <View
-            style={[
-              styles.settingCard,
-              !isDark && styles.settingCardLight,
-              settings.sound && styles.settingCardActive,
-            ]}
+          <LiquidGlassSurface
+            isDark={isDark}
+            variant="card"
+            borderRadius={16}
+            style={styles.settingCard}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
               <View
@@ -415,17 +413,13 @@ function SettingsScreen({
               </View>
             </View>
 
-            <Switch
+            <SquashToggle
               value={settings.sound}
+              isDark={isDark}
+              accessibilityLabel="Ativar ou desativar som"
               onValueChange={(val) => updateSetting('sound', val)}
-              trackColor={{
-                false: isDark ? '#22332A' : '#E2E8F0',
-                true: '#00874E',
-              }}
-              thumbColor={settings.sound ? '#00E676' : '#94A3B8'}
-              ios_backgroundColor={isDark ? '#22332A' : '#E2E8F0'}
             />
-          </View>
+          </LiquidGlassSurface>
 
           {/* Banner de feedback salvo */}
           <View style={styles.feedbackContainer}>
@@ -588,7 +582,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 14,
     gap: 12,
-    ...RETRO_UI.cardDark,
   },
   settingCardLight: {
     ...RETRO_UI.cardLight,

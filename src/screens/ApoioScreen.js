@@ -13,6 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { RefreshCw, ExternalLink, WifiOff } from 'lucide-react-native';
 import { COLORS, RETRO_FONTS } from '../theme/colors';
 import SkeletonLoader from '../components/SkeletonLoader';
+import LiquidGlassSurface from '../components/LiquidGlassSurface';
 
 const TYPEBOT_BASE_URL = 'https://typebot.co/faq-13ru6o5';
 
@@ -114,7 +115,12 @@ function ApoioScreen({ user, isDark = true, isActive = false }) {
       {/* Área Edge-to-Edge Imersiva em Full Screen (igual à secção Loja) */}
       <View style={styles.webViewWrapper}>
         {hasError ? (
-          <View style={[styles.errorState, !isDark && styles.errorStateLight]}>
+          <LiquidGlassSurface
+            isDark={isDark}
+            variant="card"
+            borderRadius={22}
+            style={styles.errorState}
+          >
             <View style={styles.errorIconBox}>
               <WifiOff size={28} color={COLORS.primaryLight} />
             </View>
@@ -144,7 +150,7 @@ function ApoioScreen({ user, isDark = true, isActive = false }) {
                 </Text>
               </TouchableOpacity>
             </View>
-          </View>
+          </LiquidGlassSurface>
         ) : hasActivated ? (
           Platform.OS === 'web' ? (
             <iframe

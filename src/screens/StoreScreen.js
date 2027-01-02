@@ -71,7 +71,7 @@ function getProductSortRank(product, stockRegistry) {
   return hasStock ? 0 : 1;
 }
 
-function StoreScreen({ isDark = true, isActive = false }) {
+function StoreScreen({ isDark = true, isActive = false, onScroll }) {
   const { width, height } = useWindowDimensions();
   const isTablet = width >= 650;
   const isSmallScreen = height < 740;
@@ -595,6 +595,8 @@ function StoreScreen({ isDark = true, isActive = false }) {
           styles.scrollContent,
           { paddingBottom: isTablet ? 125 : 120 },
         ]}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

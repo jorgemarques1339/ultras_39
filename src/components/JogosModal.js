@@ -20,6 +20,7 @@ import {
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import ClubBadge from './ClubBadge';
 import SwipeDownSheet from './SwipeDownSheet';
+import LiquidGlassSurface from './LiquidGlassSurface';
 import { fetchLiveSchedule as fetchLiveUpcomingFromService } from '../services/matchesService';
 
 // Fallback inicial com jogos reais da época 2026/2027
@@ -214,57 +215,89 @@ function JogosModal({
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, !isDark && styles.overlayLight]}>
         <SwipeDownSheet
           onDismiss={onClose}
           isDark={isDark}
           showHandle={false}
           style={[styles.container, !isDark && styles.containerLight]}
         >
-          {/* Header Superior */}
+          {/* Brilho radial verde subtil no topo (igual a Magazine / Eventos) */}
+          <View
+            style={[styles.topRadialGlow, !isDark && styles.topRadialGlowLight]}
+            pointerEvents="none"
+          />
+
+          {/* Cabeçalho Glass + Tipografia Retro-Ultra (igual a Magazine / Eventos) */}
           <View style={[styles.header, !isDark && styles.headerLight]}>
-            <View style={styles.headerLeft}>
-              <View style={[styles.headerIconBox, !isDark && styles.headerIconBoxLight]}>
-                <CalendarIcon size={18} color="#FFFFFF" />
-              </View>
-              <View>
-                <View style={styles.titleRow}>
-                  <Text style={[styles.headerTitle, !isDark && styles.textDark]}>
-                    Jogos do Rio Ave FC
-                  </Text>
-                </View>
-
-                <View style={styles.subTitleRow}>
-                  <Text style={[styles.headerSubtitle, !isDark && styles.headerSubtitleLight]}>
-                    Liga Portugal Betclic · 2026/2027
-                  </Text>
-                </View>
-              </View>
+            <View style={styles.grabberWrap}>
+              <View style={[styles.grabberPill, !isDark && styles.grabberPillLight]} />
             </View>
+            <View style={styles.headerTopRow}>
+              <View style={styles.headerLeft}>
+                <LiquidGlassSurface
+                  isDark={isDark}
+                  variant="button"
+                  borderRadius={12}
+                  tintColor={isDark ? 'rgba(0, 135, 81, 0.24)' : 'rgba(0, 135, 81, 0.14)'}
+                  style={styles.headerIconBox}
+                >
+                  <CalendarIcon size={18} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.2} />
+                </LiquidGlassSurface>
+                <View style={styles.headerTextCol}>
+                  <Text style={[styles.headerEyebrow, !isDark && styles.headerEyebrowLight]}>
+                    LIGA PORTUGAL BETCLIC · 2026/2027
+                  </Text>
+                  <Text style={[styles.headerTitle, !isDark && styles.textDark]}>
+                    Próximos Jogos
+                  </Text>
+                </View>
+              </View>
 
-            <View style={styles.headerRightActions}>
-              <TouchableOpacity
-                onPress={() => fetchLiveSchedule(true)}
-                style={[styles.refreshBtn, !isDark && styles.refreshBtnLight]}
-                activeOpacity={0.7}
-                disabled={isLoading}
-                accessibilityLabel="Atualizar calendário oficial"
-              >
-                <Animated.View style={[styles.spinIconWrap, { transform: [{ rotate: spin }] }]}>
-                  <RefreshCw size={14} color={isDark ? COLORS.primaryLight : '#00874E'} />
-                </Animated.View>
-              </TouchableOpacity>
+              <View style={styles.headerRightActions}>
+                <View style={[styles.countPill, !isDark && styles.countPillLight]}>
+                  <Text style={[styles.countPillText, !isDark && styles.countPillTextLight]}>
+                    {upcomingMatches.length} jogos
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  onPress={() => fetchLiveSchedule(true)}
+                  activeOpacity={0.7}
+                  disabled={isLoading}
+                  accessibilityLabel="Atualizar calendário oficial"
+                >
+                  <LiquidGlassSurface
+                    isDark={isDark}
+                    variant="button"
+                    borderRadius={10}
+                    isInteractive
+                    style={styles.refreshBtn}
+                  >
+                    <Animated.View style={[styles.spinIconWrap, { transform: [{ rotate: spin }] }]}>
+                      <RefreshCw size={15} color={isDark ? '#00E676' : '#008751'} />
+                    </Animated.View>
+                  </LiquidGlassSurface>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                onPress={onClose}
-                style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
-                activeOpacity={0.7}
-              >
-                <X size={14} color={isDark ? COLORS.textSecondary : '#5A6E63'} />
-              </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={onClose}
+                  activeOpacity={0.7}
+                  accessibilityLabel="Fechar Jogos"
+                >
+                  <LiquidGlassSurface
+                    isDark={isDark}
+                    variant="button"
+                    borderRadius={10}
+                    isInteractive
+                    style={styles.closeBtn}
+                  >
+                    <X size={17} color={isDark ? '#F2EFE6' : '#0E1712'} strokeWidth={2.2} />
+                  </LiquidGlassSurface>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
 
@@ -281,33 +314,6 @@ function JogosModal({
             </View>
           )}
 
-          {/* Cabeçalho de Secção: Próximos Jogos */}
-          <View style={[styles.tabBar, !isDark && styles.tabBarLight]}>
-            <View
-              style={[
-                styles.tabBtn,
-                !isDark && styles.tabBtnLight,
-                styles.tabBtnActive,
-                !isDark && styles.tabBtnActiveLight,
-              ]}
-            >
-              <CalendarIcon
-                size={15}
-                color={isDark ? COLORS.primaryLight : '#00874E'}
-              />
-              <Text
-                style={[
-                  styles.tabText,
-                  !isDark && styles.tabTextLight,
-                  styles.tabTextActive,
-                  !isDark && styles.tabTextActiveLight,
-                ]}
-              >
-                Próximos Jogos ({upcomingMatches.length})
-              </Text>
-            </View>
-          </View>
-
           {/* Conteúdo Principal com Scroll */}
           <ScrollView
             style={styles.scrollBody}
@@ -317,17 +323,26 @@ function JogosModal({
             removeClippedSubviews={Platform.OS !== 'web'}
             overScrollMode="never"
           >
-            // LISTA DE PRÓXIMOS JOGOS
+            {/* LISTA DE PRÓXIMOS JOGOS */}
             <View>
                 {upcomingMatches.map((m) => {
                   const dateInfo = formatDatePt(m.date);
 
                   return (
-                    <View
+                    <LiquidGlassSurface
                       key={m.id}
+                      isDark={isDark}
+                      variant="card"
+                      borderRadius={18}
+                      tintColor={
+                        m.isHome
+                          ? isDark
+                            ? 'rgba(0, 135, 81, 0.14)'
+                            : 'rgba(0, 135, 81, 0.06)'
+                          : undefined
+                      }
                       style={[
                         styles.matchCard,
-                        !isDark && styles.matchCardLight,
                         m.isHome && styles.matchCardHome,
                         !isDark && m.isHome && styles.matchCardHomeLight,
                       ]}
@@ -426,7 +441,7 @@ function JogosModal({
                           </Text>
                         </View>
                       </View>
-                    </View>
+                    </LiquidGlassSurface>
                   );
                 })}
               </View>
@@ -442,30 +457,120 @@ function JogosModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.82)',
-    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(6, 10, 8, 0.85)',
+  },
+  overlayLight: {
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
   },
   container: {
-    backgroundColor: '#060907',
-    borderTopLeftRadius: 6,
-    borderTopRightRadius: 6,
-    maxHeight: '90%',
-    borderWidth: 2,
-    borderColor: 'rgba(0, 230, 118, 0.48)',
+    flex: 1,
+    height: '100%',
+    width: '100%',
+    backgroundColor: '#090D0B',
     overflow: 'hidden',
+    position: 'relative',
   },
   containerLight: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#008751',
+    backgroundColor: '#F4F9F6',
+  },
+  topRadialGlow: {
+    position: 'absolute',
+    top: -40,
+    left: 0,
+    right: 0,
+    height: 260,
+    zIndex: 0,
+    ...Platform.select({
+      web: {
+        backgroundImage: 'radial-gradient(ellipse at top, rgba(16, 185, 129, 0.14), transparent 65%)',
+      },
+      default: {
+        backgroundColor: 'rgba(16, 185, 129, 0.05)',
+      },
+    }),
+  },
+  topRadialGlowLight: {
+    ...Platform.select({
+      web: {
+        backgroundImage: 'radial-gradient(ellipse at top, rgba(16, 185, 129, 0.14), transparent 65%)',
+      },
+      default: {
+        backgroundColor: 'rgba(16, 185, 129, 0.06)',
+      },
+    }),
+  },
+  grabberWrap: {
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  grabberPill: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  grabberPillLight: {
+    backgroundColor: 'rgba(15, 31, 22, 0.16)',
   },
   header: {
+    paddingTop: Platform.OS === 'ios' ? 54 : 16,
+    ...Platform.select({
+      web: {
+        paddingTop: 'max(16px, calc(env(safe-area-inset-top, 0px) + 10px))',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+      },
+    }),
+    paddingBottom: 15,
+    paddingHorizontal: 18,
+    backgroundColor: 'rgba(9, 13, 11, 0.88)',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(242, 239, 230, 0.12)',
+    zIndex: 2,
+  },
+  headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: 2,
-    borderBottomColor: '#008751',
+    gap: 10,
+  },
+  headerTextCol: {
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  headerEyebrow: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#10B981',
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 1.1,
+    textTransform: 'uppercase',
+    marginBottom: 1,
+  },
+  headerEyebrowLight: {
+    color: '#008751',
+  },
+  countPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
+  },
+  countPillLight: {
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.32)',
+  },
+  countPillText: {
+    fontFamily: RETRO_FONTS.mono,
+    color: '#10B981',
+    fontSize: 9.5,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  countPillTextLight: {
+    color: '#008751',
   },
   headerLight: {
     backgroundColor: '#FFFFFF',

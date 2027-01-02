@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { View, Animated, Easing, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Cores para o tema Black (Retro-Ultra Rio Ave)
@@ -153,14 +154,114 @@ export function ThemeProvider({ children }) {
     };
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setIsDark((prev) => {
-      const nextVal = !prev;
-      const nextMode = nextVal ? 'black' : 'light';
-      setStoredTheme(nextMode);
-      return nextVal;
-    });
+  const { width, height } = useWindowDimensions();
+  const isAnimatingRef = useRef(false);
+  const [wipeState, setWipeState] = useState(null);
+  const wipeScale = useRef(new Animated.Value(0)).current;
+  const wipeOpacity = useRef(new Animated.Value(0)).current;
+
+  // Garantir estilos CSS para View Transitions API (Web)
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const styleId = 'grupo39-theme-wipe-style';
+    if (document.getElementById(styleId)) return;
+    const styleEl = document.createElement('style');
+    styleEl.id = styleId;
+    styleEl.textContent = `
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
+      }
+      ::view-transition-new(root) {
+        z-index: 99999;
+      }
+      ::view-transition-old(root) {
+        z-index: 1;
+      }
+    `;
+    document.head.appendChild(styleEl);
   }, []);
+
+  const toggleTheme = useCallback(
+    (origin) => {
+      const nextVal = !isDark;
+      const nextMode = nextVal ? 'black' : 'light';
+      const originX = typeof origin?.x === 'number' ? origin.x : width / 2;
+      const originY = typeof origin?.y === 'number' ? origin.y : height / 2;
+      const endRadius = Math.hypot(
+        Math.max(originX, width - originX),
+        Math.max(originY, height - originY)
+      );
+
+      // Web com View Transitions API nativa -> circular wipe real do ponto de toque
+      if (
+        Platform.OS === 'web' &&
+        typeof document !== 'undefined' &&
+        typeof document.startViewTransition === 'function'
+      ) {
+        try {
+          const transition = document.startViewTransition(() => {
+            setStoredTheme(nextMode);
+            setIsDark(nextVal);
+          });
+          transition.ready
+            .then(() => {
+              document.documentElement.animate(
+                {
+                  clipPath: [
+                    `circle(0px at ${originX}px ${originY}px)`,
+                    `circle(${endRadius}px at ${originX}px ${originY}px)`,
+                  ],
+                },
+                {
+                  duration: 520,
+                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  pseudoElement: '::view-transition-new(root)',
+                }
+              );
+            })
+            .catch(() => {});
+          return;
+        } catch (_) {}
+      }
+
+      // Fallback nativo (iOS/Android e browsers sem View Transitions)
+      if (isAnimatingRef.current) return;
+      isAnimatingRef.current = true;
+      const targetColor = nextVal ? DARK_THEME.bgDark : LIGHT_THEME.bgDark;
+      const circleDiameter = Math.max(width, height) * 2.4;
+
+      setWipeState({
+        x: originX,
+        y: originY,
+        color: targetColor,
+        size: circleDiameter,
+      });
+      wipeScale.setValue(0.01);
+      wipeOpacity.setValue(1);
+
+      Animated.timing(wipeScale, {
+        toValue: 1,
+        duration: 280,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: Platform.OS !== 'web',
+      }).start(() => {
+        setStoredTheme(nextMode);
+        setIsDark(nextVal);
+        Animated.timing(wipeOpacity, {
+          toValue: 0,
+          duration: 260,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: Platform.OS !== 'web',
+        }).start(() => {
+          setWipeState(null);
+          isAnimatingRef.current = false;
+        });
+      });
+    },
+    [isDark, width, height, wipeScale, wipeOpacity]
+  );
 
   const theme = isDark ? DARK_THEME : LIGHT_THEME;
   const contextValue = useMemo(
@@ -187,9 +288,44 @@ export function ThemeProvider({ children }) {
   return (
     <ThemeContext.Provider value={contextValue}>
       {children}
+      {wipeState && (
+        <View pointerEvents="none" style={wipeStyles.overlay}>
+          <Animated.View
+            style={[
+              wipeStyles.circle,
+              {
+                width: wipeState.size,
+                height: wipeState.size,
+                borderRadius: wipeState.size / 2,
+                left: wipeState.x - wipeState.size / 2,
+                top: wipeState.y - wipeState.size / 2,
+                backgroundColor: wipeState.color,
+                opacity: wipeOpacity,
+                transform: [{ scale: wipeScale }],
+              },
+            ]}
+          />
+        </View>
+      )}
     </ThemeContext.Provider>
   );
 }
+
+const wipeStyles = StyleSheet.create({
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 99999,
+    overflow: 'hidden',
+    ...Platform.select({
+      web: {
+        position: 'fixed',
+      },
+    }),
+  },
+  circle: {
+    position: 'absolute',
+  },
+});
 
 export function useAppTheme() {
   return useContext(ThemeContext);
