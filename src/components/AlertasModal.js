@@ -379,8 +379,8 @@ const styles = StyleSheet.create({
     position: 'relative',
     ...Platform.select({
       web: {
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
         boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 16px 40px rgba(0, 0, 0, 0.55)',
       },
       default: {
@@ -424,8 +424,8 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(16, 185, 129, 0.22)',
     ...Platform.select({
       web: {
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
       },
     }),
   },

@@ -186,8 +186,8 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: {
         paddingTop: 'max(12px, env(safe-area-inset-top))',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
       },
     }),
   },

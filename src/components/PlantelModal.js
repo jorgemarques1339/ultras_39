@@ -3,6 +3,7 @@ import {
   View,
   Text,
   Modal,
+  StyleSheet,
   TouchableOpacity,
   ScrollView,
   Platform,
@@ -13,6 +14,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { X, Users, Shield, RefreshCw, Trophy, BarChart3, Award, ExternalLink, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react-native';
+import Svg, { Rect, Circle } from 'react-native-svg';
 import { COLORS, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import {
   fetchRioAveZeroZeroData,

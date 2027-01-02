@@ -142,24 +142,16 @@ function MainApp() {
     const prevY = lastScrollYRef.current;
     const delta = y - prevY;
 
-    // Topo ou pull-to-refresh (bounce superior no iOS)
-    if (y <= 16) {
+    // Topo ou pull-to-refresh: volta a expandir a pílula no centro
+    if (y <= 14) {
       setIsNavCompact((prev) => (prev ? false : prev));
       lastScrollYRef.current = Math.max(0, y);
       return;
     }
 
-    // Ignorar efeito elástico no fundo da lista (evita abrir/fechar ao bater no fim)
-    if (contentHeight > 0 && layoutHeight > 0 && y + layoutHeight >= contentHeight - 10) {
-      lastScrollYRef.current = y;
-      return;
-    }
-
-    if (delta > 6 && y > 32) {
+    // Sempre que houver scroll longe do topo, recolhe a pílula para o ícone no canto inferior esquerdo
+    if (Math.abs(delta) > 3) {
       setIsNavCompact((prev) => (prev ? prev : true));
-      lastScrollYRef.current = y;
-    } else if (delta < -6) {
-      setIsNavCompact((prev) => (prev ? false : prev));
       lastScrollYRef.current = y;
     }
   }, []);

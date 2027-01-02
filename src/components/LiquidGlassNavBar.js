@@ -556,6 +556,8 @@ function LiquidGlassNavBar({
   const compactAnim = useRef(new Animated.Value(isCompactScroll ? 1 : 0)).current;
   const menuAnim = useRef(new Animated.Value(0)).current;
   const centerPressScale = useRef(new Animated.Value(1)).current;
+  const centerIconSpinAnim = useRef(new Animated.Value(0)).current;
+  const centerIconBounceAnim = useRef(new Animated.Value(1)).current;
   const hasMountedRef = useRef(false);
   const prevLayoutRef = useRef(`${itemWidth}-${centerWidth}`);
 
@@ -582,13 +584,63 @@ function LiquidGlassNavBar({
     setMenuOpen(false);
   }, [activeTab, isLoggedIn]);
 
-  // Animação de encolher/expandir ao deslizar a tela (260ms / 220ms)
+  // Animação discreta no ícone central (rotação 90° + micro-salto a cada 2 s)
+  useEffect(() => {
+    if (!isLoggedIn || menuOpen) {
+      centerIconSpinAnim.setValue(0);
+      centerIconBounceAnim.setValue(1);
+      return;
+    }
+
+    const iconLoop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(1600),
+        Animated.parallel([
+          Animated.timing(centerIconSpinAnim, {
+            toValue: 1,
+            duration: 380,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+          Animated.sequence([
+            Animated.timing(centerIconBounceAnim, {
+              toValue: 1.14,
+              duration: 180,
+              easing: Easing.out(Easing.cubic),
+              useNativeDriver: true,
+            }),
+            Animated.timing(centerIconBounceAnim, {
+              toValue: 1,
+              duration: 220,
+              easing: Easing.inOut(Easing.cubic),
+              useNativeDriver: true,
+            }),
+          ]),
+        ]),
+        Animated.timing(centerIconSpinAnim, {
+          toValue: 0,
+          duration: 0,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+
+    iconLoop.start();
+
+    return () => {
+      iconLoop.stop();
+    };
+  }, [isLoggedIn, menuOpen, centerIconSpinAnim, centerIconBounceAnim]);
+
+  // Animação sedosa de recolher/expandir ao deslizar a tela (420ms / 400ms, curva bezier suave)
   useEffect(() => {
     const shouldCompact = isCompactScroll && !menuOpen;
-    Animated.timing(
-      compactAnim,
-      shouldCompact ? exitConfig(1, 220) : enterConfig(0, MOTION.enter)
-    ).start();
+    Animated.timing(compactAnim, {
+      toValue: shouldCompact ? 1 : 0,
+      duration: shouldCompact ? 420 : 400,
+      easing: Easing.bezier(0.25, 0.9, 0.3, 1),
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
   }, [isCompactScroll, menuOpen, compactAnim]);
 
   // Tap Pill Glide: um movimento limpo de 300ms que entra suave e desacelera
@@ -736,18 +788,39 @@ function LiquidGlassNavBar({
     [isDark, isShortScreen, menuIconSize]
   );
 
-  const pillScale = compactAnim.interpolate({
+  // Ao fazer scroll, a pílula recolhe para o ícone ativo e desliza para o canto inferior esquerdo
+  const COMPACT_FAB_SIZE = 54;
+  const dockLeftOffset = -Math.max(0, (width - COMPACT_FAB_SIZE) / 2 - 16);
+  const pillTranslateX = compactAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [1, 0.84],
+    outputRange: [0, dockLeftOffset],
   });
-  const pillTranslateY = compactAnim.interpolate({
+  const pillScaleX = compactAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [0, 6],
+    outputRange: [1, 0.24],
   });
-  const pillOpacity = compactAnim.interpolate({
+  const pillScaleY = compactAnim.interpolate({
     inputRange: [0, 1],
     outputRange: [1, 0.9],
   });
+  const pillTranslateY = compactAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 4],
+  });
+  const pillOpacity = compactAnim.interpolate({
+    inputRange: [0, 0.55, 0.92, 1],
+    outputRange: [1, 0.35, 0.04, 0],
+  });
+  const compactFabOpacity = compactAnim.interpolate({
+    inputRange: [0, 0.22, 0.78, 1],
+    outputRange: [0, 0.35, 0.92, 1],
+  });
+  const compactFabScale = compactAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.78, 1],
+  });
+  const activeTabItem = ALL_TABS[activeIndex] || ALL_TABS[0];
+  const ActiveTabIcon = activeTabItem.icon;
 
   // Transformações do menu que cresce do botão central
   const menuScale = menuAnim.interpolate({
@@ -913,7 +986,16 @@ function LiquidGlassNavBar({
                   styles.centerIconLayer,
                   {
                     opacity: gridOpacity,
-                    transform: [{ scale: gridScale }],
+                    transform: [
+                      { scale: gridScale },
+                      { scale: centerIconBounceAnim },
+                      {
+                        rotate: centerIconSpinAnim.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: ['0deg', '90deg'],
+                        }),
+                      },
+                    ],
                   },
                 ]}
               >
@@ -1033,14 +1115,17 @@ function LiquidGlassNavBar({
         {/* Pílula flutuante principal com expo-glass-effect nativo no iOS */}
         <Animated.View
           renderToHardwareTextureAndroid
+          pointerEvents={isCompactScroll && !menuOpen ? 'none' : 'auto'}
           style={[
             styles.pillShadow,
             {
               width: pillWidth,
               opacity: pillOpacity,
               transform: [
+                { translateX: pillTranslateX },
                 { translateY: pillTranslateY },
-                { scale: pillScale },
+                { scaleX: pillScaleX },
+                { scaleY: pillScaleY },
               ],
             },
             !isDark && styles.pillShadowLight,
@@ -1066,6 +1151,63 @@ function LiquidGlassNavBar({
               {navPillTrack}
             </LiquidGlassSurface>
           )}
+        </Animated.View>
+
+        {/* Botão circular compacto (apenas ícone ativo) estacionado no canto inferior esquerdo */}
+        <Animated.View
+          renderToHardwareTextureAndroid
+          pointerEvents={isCompactScroll && !menuOpen ? 'auto' : 'none'}
+          style={[
+            styles.compactFabWrap,
+            {
+              opacity: compactFabOpacity,
+              transform: [
+                { translateX: pillTranslateX },
+                { translateY: pillTranslateY },
+                { scale: compactFabScale },
+              ],
+            },
+          ]}
+        >
+          <Pressable
+            onPress={() => {
+              triggerHaptic('light');
+              if (onExpand) onExpand();
+            }}
+            style={styles.compactFabPress}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="Expandir barra de navegação"
+          >
+            {USE_NATIVE_GLASS ? (
+              <GlassView
+                glassEffectStyle="regular"
+                colorScheme={isDark ? 'dark' : 'light'}
+                isInteractive
+                style={[styles.compactFabSurface, styles.nativeGlassPill]}
+              >
+                <ActiveTabIcon
+                  size={22}
+                  color={isDark ? '#34D399' : '#008751'}
+                  strokeWidth={2.5}
+                />
+              </GlassView>
+            ) : (
+              <LiquidGlassSurface
+                isDark={isDark}
+                variant="pill"
+                borderRadius={999}
+                isInteractive
+                style={styles.compactFabSurface}
+              >
+                <ActiveTabIcon
+                  size={22}
+                  color={isDark ? '#34D399' : '#008751'}
+                  strokeWidth={2.5}
+                />
+              </LiquidGlassSurface>
+            )}
+          </Pressable>
         </Animated.View>
       </View>
     </>
@@ -1342,6 +1484,43 @@ const styles = StyleSheet.create({
         elevation: 14,
       },
     }),
+  },
+  compactFabWrap: {
+    position: 'absolute',
+    bottom: 2,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 5,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 10px 24px rgba(0, 0, 0, 0.42)',
+      },
+      ios: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.34,
+        shadowRadius: 14,
+      },
+      android: {
+        elevation: 10,
+      },
+    }),
+  },
+  compactFabPress: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+  },
+  compactFabSurface: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
   },
   dockBar: {
     height: PILL_HEIGHT,
