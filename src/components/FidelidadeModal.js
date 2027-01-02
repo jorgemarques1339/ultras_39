@@ -11,6 +11,7 @@ import {
 import { X, Award, Nfc, CheckCircle2, ChevronRight } from 'lucide-react-native';
 import SwipeDownSheet from './SwipeDownSheet';
 import LiquidGlassSurface from './LiquidGlassSurface';
+import StaggerItem from './StaggerItem';
 import { triggerHaptic } from '../utils/haptics';
 import { RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
@@ -101,8 +102,8 @@ function FidelidadeModal({
                 </Text>
 
                 {presences.map((item, idx) => (
+                  <StaggerItem key={item?.id || `pres-full-${idx}`} index={idx} step={45}>
                   <LiquidGlassSurface
-                    key={item?.id || `pres-full-${idx}`}
                     isDark={isDark}
                     variant="card"
                     borderRadius={16}
@@ -134,6 +135,7 @@ function FidelidadeModal({
                       <Text style={styles.presenceBadgeText}>OK</Text>
                     </View>
                   </LiquidGlassSurface>
+                  </StaggerItem>
                 ))}
               </View>
             ) : (

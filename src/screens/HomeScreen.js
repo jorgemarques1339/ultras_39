@@ -54,6 +54,8 @@ import BecomeMemberModal from '../components/BecomeMemberModal';
 import NfcCheckInModal from '../components/NfcCheckInModal';
 import HomeFeedSections from '../components/HomeFeedSections';
 import LiquidGlassSurface from '../components/LiquidGlassSurface';
+import StaggerItem from '../components/StaggerItem';
+import { GlassChantsIcon, GlassEventsIcon } from '../components/QuickShortcutsIcons';
 import MatchCenterCarousel, { SAMPLE_MATCH_CENTER_DATA } from '../components/MatchCenterCarousel';
 
 function HomeScreen({
@@ -324,8 +326,12 @@ function HomeScreen({
         showsVerticalScrollIndicator={false}
         onScroll={onScroll}
         scrollEventThrottle={16}
+        removeClippedSubviews={Platform.OS === 'android'}
+        bounces
+        overScrollMode="always"
       >
-        {/* CABEÇALHO SUPERIOR: MATCH CENTER CAROUSEL (FULL-WIDTH MARGEM A MARGEM) */}
+        {/* CABEÇALHO SUPERIOR: MATCH CENTER CAROUSEL (1.º elemento no topo) */}
+        <StaggerItem index={0} step={55}>
         <View style={styles.matchCenterBleed}>
           <MatchCenterCarousel
             matches={matchCenterSlides}
@@ -352,8 +358,10 @@ function HomeScreen({
             isActive={isActive}
           />
         </View>
+        </StaggerItem>
 
         {/* ATALHO COMPACTO PARA O CALENDÁRIO COMPLETO (LOGO ABAIXO DO MATCH CENTER) */}
+        <StaggerItem index={1} step={55}>
         <View style={styles.calendarPillWrap}>
           <TouchableOpacity
             activeOpacity={0.82}
@@ -393,49 +401,22 @@ function HomeScreen({
             </LiquidGlassSurface>
           </TouchableOpacity>
         </View>
+        </StaggerItem>
 
         {/* BANNER DE ALERTAS IMPORTANTES (VISÍVEL COM OU SEM LOGIN) */}
+        <StaggerItem index={2} step={55}>
         <ImportantAlertsBanner
           isDark={isDark}
           isSmallScreen={isSmallScreen}
           isActive={isActive}
           onOpenEventos={() => setEventosModalVisible(true)}
         />
+        </StaggerItem>
 
-        {/* ACESSO LIVRE AOS CÂNTICOS DA BANCADA (MESMO SEM LOGIN) */}
-        {!isLoggedIn && onOpenChants && (
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => {
-              triggerHaptic('light');
-              onOpenChants();
-            }}
-            style={[styles.publicChantsBanner, !isDark && styles.publicChantsBannerLight]}
-            accessibilityRole="button"
-            accessibilityLabel="Abrir Cânticos da Bancada Grupo 39"
-          >
-            <View style={[styles.publicChantsIconWrap, !isDark && styles.publicChantsIconWrapLight]}>
-              <Image
-                source={require('../../assets/logo_39.png')}
-                style={{ width: 26, height: 26 }}
-                resizeMode="contain"
-              />
-            </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[styles.publicChantsTitle, !isDark && styles.publicChantsTitleLight]} numberOfLines={1}>
-                Cânticos da Bancada
-              </Text>
-              <Text style={[styles.publicChantsSub, !isDark && styles.publicChantsSubLight]} numberOfLines={1}>
-                Acesso livre para todos os adeptos · Letra e ritmo
-              </Text>
-            </View>
-            <ChevronRight size={18} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.4} />
-          </TouchableOpacity>
-        )}
-
-        {/* CONVITE PARA SÓCIOS (SEM LOGIN · NIVELADO ENTRE ALERTAS E NAVBAR) */}
+        {/* CONVITE PARA SÓCIOS (SEM LOGIN · ACIMA DE CÂNTICOS & EVENTOS) */}
         {!isLoggedIn && onOpenAuth && (
-          <View style={{ flex: 1, justifyContent: 'center', paddingTop: 10, paddingBottom: 8 }}>
+          <StaggerItem index={3} step={55}>
+          <View style={{ paddingTop: 2, paddingBottom: 2 }}>
             <MemberPromptCard
               isDark={isDark}
               isSmallScreen={isSmallScreen}
@@ -445,6 +426,88 @@ function HomeScreen({
               onBecomeMemberPress={() => setBecomeMemberModalVisible(true)}
             />
           </View>
+          </StaggerItem>
+        )}
+
+        {/* ACESSO LIVRE SEM LOGIN: CÂNTICOS & EVENTOS EM LIQUID GLASS */}
+        {!isLoggedIn && (
+          <StaggerItem index={4} step={55}>
+          <View style={styles.publicShortcutsRow}>
+            {onOpenChants && (
+              <TouchableOpacity
+                activeOpacity={0.84}
+                onPress={() => {
+                  triggerHaptic('light');
+                  onOpenChants();
+                }}
+                style={styles.publicShortcutTouch}
+                accessibilityRole="button"
+                accessibilityLabel="Abrir Cânticos da Bancada Grupo 39"
+              >
+                <LiquidGlassSurface
+                  isDark={isDark}
+                  variant="card"
+                  borderRadius={14}
+                  style={styles.publicShortcutCard}
+                >
+                  <GlassChantsIcon size={26} isDark={isDark} />
+                  <View style={styles.publicShortcutTextCol}>
+                    <Text
+                      style={[styles.publicShortcutTitle, !isDark && styles.textDark]}
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={1.1}
+                    >
+                      Cânticos
+                    </Text>
+                    <Text
+                      style={[styles.publicShortcutSub, !isDark && styles.textMutedDark]}
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={1.08}
+                    >
+                      Bancada
+                    </Text>
+                  </View>
+                </LiquidGlassSurface>
+              </TouchableOpacity>
+            )}
+
+            <TouchableOpacity
+              activeOpacity={0.84}
+              onPress={() => {
+                triggerHaptic('light');
+                setEventosModalVisible(true);
+              }}
+              style={styles.publicShortcutTouch}
+              accessibilityRole="button"
+              accessibilityLabel="Abrir Eventos Grupo 39"
+            >
+              <LiquidGlassSurface
+                isDark={isDark}
+                variant="card"
+                borderRadius={14}
+                style={styles.publicShortcutCard}
+              >
+                <GlassEventsIcon size={26} isDark={isDark} />
+                <View style={styles.publicShortcutTextCol}>
+                  <Text
+                    style={[styles.publicShortcutTitle, !isDark && styles.textDark]}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={1.1}
+                  >
+                    Eventos
+                  </Text>
+                  <Text
+                    style={[styles.publicShortcutSub, !isDark && styles.textMutedDark]}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={1.08}
+                  >
+                    Agenda G39
+                  </Text>
+                </View>
+              </LiquidGlassSurface>
+            </TouchableOpacity>
+          </View>
+          </StaggerItem>
         )}
 
         {/* FEED DA PÁGINA DE INÍCIO (COM LOGIN: ESTADO DO SÓCIO, EVENTOS, MINI-TABELA, MAGAZINE) */}
@@ -707,6 +770,50 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: -12,
     marginBottom: 0,
+  },
+  publicShortcutsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 14,
+  },
+  publicShortcutTouch: {
+    flex: 1,
+    minWidth: 0,
+  },
+  publicShortcutCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    gap: 9,
+    ...Platform.select({
+      web: {
+        cursor: 'pointer',
+        boxShadow: '0 6px 18px rgba(0, 0, 0, 0.28)',
+      },
+      default: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.24,
+        shadowRadius: 8,
+        elevation: 4,
+      },
+    }),
+  },
+  publicShortcutTextCol: {
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  publicShortcutTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.chalk,
+  },
+  publicShortcutSub: {
+    fontSize: 10.5,
+    fontWeight: '500',
+    color: COLORS.textSecondary,
   },
   calendarPillTouch: {
     alignSelf: 'center',

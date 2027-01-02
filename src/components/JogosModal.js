@@ -21,6 +21,8 @@ import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '..
 import ClubBadge from './ClubBadge';
 import SwipeDownSheet from './SwipeDownSheet';
 import LiquidGlassSurface from './LiquidGlassSurface';
+import SkeletonLoader from './SkeletonLoader';
+import StaggerItem from './StaggerItem';
 import { fetchLiveSchedule as fetchLiveUpcomingFromService } from '../services/matchesService';
 
 // Fallback inicial com jogos reais da época 2026/2027
@@ -321,16 +323,20 @@ function JogosModal({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             removeClippedSubviews={Platform.OS !== 'web'}
-            overScrollMode="never"
+            bounces
+            overScrollMode="always"
           >
             {/* LISTA DE PRÓXIMOS JOGOS */}
+            {isLoading && upcomingMatches.length === 0 ? (
+              <SkeletonLoader isDark={isDark} variant="list" count={4} />
+            ) : (
             <View>
-                {upcomingMatches.map((m) => {
+                {upcomingMatches.map((m, idx) => {
                   const dateInfo = formatDatePt(m.date);
 
                   return (
+                    <StaggerItem key={m.id} index={idx} step={50}>
                     <LiquidGlassSurface
-                      key={m.id}
                       isDark={isDark}
                       variant="card"
                       borderRadius={18}
@@ -442,9 +448,11 @@ function JogosModal({
                         </View>
                       </View>
                     </LiquidGlassSurface>
+                    </StaggerItem>
                   );
                 })}
               </View>
+            )}
 
             <View style={{ height: 28 }} />
           </ScrollView>

@@ -102,7 +102,8 @@ function PagamentosModal({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             removeClippedSubviews={Platform.OS !== 'web'}
-            overScrollMode="never"
+            bounces
+            overScrollMode="always"
           >
             {/* Resumo Financeiro em Glassmorphism */}
             <View style={[styles.summaryCard, !isDark && styles.summaryCardLight]}>

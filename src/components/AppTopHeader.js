@@ -121,9 +121,9 @@ function AppTopHeader({ activeTab, isDark = true, onOpenSettings }) {
 const styles = StyleSheet.create({
   header: {
     width: '100%',
-    backgroundColor: 'rgba(9, 13, 11, 0.92)',
+    backgroundColor: 'rgba(6, 9, 7, 0.94)',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(16, 185, 129, 0.14)',
+    borderBottomColor: 'rgba(242, 239, 230, 0.09)',
     paddingVertical: 12,
     paddingHorizontal: 16,
     alignItems: 'center',
@@ -142,9 +142,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   headerLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(16, 185, 129, 0.2)',
+    borderBottomColor: 'rgba(15, 23, 42, 0.08)',
   },
   headerInner: {
     width: '100%',

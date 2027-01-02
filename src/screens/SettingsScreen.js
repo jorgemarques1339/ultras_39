@@ -33,6 +33,7 @@ import {
 } from '../services/pushService';
 import SquashToggle from '../components/SquashToggle';
 import LiquidGlassSurface from '../components/LiquidGlassSurface';
+import StaggerItem from '../components/StaggerItem';
 
 function SettingsScreen({
   isDark: isDarkProp,
@@ -125,10 +126,13 @@ function SettingsScreen({
         showsVerticalScrollIndicator={false}
         onScroll={onScroll}
         scrollEventThrottle={16}
+        bounces
+        overScrollMode="always"
       >
         {/* PREFERÊNCIAS DA APP (INLINE) */}
         <View style={styles.preferencesList}>
           {/* Tema da Aplicação (Branco / Preto) */}
+          <StaggerItem index={0}>
           <LiquidGlassSurface
             isDark={isDark}
             variant="card"
@@ -207,11 +211,13 @@ function SettingsScreen({
               </TouchableOpacity>
             </View>
           </LiquidGlassSurface>
+          </StaggerItem>
 
           {/* SEPARAÇÃO VISUAL */}
           <View style={[styles.sectionDividerCompact, !isDark && styles.sectionDividerLight]} />
 
           {/* Notificações da App */}
+          <StaggerItem index={1}>
           <LiquidGlassSurface
             isDark={isDark}
             variant="card"
@@ -302,8 +308,10 @@ function SettingsScreen({
               }}
             />
           </LiquidGlassSurface>
+          </StaggerItem>
 
           {/* NFC do Dispositivo */}
+          <StaggerItem index={2}>
           <LiquidGlassSurface
             isDark={isDark}
             variant="card"
@@ -361,8 +369,10 @@ function SettingsScreen({
               onValueChange={(val) => updateSetting('nfc', val)}
             />
           </LiquidGlassSurface>
+          </StaggerItem>
 
           {/* Acesso ao Som */}
+          <StaggerItem index={3}>
           <LiquidGlassSurface
             isDark={isDark}
             variant="card"
@@ -420,6 +430,7 @@ function SettingsScreen({
               onValueChange={(val) => updateSetting('sound', val)}
             />
           </LiquidGlassSurface>
+          </StaggerItem>
 
           {/* Banner de feedback salvo */}
           <View style={styles.feedbackContainer}>

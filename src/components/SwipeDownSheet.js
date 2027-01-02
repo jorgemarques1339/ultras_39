@@ -1,9 +1,11 @@
-import React, { useRef, useMemo, memo } from 'react';
-import { View, Animated, PanResponder, StyleSheet, Platform } from 'react-native';
+import React, { useRef, useMemo, useEffect, memo } from 'react';
+import { View, Animated, PanResponder, StyleSheet } from 'react-native';
+import { MOTION, enterConfig, exitConfig } from '../theme/motion';
 
 /**
- * Wrapper para modais com suporte ao gesto de deslizar da esquerda para a direita
- * para retroceder/fechar em smartphones e tablets.
+ * Wrapper para abas/modais em tela cheia:
+ * - Animação de expandir o cartão ao abrir (280ms, entra suave e desacelera)
+ * - Gesto de deslizar da esquerda para a direita para fechar (200ms, sai rápido)
  */
 function SwipeDownSheet({
   children,
@@ -13,33 +15,30 @@ function SwipeDownSheet({
   showHandle = true,
 }) {
   const translateX = useRef(new Animated.Value(0)).current;
+  const expandAnim = useRef(new Animated.Value(0)).current;
   const isSwipingRightRef = useRef(false);
 
-  const useNativeDriver = Platform.OS !== 'web';
+  // Expansão de cartão: começa compacto como um card e cresce até virar a tela inteira (340ms)
+  useEffect(() => {
+    expandAnim.setValue(0);
+    Animated.timing(expandAnim, enterConfig(1, 340)).start();
+  }, [expandAnim]);
 
   const resetPosition = useMemo(
     () => () => {
-      Animated.spring(translateX, {
-        toValue: 0,
-        useNativeDriver,
-        bounciness: 6,
-      }).start();
+      Animated.timing(translateX, enterConfig(0, MOTION.enter)).start();
     },
-    [translateX, useNativeDriver]
+    [translateX]
   );
 
   const dismissAnimated = useMemo(
     () => () => {
-      Animated.timing(translateX, {
-        toValue: 380,
-        duration: 105,
-        useNativeDriver,
-      }).start(() => {
+      Animated.timing(translateX, exitConfig(380, MOTION.exit)).start(() => {
         translateX.setValue(0);
         onDismiss && onDismiss();
       });
     },
-    [onDismiss, translateX, useNativeDriver]
+    [onDismiss, translateX]
   );
 
   const sheetPanResponder = useMemo(
@@ -81,13 +80,32 @@ function SwipeDownSheet({
     [dismissAnimated, resetPosition, translateX]
   );
 
+  const enterScale = expandAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.62, 1],
+  });
+  const enterTranslateY = expandAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [96, 0],
+  });
+  const enterOpacity = expandAnim.interpolate({
+    inputRange: [0, 0.25, 1],
+    outputRange: [0, 0.85, 1],
+  });
+
   return (
     <Animated.View
       {...sheetPanResponder.panHandlers}
+      renderToHardwareTextureAndroid
       style={[
         style,
         {
-          transform: [{ translateX }],
+          opacity: enterOpacity,
+          transform: [
+            { translateX },
+            { translateY: enterTranslateY },
+            { scale: enterScale },
+          ],
         },
       ]}
     >

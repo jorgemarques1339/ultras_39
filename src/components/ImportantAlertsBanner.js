@@ -89,19 +89,19 @@ const ToastItem = memo(function ToastItem({
         Animated.parallel([
           Animated.timing(posY, {
             toValue: -26,
-            duration: 240,
+            duration: 200,
             easing: Easing.out(Easing.cubic),
             useNativeDriver: USE_NATIVE_DRIVER,
           }),
           Animated.timing(posScale, {
-            toValue: 1.04,
-            duration: 240,
+            toValue: 1.035,
+            duration: 200,
             easing: Easing.out(Easing.cubic),
             useNativeDriver: USE_NATIVE_DRIVER,
           }),
           Animated.timing(posRotate, {
             toValue: -1,
-            duration: 240,
+            duration: 200,
             easing: Easing.out(Easing.cubic),
             useNativeDriver: USE_NATIVE_DRIVER,
           }),
@@ -109,20 +109,20 @@ const ToastItem = memo(function ToastItem({
         Animated.parallel([
           Animated.timing(posY, {
             toValue: targetY,
-            duration: 300,
-            easing: Easing.inOut(Easing.cubic),
+            duration: 220,
+            easing: Easing.in(Easing.cubic),
             useNativeDriver: USE_NATIVE_DRIVER,
           }),
           Animated.timing(posScale, {
             toValue: targetScale,
-            duration: 300,
-            easing: Easing.inOut(Easing.cubic),
+            duration: 220,
+            easing: Easing.in(Easing.cubic),
             useNativeDriver: USE_NATIVE_DRIVER,
           }),
           Animated.timing(posRotate, {
             toValue: 0,
-            duration: 300,
-            easing: Easing.inOut(Easing.cubic),
+            duration: 220,
+            easing: Easing.in(Easing.cubic),
             useNativeDriver: USE_NATIVE_DRIVER,
           }),
         ]),
@@ -131,30 +131,28 @@ const ToastItem = memo(function ToastItem({
       // Troca de camada exatamente no pico do salto para descer naturalmente atrás
       const apexTimer = setTimeout(() => {
         setVaultPhase(false);
-      }, 240);
+      }, 200);
       return () => clearTimeout(apexTimer);
     }
 
     setVaultPhase(false);
     Animated.parallel([
-      Animated.spring(posY, {
+      Animated.timing(posY, {
         toValue: targetY,
-        stiffness: 230,
-        damping: 24,
-        mass: 0.88,
+        duration: 280,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
-      Animated.spring(posScale, {
+      Animated.timing(posScale, {
         toValue: targetScale,
-        stiffness: 230,
-        damping: 24,
-        mass: 0.88,
+        duration: 280,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(posRotate, {
         toValue: 0,
-        duration: 180,
-        easing: Easing.out(Easing.quad),
+        duration: 200,
+        easing: Easing.in(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start();
@@ -183,6 +181,7 @@ const ToastItem = memo(function ToastItem({
 
   return (
     <Animated.View
+      renderToHardwareTextureAndroid
       style={[
         styles.toastPositioner,
         {

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react-native';
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import LiquidGlassSurface from '../components/LiquidGlassSurface';
+import StaggerItem from '../components/StaggerItem';
 import { FAN_ACHIEVEMENTS } from '../data/mockData';
 import NfcCheckInModal from '../components/NfcCheckInModal';
 import EditProfileModal from '../components/EditProfileModal';
@@ -346,7 +347,8 @@ function ProfileScreen({
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
         removeClippedSubviews={Platform.OS !== 'web'}
-        overScrollMode="never"
+        bounces
+        overScrollMode="always"
       >
       {!isLoggedIn ? (
         <LiquidGlassSurface
@@ -379,6 +381,7 @@ function ProfileScreen({
       ) : (
         <>
           {/* 1. CARTÃO DIGITAL DO SÓCIO DA CLAQUE G39 */}
+          <StaggerItem index={0} step={85} offsetY={10} duration={380}>
           <View style={styles.cardSection}>
             <HolographicMemberCard
               user={user}
@@ -390,8 +393,10 @@ function ProfileScreen({
               isDark={isDark}
             />
           </View>
+          </StaggerItem>
 
           {/* 3. PAGAMENTO DE QUOTAS */}
+          <StaggerItem index={1} step={85} offsetY={10} duration={380}>
           <View style={styles.quotasSection}>
             <TouchableOpacity
               style={[styles.settingsBtn, !isDark && styles.settingsBtnLight]}
@@ -432,6 +437,7 @@ function ProfileScreen({
               />
             </TouchableOpacity>
           </View>
+          </StaggerItem>
 
           {/* PEQUENA DIVISÃO */}
           <View
@@ -442,6 +448,7 @@ function ProfileScreen({
           />
 
           {/* 4. ATIVIDADE DE BANCADA */}
+          <StaggerItem index={2} step={85} offsetY={10} duration={380}>
           <LiquidGlassSurface
             isDark={isDark}
             variant="card"
@@ -527,9 +534,11 @@ function ProfileScreen({
               </View>
             )}
           </LiquidGlassSurface>
+          </StaggerItem>
 
-          {/* Botão de Terminar Sessão (Logout · posicionado junto à LiquidGlassNavBar) */}
+          {/* Botão de Terminar Sessão (Logout · último elemento da aba Perfil) */}
           {onLogout && (
+            <StaggerItem index={3} step={85} offsetY={10} duration={380}>
             <TouchableOpacity
               style={[styles.logoutBtn, !isDark && styles.logoutBtnLight]}
               onPress={onLogout}
@@ -538,6 +547,7 @@ function ProfileScreen({
               <LogOut size={16} color="#FF5252" />
               <Text style={styles.logoutBtnText}>Terminar Sessão</Text>
             </TouchableOpacity>
+            </StaggerItem>
           )}
         </>
       )}

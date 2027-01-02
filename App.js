@@ -28,6 +28,7 @@ import AuthModal from './src/components/AuthModal';
 import ForumLoginPromptModal from './src/components/ForumLoginPromptModal';
 import BecomeMemberModal from './src/components/BecomeMemberModal';
 import AnimatedSplashScreen from './src/components/AnimatedSplashScreen';
+import { StaggerProvider } from './src/components/StaggerItem';
 import HomeScreen from './src/screens/HomeScreen';
 import ApoioScreen from './src/screens/ApoioScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
@@ -54,7 +55,9 @@ const AnimatedTabPane = React.memo(function AnimatedTabPane({ isActive, children
         !isActive && styles.hiddenPane,
       ]}
     >
-      {children}
+      <StaggerProvider isActive={isActive}>
+        {children}
+      </StaggerProvider>
     </View>
   );
 });
@@ -180,6 +183,22 @@ function MainApp() {
     setVisitedTabs((prev) => (prev[tab] ? prev : { ...prev, [tab]: true }));
     setActiveTab(tab);
   }, [isLoggedIn]);
+
+  const handleOpenSettings = useCallback(() => {
+    handleSelectTab('settings');
+  }, [handleSelectTab]);
+
+  const handleOpenProfile = useCallback(() => {
+    handleSelectTab('profile');
+  }, [handleSelectTab]);
+
+  const handleRecordPresence = useCallback(
+    (record) => {
+      const existing = Array.isArray(user?.presences) ? user.presences : [];
+      updateUser({ presences: [record, ...existing] });
+    },
+    [user?.presences, updateUser]
+  );
 
   // Modais
   const [checkoutModalVisible, setCheckoutModalVisible] = useState(false);
@@ -364,7 +383,7 @@ function MainApp() {
         <AppTopHeader
           activeTab={activeTab}
           isDark={isDark}
-          onOpenSettings={() => handleSelectTab('settings')}
+          onOpenSettings={handleOpenSettings}
         />
 
         {/* Ecrãs Conforme a Aba Ativa com Lazy-Mount, Keep-Alive e Transição Suave */}
@@ -378,11 +397,8 @@ function MainApp() {
               isLoggedIn={isLoggedIn}
               onOpenAuth={openAuthModal}
               onOpenWalletPass={handleOpenWalletPass}
-              onOpenProfile={() => handleSelectTab('profile')}
-              onRecordPresence={(record) => {
-                const existing = Array.isArray(user?.presences) ? user.presences : [];
-                updateUser({ presences: [record, ...existing] });
-              }}
+              onOpenProfile={handleOpenProfile}
+              onRecordPresence={handleRecordPresence}
               onScroll={handleContentScroll}
             />
           </AnimatedTabPane>

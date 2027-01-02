@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { triggerHaptic } from '../utils/haptics';
+import { MOTION, enterConfig, exitConfig } from '../theme/motion';
 
 const TRACK_WIDTH = 44;
 const TRACK_HEIGHT = 24;
@@ -36,51 +37,18 @@ function SquashToggle({
       return;
     }
 
-    // Movimento de mola + squash & stretch horizontal durante a viagem
+    // Um movimento limpo por vez: entra suave e desacelera (280ms)
     Animated.parallel([
-      Animated.spring(posAnim, {
-        toValue: value ? 1 : 0,
-        stiffness: 320,
-        damping: 20,
-        mass: 0.75,
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
-      Animated.timing(colorAnim, {
-        toValue: value ? 1 : 0,
-        duration: 200,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: false,
-      }),
+      Animated.timing(posAnim, enterConfig(value ? 1 : 0, MOTION.enter)),
+      Animated.timing(colorAnim, enterConfig(value ? 1 : 0, 240, false)),
       Animated.sequence([
         Animated.parallel([
-          Animated.timing(squashX, {
-            toValue: 1.32,
-            duration: 95,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: USE_NATIVE_DRIVER,
-          }),
-          Animated.timing(squashY, {
-            toValue: 0.84,
-            duration: 95,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: USE_NATIVE_DRIVER,
-          }),
+          Animated.timing(squashX, exitConfig(1.26, 100)),
+          Animated.timing(squashY, exitConfig(0.86, 100)),
         ]),
         Animated.parallel([
-          Animated.spring(squashX, {
-            toValue: 1,
-            stiffness: 300,
-            damping: 12,
-            mass: 0.7,
-            useNativeDriver: USE_NATIVE_DRIVER,
-          }),
-          Animated.spring(squashY, {
-            toValue: 1,
-            stiffness: 300,
-            damping: 12,
-            mass: 0.7,
-            useNativeDriver: USE_NATIVE_DRIVER,
-          }),
+          Animated.timing(squashX, enterConfig(1, 200)),
+          Animated.timing(squashY, enterConfig(1, 200)),
         ]),
       ]),
     ]).start();
@@ -88,39 +56,15 @@ function SquashToggle({
 
   const handlePressIn = useCallback(() => {
     Animated.parallel([
-      Animated.spring(squashX, {
-        toValue: 1.24,
-        stiffness: 420,
-        damping: 18,
-        mass: 0.6,
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
-      Animated.spring(squashY, {
-        toValue: 0.88,
-        stiffness: 420,
-        damping: 18,
-        mass: 0.6,
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
+      Animated.timing(squashX, enterConfig(1.2, MOTION.quick)),
+      Animated.timing(squashY, enterConfig(0.88, MOTION.quick)),
     ]).start();
   }, [squashX, squashY]);
 
   const handlePressOut = useCallback(() => {
     Animated.parallel([
-      Animated.spring(squashX, {
-        toValue: 1,
-        stiffness: 340,
-        damping: 14,
-        mass: 0.65,
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
-      Animated.spring(squashY, {
-        toValue: 1,
-        stiffness: 340,
-        damping: 14,
-        mass: 0.65,
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
+      Animated.timing(squashX, exitConfig(1, MOTION.quick)),
+      Animated.timing(squashY, exitConfig(1, MOTION.quick)),
     ]).start();
   }, [squashX, squashY]);
 

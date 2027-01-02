@@ -2,23 +2,23 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { View, Animated, Easing, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Cores para o tema Black (Retro-Ultra Rio Ave)
+// Cores para o tema Black (60% Escuro #060907/#0B110D · 30% Giz/Bordas Neutras · 10% Verde Rio Ave)
 export const DARK_THEME = {
   mode: 'black',
   primary: '#008751',
   primaryDark: '#005D35',
   primaryLight: '#00B368',
   accent: '#00E676',
-  primaryGlow: 'rgba(0, 230, 118, 0.42)',
+  primaryGlow: 'rgba(0, 230, 118, 0.36)',
   white: '#F2EFE6',
   chalk: '#F2EFE6',
   gold: '#D4AF37',
-  goldGlow: 'rgba(212, 175, 55, 0.35)',
+  goldGlow: 'rgba(212, 175, 55, 0.25)',
 
   bgDark: '#060907',
   bgCard: '#0B110D',
-  bgCardElevated: '#111A14',
-  bgInput: '#0F1812',
+  bgCardElevated: '#121714',
+  bgInput: '#0F1411',
   headerBg: '#060907',
   navBg: 'rgba(6, 9, 7, 0.96)',
 
@@ -36,54 +36,54 @@ export const DARK_THEME = {
   textMuted: '#7B8F84',
   textGold: '#00E676',
 
-  glassBg: 'rgba(11, 17, 13, 0.88)',
+  glassBg: 'rgba(11, 17, 13, 0.9)',
   glassBgHeavy: 'rgba(6, 9, 7, 0.96)',
-  glassBorder: 'rgba(242, 239, 230, 0.16)',
-  glassBorderActive: 'rgba(0, 230, 118, 0.55)',
-  glassHighlight: 'rgba(242, 239, 230, 0.22)',
-  cardBorder: 'rgba(242, 239, 230, 0.14)',
+  glassBorder: 'rgba(242, 239, 230, 0.13)',
+  glassBorderActive: 'rgba(0, 230, 118, 0.48)',
+  glassHighlight: 'rgba(242, 239, 230, 0.14)',
+  cardBorder: 'rgba(242, 239, 230, 0.12)',
 };
 
-// Cores para o tema Light (Branco Giz & Verde Retro-Ultra)
+// Cores para o tema Light (60% Branco/Cinza Claro · 30% Ardósia/Bordas Neutras · 10% Verde Rio Ave)
 export const LIGHT_THEME = {
   mode: 'light',
   primary: '#008751',
   primaryDark: '#005D35',
   primaryLight: '#008751',
   accent: '#008751',
-  primaryGlow: 'rgba(0, 135, 81, 0.25)',
+  primaryGlow: 'rgba(0, 135, 81, 0.22)',
   white: '#14201A',
   chalk: '#F2EFE6',
-  gold: '#008751',
-  goldGlow: 'rgba(0, 135, 81, 0.2)',
+  gold: '#9A7209',
+  goldGlow: 'rgba(154, 114, 9, 0.18)',
 
-  bgDark: '#F5F7F5',
+  bgDark: '#F6F7F8',
   bgCard: '#FFFFFF',
-  bgCardElevated: '#EEF3EF',
-  bgInput: '#E8EFEA',
+  bgCardElevated: '#EFF1F2',
+  bgInput: '#ECEFF0',
   headerBg: '#FFFFFF',
-  navBg: 'rgba(255, 255, 255, 0.97)',
+  navBg: 'rgba(255, 255, 255, 0.96)',
 
   mbwayBlue: '#004B87',
   mbwayTeal: '#00A3E0',
   mbwayRed: '#E31B23',
 
-  success: '#00874E',
-  warning: '#00874E',
-  error: '#D32F2F',
-  info: '#00874E',
+  success: '#008751',
+  warning: '#9A7209',
+  error: '#DC2626',
+  info: '#008751',
 
   textPrimary: '#14201A',
-  textSecondary: '#4A5D53',
-  textMuted: '#7E9187',
-  textGold: '#00874E',
+  textSecondary: '#4B5563',
+  textMuted: '#6B7280',
+  textGold: '#008751',
 
   glassBg: 'rgba(255, 255, 255, 0.92)',
-  glassBgHeavy: 'rgba(244, 247, 245, 0.98)',
-  glassBorder: 'rgba(0, 135, 78, 0.15)',
-  glassBorderActive: 'rgba(0, 135, 78, 0.45)',
-  glassHighlight: 'rgba(0, 135, 78, 0.1)',
-  cardBorder: 'rgba(0, 135, 78, 0.12)',
+  glassBgHeavy: 'rgba(246, 247, 248, 0.98)',
+  glassBorder: 'rgba(15, 23, 42, 0.1)',
+  glassBorderActive: 'rgba(0, 135, 81, 0.42)',
+  glassHighlight: 'rgba(15, 23, 42, 0.06)',
+  cardBorder: 'rgba(15, 23, 42, 0.09)',
 };
 
 const THEME_STORAGE_KEY = '@grupo39_app_theme';
@@ -215,7 +215,7 @@ export function ThemeProvider({ children }) {
                   ],
                 },
                 {
-                  duration: 520,
+                  duration: 380,
                   easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                   pseudoElement: '::view-transition-new(root)',
                 }
@@ -251,8 +251,8 @@ export function ThemeProvider({ children }) {
         setIsDark(nextVal);
         Animated.timing(wipeOpacity, {
           toValue: 0,
-          duration: 260,
-          easing: Easing.inOut(Easing.ease),
+          duration: 200,
+          easing: Easing.in(Easing.cubic),
           useNativeDriver: Platform.OS !== 'web',
         }).start(() => {
           setWipeState(null);

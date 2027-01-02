@@ -14,6 +14,7 @@ import {
   Lock,
 } from 'lucide-react-native';
 import LiquidGlassSurface from './LiquidGlassSurface';
+import StaggerItem from './StaggerItem';
 import { triggerHaptic } from '../utils/haptics';
 import { COLORS } from '../theme/colors';
 
@@ -69,7 +70,8 @@ function HomeFeedSections({
 
   return (
     <View style={[styles.container, isCompact && styles.containerCompact]}>
-      {/* Estado do Sócio */}
+      {/* Estado do Sócio (após MatchCenter, Próximos Jogos e Alertas) */}
+      <StaggerItem index={3} step={55}>
       <LiquidGlassSurface
         isDark={isDark}
         variant="card"
@@ -179,8 +181,10 @@ function HomeFeedSections({
           </TouchableOpacity>
         )}
       </LiquidGlassSurface>
+      </StaggerItem>
 
       {/* Conquistas / Crachás do Adepto (ideia criada · inativo até aprovação interna) */}
+      <StaggerItem index={4} step={55}>
       <LiquidGlassSurface
         isDark={isDark}
         variant="card"
@@ -252,6 +256,7 @@ function HomeFeedSections({
           </View>
         </View>
       </LiquidGlassSurface>
+      </StaggerItem>
     </View>
   );
 }

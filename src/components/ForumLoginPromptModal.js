@@ -105,7 +105,8 @@ function ForumLoginPromptModal({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             removeClippedSubviews={Platform.OS !== 'web'}
-            overScrollMode="never"
+            bounces
+            overScrollMode="always"
           >
             {/* Card de Destaque Retro-Ultra */}
             <View style={[styles.heroCard, !isDark && styles.heroCardLight]}>

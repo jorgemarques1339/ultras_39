@@ -17,6 +17,8 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Rect, Circle } from 'react-native-svg';
+import SkeletonLoader from '../components/SkeletonLoader';
+import StaggerItem from '../components/StaggerItem';
 import {
   ChevronLeft,
   ChevronRight,
@@ -597,6 +599,9 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
         ]}
         onScroll={onScroll}
         scrollEventThrottle={16}
+        removeClippedSubviews={Platform.OS === 'android'}
+        bounces
+        overScrollMode="always"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -609,6 +614,7 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
         showsVerticalScrollIndicator={false}
       >
         {/* 1. LOOKBOOK HERO EDITORIAL (LUXO & CONTEMPORÂNEO) */}
+        <StaggerItem index={0} step={105} offsetY={6} duration={400}>
         <View style={[styles.heroWrap, { height: heroHeight }]}>
           <Animated.ScrollView
             ref={heroScrollRef}
@@ -793,8 +799,10 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
             );
           })()}
         </View>
+        </StaggerItem>
 
         {/* 2. CABEÇALHO CATÁLOGO + FILTROS POR CATEGORIA */}
+        <StaggerItem index={1} step={105} offsetY={6} duration={400}>
         <View style={[styles.catalogCue, isSmallScreen && { marginTop: 12, marginBottom: 8 }]}>
           <Text style={[styles.catalogCueText, isCompactPhone && { fontSize: 16 }, !isDark && styles.textDark]}>Ver Artigos</Text>
           <View style={[styles.catalogCueArrow, isCompactPhone && { width: 26, height: 26, borderRadius: 13 }]}>
@@ -836,8 +844,13 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
             );
           })}
         </ScrollView>
+        </StaggerItem>
 
         {/* 3. GRELHA DE PRODUTOS */}
+        <StaggerItem index={2} step={105} offsetY={6} duration={400}>
+        {!stockLoaded ? (
+          <SkeletonLoader isDark={isDark} variant="store" />
+        ) : (
         <View style={[styles.gridWrap, isCompactPhone && { paddingHorizontal: 10, rowGap: 10 }]}>
           {orderedProducts.map((product) => {
             const imgs = product.images?.length ? product.images : product.image ? [product.image] : [];
@@ -1075,7 +1088,10 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
             );
           })}
         </View>
+        )}
+        </StaggerItem>
 
+        <StaggerItem index={3} step={105} offsetY={6} duration={400}>
         <View style={styles.footerWrap}>
           <Text style={[styles.footerCreds, !isDark && { color: '#00874E' }]}>
             GRUPO 39 · ULTRAS RIO AVE FC · VILA DO CONDE
@@ -1084,6 +1100,7 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
             © 1939 - 2026 Grupo 39. Material oficial exclusivo para sócios e adeptos vilacondenses.
           </Text>
         </View>
+        </StaggerItem>
       </ScrollView>
 
       {/* Pílula Flutuante de Carrinho */}

@@ -100,7 +100,8 @@ export default function ReceiptModal({ visible, onClose, transaction, isDark }) 
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             removeClippedSubviews={Platform.OS !== 'web'}
-            overScrollMode="never"
+            bounces
+            overScrollMode="always"
           >
             {/* Stamp Status */}
             <View style={styles.stampBox}>

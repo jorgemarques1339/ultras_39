@@ -246,7 +246,8 @@ export default function WalletPassModal({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             removeClippedSubviews={Platform.OS !== 'web'}
-            overScrollMode="never"
+            bounces
+            overScrollMode="always"
           >
             {/* Alternador Apple Wallet vs Google Wallet */}
             <View style={styles.walletToggleRow}>

@@ -34,6 +34,7 @@ import {
   GlassChantsIcon,
 } from './QuickShortcutsIcons';
 import { triggerHaptic } from '../utils/haptics';
+import { MOTION, enterConfig, exitConfig } from '../theme/motion';
 
 const LEFT_TABS = [
   { id: 'home', label: 'Início', icon: Home, index: 0 },
@@ -264,10 +265,10 @@ const NavBarItem = memo(function NavBarItem({
     >
       <Animated.View style={[styles.iconWrap, { transform: transforms }]}>
         <IconComponent
-          size={19}
+          size={17}
           color={isActive ? activeColor : inactiveColor}
           fill={isActive ? activeFill : 'none'}
-          strokeWidth={isActive ? 2.3 : 1.9}
+          strokeWidth={isActive ? 2.2 : 1.85}
         />
 
         {isItemLocked && (
@@ -311,7 +312,9 @@ const MenuActionButton = memo(function MenuActionButton({
 }) {
   const pressScale = useRef(new Animated.Value(1)).current;
 
-  const startRange = 0.14 + index * 0.06;
+  // Stagger de baixo para cima (acompanha a abertura do menu a partir da barra)
+  const reverseOrder = Math.max(0, 3 - index);
+  const startRange = 0.06 + reverseOrder * 0.08;
   const itemOpacity = menuAnim.interpolate({
     inputRange: [0, startRange, Math.min(1, startRange + 0.34)],
     outputRange: [0, 0, 1],
@@ -414,18 +417,19 @@ const FeaturedRioAveCard = memo(function FeaturedRioAveCard({
 }) {
   const pressScale = useRef(new Animated.Value(1)).current;
 
+  // Rio-Ave (topo) entra por último no stagger de baixo para cima
   const itemOpacity = menuAnim.interpolate({
-    inputRange: [0, 0.08, 0.42],
+    inputRange: [0, 0.38, 0.72],
     outputRange: [0, 0, 1],
     extrapolate: 'clamp',
   });
   const itemScale = menuAnim.interpolate({
-    inputRange: [0, 0.08, 1],
+    inputRange: [0, 0.38, 1],
     outputRange: [0.78, 0.84, 1],
     extrapolate: 'clamp',
   });
   const itemTranslateY = menuAnim.interpolate({
-    inputRange: [0, 0.08, 1],
+    inputRange: [0, 0.38, 1],
     outputRange: [12, 10, 0],
     extrapolate: 'clamp',
   });
@@ -565,7 +569,13 @@ function LiquidGlassNavBar({
   const { width, height } = useWindowDimensions();
   const isShortScreen = height < 700;
   const maxAllowedPillWidth = Math.max(264, width - 20);
-  const rawCenterWidth = width < 360 ? 58 : width >= 650 ? 68 : 64;
+  const rawCenterWidth = isLoggedIn
+    ? width < 360
+      ? 58
+      : width >= 650
+        ? 68
+        : 64
+    : 0;
   const rawItemWidth = width < 360 ? 54 : width >= 650 ? 64 : 58;
   const rawTotalWidth =
     rawItemWidth * ALL_TABS.length + rawCenterWidth + PILL_HORIZONTAL_PADDING * 2;
@@ -599,24 +609,13 @@ function LiquidGlassNavBar({
     setMenuOpen(false);
   }, []);
 
-  // Anima abertura/fecho do menu que cresce a partir do botão central
+  // Anima abertura (300ms desacelera) e fecho (200ms sai rápido) do menu central
   useEffect(() => {
     if (menuOpen) {
       setMenuMounted(true);
-      Animated.spring(menuAnim, {
-        toValue: 1,
-        stiffness: 260,
-        damping: 22,
-        mass: 0.8,
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }).start();
+      Animated.timing(menuAnim, enterConfig(1, MOTION.move)).start();
     } else {
-      Animated.timing(menuAnim, {
-        toValue: 0,
-        duration: 180,
-        easing: Easing.in(Easing.cubic),
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }).start(({ finished }) => {
+      Animated.timing(menuAnim, exitConfig(0, MOTION.exit)).start(({ finished }) => {
         if (finished) {
           setMenuMounted(false);
         }
@@ -624,23 +623,21 @@ function LiquidGlassNavBar({
     }
   }, [menuOpen, menuAnim]);
 
-  // Fecha o menu automaticamente se o separador ativo mudar
+  // Fecha o menu automaticamente se o separador ativo mudar ou se terminar sessão
   useEffect(() => {
     setMenuOpen(false);
-  }, [activeTab]);
+  }, [activeTab, isLoggedIn]);
 
-  // Animação de encolher ao deslizar a tela (mantém expandida quando o menu está aberto)
+  // Animação de encolher/expandir ao deslizar a tela (260ms / 220ms)
   useEffect(() => {
-    Animated.spring(compactAnim, {
-      toValue: isCompactScroll && !menuOpen ? 1 : 0,
-      stiffness: 260,
-      damping: 24,
-      mass: 0.85,
-      useNativeDriver: USE_NATIVE_DRIVER,
-    }).start();
+    const shouldCompact = isCompactScroll && !menuOpen;
+    Animated.timing(
+      compactAnim,
+      shouldCompact ? exitConfig(1, 220) : enterConfig(0, MOTION.enter)
+    ).start();
   }, [isCompactScroll, menuOpen, compactAnim]);
 
-  // Tap Pill Glide: desliza suavemente com alongamento líquido proporcional à distância
+  // Tap Pill Glide: um movimento limpo de 300ms que entra suave e desacelera
   useEffect(() => {
     const layoutKey = `${itemWidth}-${centerWidth}`;
     if (!hasMountedRef.current || prevLayoutRef.current !== layoutKey) {
@@ -656,50 +653,22 @@ function LiquidGlassNavBar({
     const travelPx = Math.abs(targetOffsetX - prevOffsetXRef.current);
     prevOffsetXRef.current = targetOffsetX;
     const isLongGlide = travelPx > itemWidth * 1.4;
-    const peakScaleX = isLongGlide ? 1.34 : 1.18;
-    const peakScaleY = isLongGlide ? 0.88 : 0.93;
+    const peakScaleX = isLongGlide ? 1.24 : 1.12;
+    const peakScaleY = isLongGlide ? 0.92 : 0.96;
 
     indicatorStretch.stopAnimation();
     indicatorSquashY.stopAnimation();
 
     Animated.parallel([
-      Animated.spring(indicatorX, {
-        toValue: targetOffsetX,
-        stiffness: 220,
-        damping: 24,
-        mass: 0.9,
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
+      Animated.timing(indicatorX, enterConfig(targetOffsetX, MOTION.move)),
       Animated.sequence([
         Animated.parallel([
-          Animated.timing(indicatorStretch, {
-            toValue: peakScaleX,
-            duration: 130,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: USE_NATIVE_DRIVER,
-          }),
-          Animated.timing(indicatorSquashY, {
-            toValue: peakScaleY,
-            duration: 130,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: USE_NATIVE_DRIVER,
-          }),
+          Animated.timing(indicatorStretch, exitConfig(peakScaleX, 110)),
+          Animated.timing(indicatorSquashY, exitConfig(peakScaleY, 110)),
         ]),
         Animated.parallel([
-          Animated.spring(indicatorStretch, {
-            toValue: 1,
-            stiffness: 240,
-            damping: 18,
-            mass: 0.78,
-            useNativeDriver: USE_NATIVE_DRIVER,
-          }),
-          Animated.spring(indicatorSquashY, {
-            toValue: 1,
-            stiffness: 240,
-            damping: 18,
-            mass: 0.78,
-            useNativeDriver: USE_NATIVE_DRIVER,
-          }),
+          Animated.timing(indicatorStretch, enterConfig(1, 200)),
+          Animated.timing(indicatorSquashY, enterConfig(1, 200)),
         ]),
       ]),
     ]).start();
@@ -935,15 +904,13 @@ function LiquidGlassNavBar({
       {/* Início & Loja */}
       {LEFT_TABS.map((item) => {
         const isActive = activeTab === item.id;
-        const isItemLocked =
-          !isLoggedIn && (item.id === 'apoio' || item.id === 'profile');
 
         return (
           <NavBarItem
             key={item.id}
             item={item}
             isActive={isActive}
-            isItemLocked={isItemLocked}
+            isItemLocked={false}
             isDark={isDark}
             hasVisitedApoio={hasVisitedApoio}
             itemWidth={itemWidth}
@@ -953,7 +920,8 @@ function LiquidGlassNavBar({
         );
       })}
 
-      {/* Botão de Menu Rápido integrado na pílula (glass squircle) */}
+      {/* Botão de Menu Rápido integrado na pílula (apenas com Login feito) */}
+      {isLoggedIn && (
       <View style={[styles.centerSlot, { width: centerWidth }]}>
         <Animated.View
           style={{
@@ -1018,12 +986,12 @@ function LiquidGlassNavBar({
           </Pressable>
         </Animated.View>
       </View>
+      )}
 
       {/* Apoio & Perfil */}
       {RIGHT_TABS.map((item) => {
         const isActive = activeTab === item.id;
-        const isItemLocked =
-          !isLoggedIn && (item.id === 'apoio' || item.id === 'profile');
+        const isItemLocked = !isLoggedIn && item.id === 'profile';
 
         return (
           <NavBarItem
@@ -1548,18 +1516,18 @@ const styles = StyleSheet.create({
     }),
   },
   iconWrap: {
-    width: 24,
-    height: 24,
+    width: 21,
+    height: 21,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   navLabel: {
-    fontSize: 10.5,
+    fontSize: 9.5,
     fontWeight: '400',
     letterSpacing: 0.15,
-    marginTop: 2,
-    lineHeight: 12,
+    marginTop: 1.5,
+    lineHeight: 11,
   },
   lockBadge: {
     position: 'absolute',

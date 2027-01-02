@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { X, RefreshCw, WifiOff } from 'lucide-react-native';
 import ClubBadge from './ClubBadge';
+import SkeletonLoader from './SkeletonLoader';
 import { GlassTrophyIcon } from './QuickShortcutsIcons';
 import { COLORS, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import { fetchLigaStandings } from '../services/matchesService';
@@ -180,8 +181,15 @@ function TabelaModal({ visible, onClose, isDark = true }) {
             style={styles.body}
             showsVerticalScrollIndicator={false}
             removeClippedSubviews={Platform.OS !== 'web'}
+            bounces
+            overScrollMode="always"
           >
-            {standings.map((row) => {
+            {isLoading && lastFetchedRef.current === 0 ? (
+              <View style={{ padding: 14 }}>
+                <SkeletonLoader isDark={isDark} variant="table" count={10} />
+              </View>
+            ) : (
+            standings.map((row) => {
               const zoneColor =
                 row.zone === 'cl'
                   ? '#00E676'
@@ -255,7 +263,8 @@ function TabelaModal({ visible, onClose, isDark = true }) {
                   </Text>
                 </View>
               );
-            })}
+            })
+            )}
           </ScrollView>
 
           <View style={[styles.footer, !isDark && styles.footerLight]}>
