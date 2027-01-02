@@ -632,13 +632,14 @@ function LiquidGlassNavBar({
     };
   }, [isLoggedIn, menuOpen, centerIconSpinAnim, centerIconBounceAnim]);
 
-  // Animação sedosa de recolher/expandir ao deslizar a tela (420ms / 400ms, curva bezier suave)
+  // Transição rápida e sedosa na GPU (300ms / 280ms) sem re-blur pesado em smartphones
   useEffect(() => {
     const shouldCompact = isCompactScroll && !menuOpen;
+    compactAnim.stopAnimation();
     Animated.timing(compactAnim, {
       toValue: shouldCompact ? 1 : 0,
-      duration: shouldCompact ? 420 : 400,
-      easing: Easing.bezier(0.25, 0.9, 0.3, 1),
+      duration: shouldCompact ? 300 : 280,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
       useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
   }, [isCompactScroll, menuOpen, compactAnim]);
@@ -1115,6 +1116,7 @@ function LiquidGlassNavBar({
         {/* Pílula flutuante principal com expo-glass-effect nativo no iOS */}
         <Animated.View
           renderToHardwareTextureAndroid
+          shouldRasterizeIOS
           pointerEvents={isCompactScroll && !menuOpen ? 'none' : 'auto'}
           style={[
             styles.pillShadow,
@@ -1146,6 +1148,7 @@ function LiquidGlassNavBar({
               variant="pill"
               borderRadius={999}
               isInteractive
+              hideTopHighlight
               style={styles.dockBar}
             >
               {navPillTrack}
@@ -1156,6 +1159,7 @@ function LiquidGlassNavBar({
         {/* Botão circular compacto (apenas ícone ativo) estacionado no canto inferior esquerdo */}
         <Animated.View
           renderToHardwareTextureAndroid
+          shouldRasterizeIOS
           pointerEvents={isCompactScroll && !menuOpen ? 'auto' : 'none'}
           style={[
             styles.compactFabWrap,
@@ -1193,19 +1197,18 @@ function LiquidGlassNavBar({
                 />
               </GlassView>
             ) : (
-              <LiquidGlassSurface
-                isDark={isDark}
-                variant="pill"
-                borderRadius={999}
-                isInteractive
-                style={styles.compactFabSurface}
+              <View
+                style={[
+                  styles.compactFabSurface,
+                  isDark ? styles.compactFabSolidDark : styles.compactFabSolidLight,
+                ]}
               >
                 <ActiveTabIcon
                   size={22}
                   color={isDark ? '#34D399' : '#008751'}
                   strokeWidth={2.5}
                 />
-              </LiquidGlassSurface>
+              </View>
             )}
           </Pressable>
         </Animated.View>
@@ -1454,8 +1457,9 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     ...Platform.select({
       web: {
+        willChange: 'transform, opacity',
         boxShadow:
-          '0 18px 42px rgba(0, 0, 0, 0.48), 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16)',
+          '0 18px 42px rgba(0, 0, 0, 0.48), 0 4px 14px rgba(0, 0, 0, 0.28)',
       },
       ios: {
         shadowColor: '#000000',
@@ -1472,7 +1476,7 @@ const styles = StyleSheet.create({
     ...Platform.select({
       web: {
         boxShadow:
-          '0 18px 40px rgba(15, 31, 22, 0.16), 0 4px 12px rgba(15, 31, 22, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+          '0 18px 40px rgba(15, 31, 22, 0.16), 0 4px 12px rgba(15, 31, 22, 0.08)',
       },
       ios: {
         shadowColor: '#0F1F16',
@@ -1496,7 +1500,8 @@ const styles = StyleSheet.create({
     zIndex: 5,
     ...Platform.select({
       web: {
-        boxShadow: '0 10px 24px rgba(0, 0, 0, 0.42)',
+        willChange: 'transform, opacity',
+        boxShadow: '0 8px 20px rgba(0, 0, 0, 0.36)',
       },
       ios: {
         shadowColor: '#000000',
@@ -1521,6 +1526,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+  },
+  compactFabSolidDark: {
+    backgroundColor: 'rgba(14, 20, 18, 0.94)',
+    borderWidth: 1,
+    borderColor: 'rgba(242, 239, 230, 0.16)',
+  },
+  compactFabSolidLight: {
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    borderWidth: 1,
+    borderColor: 'rgba(15, 23, 42, 0.12)',
   },
   dockBar: {
     height: PILL_HEIGHT,

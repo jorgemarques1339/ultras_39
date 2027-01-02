@@ -11,7 +11,7 @@ import {
 const BAR_WIDTH = 160;
 const USE_NATIVE = Platform.OS !== 'web';
 
-export default function AnimatedSplashScreen({ onFinish }) {
+export default function AnimatedSplashScreen({ onFinish, isDark = true }) {
   const [visible, setVisible] = useState(true);
   const finishedRef = useRef(false);
   const onFinishRef = useRef(onFinish);
@@ -74,7 +74,11 @@ export default function AnimatedSplashScreen({ onFinish }) {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[styles.container, { opacity: containerOpacity }]}
+      style={[
+        styles.container,
+        !isDark && styles.containerLight,
+        { opacity: containerOpacity },
+      ]}
     >
       <Animated.View style={[styles.logoWrapper, { opacity: logoOpacity }]}>
         <Image
@@ -85,10 +89,11 @@ export default function AnimatedSplashScreen({ onFinish }) {
       </Animated.View>
 
       <View style={styles.progressContainer}>
-        <View style={styles.progressBarTrack}>
+        <View style={[styles.progressBarTrack, !isDark && styles.progressBarTrackLight]}>
           <Animated.View
             style={[
               styles.progressBarFill,
+              !isDark && styles.progressBarFillLight,
               { transform: [{ translateX: barTranslateX }] },
             ]}
           />
@@ -101,11 +106,14 @@ export default function AnimatedSplashScreen({ onFinish }) {
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#0D1310',
+    backgroundColor: '#0E1412',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 999999,
     elevation: 999999,
+  },
+  containerLight: {
+    backgroundColor: '#FFFFFF',
   },
   logoWrapper: {
     marginBottom: 28,
@@ -124,10 +132,16 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     overflow: 'hidden',
   },
+  progressBarTrackLight: {
+    backgroundColor: 'rgba(15, 23, 42, 0.1)',
+  },
   progressBarFill: {
     width: BAR_WIDTH,
     height: '100%',
     backgroundColor: '#00E676',
     borderRadius: 2,
+  },
+  progressBarFillLight: {
+    backgroundColor: '#008751',
   },
 });

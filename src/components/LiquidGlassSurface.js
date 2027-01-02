@@ -182,6 +182,7 @@ function LiquidGlassSurface({
   glassEffectStyle,
   isInteractive = false,
   tintColor,
+  hideTopHighlight = false,
   style,
   children,
   pointerEvents,
@@ -229,7 +230,7 @@ function LiquidGlassSurface({
             backdropFilter: `blur(${cfg.blur}px) saturate(150%)`,
             WebkitBackdropFilter: `blur(${cfg.blur}px) saturate(150%)`,
             boxShadow:
-              variant === 'bar'
+              variant === 'bar' || hideTopHighlight
                 ? 'none'
                 : isDark
                   ? 'inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.25)'
@@ -245,7 +246,7 @@ function LiquidGlassSurface({
           style={StyleSheet.absoluteFill}
           pointerEvents="none"
         />
-        {variant !== 'bar' && (
+        {variant !== 'bar' && !hideTopHighlight && (
           <View
             pointerEvents="none"
             style={[
@@ -306,7 +307,7 @@ function LiquidGlassSurface({
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
-      {variant !== 'bar' && (
+      {variant !== 'bar' && !hideTopHighlight && (
         <View
           pointerEvents="none"
           style={[

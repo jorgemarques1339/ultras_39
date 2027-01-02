@@ -295,13 +295,8 @@ function HomeScreen({
         pointerEvents="none"
       />
 
-      {/* LOGÓTIPO DE FUNDO DA CLAQUE (GRUPO 39) */}
+      {/* FUNDO LIMPO COM A TONALIDADE ATIVA (#0E1412 NO TEMA ESCURO) */}
       <View style={styles.backgroundContainer} pointerEvents="none">
-        <Image
-          source={require('../../assets/logo_39.png')}
-          style={[styles.backgroundImage, !isDark && styles.backgroundImageLight]}
-          resizeMode="contain"
-        />
         <View style={[styles.backgroundOverlay, !isDark && styles.backgroundOverlayLight]} />
       </View>
 

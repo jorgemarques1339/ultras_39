@@ -13,22 +13,28 @@ import {
   CheckCircle2,
   Award,
   Lock,
+  Sun,
+  Sunset,
+  Moon,
 } from 'lucide-react-native';
 import LiquidGlassSurface from './LiquidGlassSurface';
 import StaggerItem from './StaggerItem';
 import { triggerHaptic } from '../utils/haptics';
-import { formatValidadeDate } from '../utils/dateFormat';
-import { COLORS } from '../theme/colors';
+import { COLORS, RETRO_FONTS } from '../theme/colors';
 
 // Feature flags: ativar quando as funções forem aprovadas/concluídas
 const ACHIEVEMENTS_ENABLED = false;
 const NFC_CHECKIN_ENABLED = false;
 
-function getGreetingByHour() {
+function getGreetingMeta() {
   const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) return 'Bom dia';
-  if (hour >= 12 && hour < 20) return 'Boa tarde';
-  return 'Boa noite';
+  if (hour >= 5 && hour < 12) {
+    return { text: 'Bom dia', Icon: Sun, colorDark: '#FBBF24', colorLight: '#B45309', bgDark: 'rgba(251, 191, 36, 0.14)', bgLight: 'rgba(217, 119, 6, 0.1)' };
+  }
+  if (hour >= 12 && hour < 20) {
+    return { text: 'Boa tarde', Icon: Sunset, colorDark: '#FB923C', colorLight: '#C2410C', bgDark: 'rgba(251, 146, 60, 0.14)', bgLight: 'rgba(234, 88, 12, 0.1)' };
+  }
+  return { text: 'Boa noite', Icon: Moon, colorDark: '#6EE7B7', colorLight: '#008751', bgDark: 'rgba(52, 211, 153, 0.14)', bgLight: 'rgba(0, 135, 81, 0.1)' };
 }
 
 function hasCheckedInToday(presences) {
@@ -89,7 +95,8 @@ function HomeFeedSections({
   }, [user?.avatar]);
 
   const quotaMeta = getQuotaBadgeMeta(user, isDark);
-  const greeting = getGreetingByHour();
+  const greetingMeta = getGreetingMeta();
+  const GreetingIcon = greetingMeta.Icon;
   const memberName = (user?.name || 'Sócio Grupo 39').split(' ')[0];
   const memberNumber = user?.memberNumber || user?.socioNumber || '—';
   const presences = Array.isArray(user?.presences) ? user.presences : [];
@@ -112,6 +119,18 @@ function HomeFeedSections({
           isCompact && styles.cardCompact,
         ]}
       >
+        {/* Marca de água centrada em todo o cartão */}
+        <View style={styles.cardWatermarkWrap} pointerEvents="none">
+          <Image
+            source={require('../../assets/logo_39.png')}
+            style={[
+              styles.cardWatermarkLogo,
+              !isDark && styles.cardWatermarkLogoLight,
+            ]}
+            resizeMode="contain"
+          />
+        </View>
+
         <View style={styles.memberTopRow}>
           <TouchableOpacity
             activeOpacity={0.85}
@@ -146,24 +165,45 @@ function HomeFeedSections({
               )}
             </View>
             <View style={styles.memberInfo}>
-              <Text
-                style={[
-                  styles.memberName,
-                  isCompact && styles.memberNameCompact,
-                  !isDark && styles.textDark,
-                ]}
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.12}
-              >
-                {greeting}, {memberName}
-              </Text>
-              <Text
-                style={[styles.memberMeta, !isDark && styles.textMutedLight]}
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.12}
-              >
-                Sócio Nº {memberNumber}
-              </Text>
+              <View style={styles.memberNameRow}>
+                <View
+                  style={[
+                    styles.greetingChip,
+                    {
+                      backgroundColor: isDark ? greetingMeta.bgDark : greetingMeta.bgLight,
+                      borderColor: isDark
+                        ? `${greetingMeta.colorDark}40`
+                        : `${greetingMeta.colorLight}35`,
+                    },
+                  ]}
+                >
+                  <GreetingIcon
+                    size={10}
+                    color={isDark ? greetingMeta.colorDark : greetingMeta.colorLight}
+                    strokeWidth={2.5}
+                  />
+                  <Text
+                    style={[
+                      styles.greetingChipText,
+                      { color: isDark ? greetingMeta.colorDark : greetingMeta.colorLight },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {greetingMeta.text}
+                  </Text>
+                </View>
+                <Text
+                  style={[
+                    styles.memberName,
+                    isCompact && styles.memberNameCompact,
+                    !isDark && styles.textDark,
+                  ]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.12}
+                >
+                  {memberName}
+                </Text>
+              </View>
             </View>
           </TouchableOpacity>
 
@@ -198,25 +238,7 @@ function HomeFeedSections({
                 {quotaMeta.label}
               </Text>
             </TouchableOpacity>
-          ) : (
-            <View
-              style={[
-                styles.quotaBadge,
-                isCompact && styles.quotaBadgeCompact,
-                {
-                  backgroundColor: quotaMeta.bg,
-                  borderColor: quotaMeta.border,
-                },
-              ]}
-            >
-              <Text
-                style={[styles.quotaBadgeText, { color: quotaMeta.color }]}
-                allowFontScaling={false}
-              >
-                {quotaMeta.label}
-              </Text>
-            </View>
-          )}
+          ) : null}
         </View>
 
         {/* Mini-linha de métricas rápidas do sócio */}
@@ -246,10 +268,10 @@ function HomeFeedSections({
           <View style={[styles.metricDivider, !isDark && styles.metricDividerLight]} />
           <View style={styles.metricItem}>
             <Text style={[styles.metricValue, !isDark && styles.textDark]} numberOfLines={1}>
-              {formatValidadeDate(user?.validade || user?.pagamento)}
+              #{memberNumber}
             </Text>
             <Text style={[styles.metricLabel, !isDark && styles.textMutedLight]}>
-              Validade
+              Sócio
             </Text>
           </View>
         </View>
@@ -430,6 +452,19 @@ const styles = StyleSheet.create({
     marginTop: 8,
     gap: 10,
   },
+  cardWatermarkWrap: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardWatermarkLogo: {
+    width: '72%',
+    height: '88%',
+    opacity: 0.16,
+  },
+  cardWatermarkLogoLight: {
+    opacity: 0.22,
+  },
   card: {
     padding: 15,
     ...Platform.select({
@@ -579,20 +614,55 @@ const styles = StyleSheet.create({
   memberInfo: {
     flex: 1,
     minWidth: 0,
+    justifyContent: 'center',
+  },
+  memberNameRow: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 4,
+  },
+  greetingChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  greetingChipText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    letterSpacing: 0.2,
   },
   memberName: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: COLORS.chalk,
+    fontSize: 19,
+    fontWeight: '800',
+    letterSpacing: -0.35,
+    lineHeight: 23,
+    color: '#FFFFFF',
+    flexShrink: 1,
+    textAlign: 'left',
   },
   memberNameCompact: {
-    fontSize: 14,
+    fontSize: 17,
+    lineHeight: 21,
+  },
+  memberNameMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    flexWrap: 'wrap',
+    columnGap: 8,
+    rowGap: 1,
   },
   memberMeta: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: COLORS.textSecondary,
-    marginTop: 1,
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: 'rgba(242, 239, 230, 0.56)',
+    fontVariant: ['tabular-nums'],
+  },
+  memberMetaLight: {
+    color: '#64748B',
   },
   quotaBadge: {
     paddingHorizontal: 10,

@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    bottom: 64,
+    bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
   },
   backgroundOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(14, 20, 18, 0.68)',
   },
   backgroundOverlayLight: {
     ...StyleSheet.absoluteFillObject,

@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    bottom: 64,
+    bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     width: '88%',
     maxWidth: 380,
     aspectRatio: 1,
-    opacity: 0.52,
+    opacity: 0.22,
   },
   backgroundImageLight: {
     opacity: 0.44,

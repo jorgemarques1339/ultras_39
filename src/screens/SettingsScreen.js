@@ -21,6 +21,7 @@ import {
   ChevronRight,
   Sun,
   Moon,
+  Smartphone,
 } from 'lucide-react-native';
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import { useAppTheme } from '../context/ThemeContext';
@@ -44,7 +45,7 @@ function SettingsScreen({
 }) {
   const { height } = useWindowDimensions();
   const isSmallScreen = height < 740;
-  const { isDark: contextIsDark, toggleTheme } = useAppTheme();
+  const { isDark: contextIsDark, themeMode, setThemeMode } = useAppTheme();
   const isDark = isDarkProp !== undefined ? isDarkProp : contextIsDark;
   const { appSettings: settings, updateAppSetting } = useAppSettings();
   const { user } = useAuth();
@@ -93,11 +94,12 @@ function SettingsScreen({
     showSavedToast();
   };
 
-  const handleSelectTheme = (targetDark, event) => {
-    if (isDark !== targetDark) {
+  const handleSelectTheme = (targetMode, event) => {
+    if (themeMode !== targetMode) {
       const pageX = event?.nativeEvent?.pageX;
       const pageY = event?.nativeEvent?.pageY;
-      toggleTheme(
+      setThemeMode(
+        targetMode,
         typeof pageX === 'number' && typeof pageY === 'number'
           ? { x: pageX, y: pageY }
           : undefined
@@ -134,13 +136,14 @@ function SettingsScreen({
       >
         {/* PREFERÊNCIAS DA APP (INLINE) */}
         <View style={styles.preferencesList}>
-          {/* Tema da Aplicação (Branco / Preto) */}
+          {/* Tema da Aplicação (Sistema / Branco / Escuro) */}
           <StaggerItem index={0}>
           <LiquidGlassSurface
             isDark={isDark}
             variant="card"
             borderRadius={16}
             tintColor={isDark ? '#0B110D' : undefined}
+            hideTopHighlight
             style={[styles.settingCard, styles.themeSettingCard]}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
@@ -152,7 +155,9 @@ function SettingsScreen({
                   !isDark && styles.settingIconBoxLightActive,
                 ]}
               >
-                {isDark ? (
+                {themeMode === 'system' ? (
+                  <Smartphone size={18} color={isDark ? '#031008' : '#FFFFFF'} strokeWidth={2.3} />
+                ) : isDark ? (
                   <Moon size={18} color="#031008" strokeWidth={2.4} />
                 ) : (
                   <Sun size={18} color="#FFFFFF" />
@@ -165,7 +170,7 @@ function SettingsScreen({
                   </Text>
                   <View style={[styles.statusPill, styles.statusPillActive]}>
                     <Text style={[styles.statusPillText, styles.statusPillTextActive]}>
-                      {isDark ? 'Preto' : 'Branco'}
+                      {themeMode === 'system' ? 'Sistema' : isDark ? 'Preto' : 'Branco'}
                     </Text>
                   </View>
                 </View>
@@ -177,17 +182,55 @@ function SettingsScreen({
                 style={[
                   styles.themeOptionBtn,
                   !isDark && styles.themeOptionBtnLightBase,
-                  !isDark && styles.themeOptionBtnSelected,
+                  themeMode === 'system' && styles.themeOptionBtnSelected,
                 ]}
-                onPress={(e) => handleSelectTheme(false, e)}
+                onPress={(e) => handleSelectTheme('system', e)}
                 activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: themeMode === 'system' }}
+                accessibilityLabel="Usar tema do sistema"
               >
-                <Sun size={14} color={!isDark ? '#031008' : '#B8C8BF'} strokeWidth={2.3} />
+                <Smartphone
+                  size={13}
+                  color={themeMode === 'system' ? '#031008' : isDark ? '#B8C8BF' : '#556A5E'}
+                  strokeWidth={2.3}
+                />
                 <Text
                   style={[
                     styles.themeOptionText,
-                    !isDark && styles.themeOptionTextSelected,
+                    !isDark && styles.themeOptionTextLightBase,
+                    themeMode === 'system' && styles.themeOptionTextSelected,
                   ]}
+                  numberOfLines={1}
+                >
+                  Sistema
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[
+                  styles.themeOptionBtn,
+                  !isDark && styles.themeOptionBtnLightBase,
+                  themeMode === 'light' && styles.themeOptionBtnSelected,
+                ]}
+                onPress={(e) => handleSelectTheme('light', e)}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: themeMode === 'light' }}
+                accessibilityLabel="Usar tema branco"
+              >
+                <Sun
+                  size={13}
+                  color={themeMode === 'light' ? '#031008' : isDark ? '#B8C8BF' : '#556A5E'}
+                  strokeWidth={2.3}
+                />
+                <Text
+                  style={[
+                    styles.themeOptionText,
+                    !isDark && styles.themeOptionTextLightBase,
+                    themeMode === 'light' && styles.themeOptionTextSelected,
+                  ]}
+                  numberOfLines={1}
                 >
                   Branco
                 </Text>
@@ -197,18 +240,26 @@ function SettingsScreen({
                 style={[
                   styles.themeOptionBtn,
                   !isDark && styles.themeOptionBtnLightBase,
-                  isDark && styles.themeOptionBtnSelected,
+                  themeMode === 'black' && styles.themeOptionBtnSelected,
                 ]}
-                onPress={(e) => handleSelectTheme(true, e)}
+                onPress={(e) => handleSelectTheme('black', e)}
                 activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: themeMode === 'black' }}
+                accessibilityLabel="Usar tema escuro"
               >
-                <Moon size={14} color={isDark ? '#031008' : '#556A5E'} strokeWidth={2.3} />
+                <Moon
+                  size={13}
+                  color={themeMode === 'black' ? '#031008' : isDark ? '#B8C8BF' : '#556A5E'}
+                  strokeWidth={2.3}
+                />
                 <Text
                   style={[
                     styles.themeOptionText,
                     !isDark && styles.themeOptionTextLightBase,
-                    isDark && styles.themeOptionTextSelected,
+                    themeMode === 'black' && styles.themeOptionTextSelected,
                   ]}
+                  numberOfLines={1}
                 >
                   Escuro
                 </Text>
@@ -227,6 +278,7 @@ function SettingsScreen({
             variant="card"
             borderRadius={16}
             tintColor={isDark ? '#0B110D' : undefined}
+            hideTopHighlight
             style={styles.settingCard}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
@@ -322,6 +374,7 @@ function SettingsScreen({
             variant="card"
             borderRadius={16}
             tintColor={isDark ? '#0B110D' : undefined}
+            hideTopHighlight
             style={styles.settingCard}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
@@ -384,6 +437,7 @@ function SettingsScreen({
             variant="card"
             borderRadius={16}
             tintColor={isDark ? '#0B110D' : undefined}
+            hideTopHighlight
             style={styles.settingCard}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
@@ -476,7 +530,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    bottom: 64,
+    bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -493,7 +547,7 @@ const styles = StyleSheet.create({
   },
   backgroundOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(14, 20, 18, 0.68)',
   },
   backgroundOverlayLight: {
     ...StyleSheet.absoluteFillObject,

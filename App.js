@@ -668,7 +668,7 @@ function MainApp() {
 
       {/* Animação Inicial de Abertura com o Logótipo Oficial da Claque */}
       {!isSplashDone && (
-        <AnimatedSplashScreen onFinish={handleSplashFinish} />
+        <AnimatedSplashScreen onFinish={handleSplashFinish} isDark={isDark} />
       )}
     </RootContainer>
   );

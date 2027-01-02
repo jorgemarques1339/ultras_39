@@ -275,6 +275,7 @@ function ProfileScreen({
             variant="card"
             borderRadius={20}
             tintColor={isDark ? '#0B110D' : undefined}
+            hideTopHighlight
             style={[styles.loyaltySection, styles.loyaltySectionCard]}
           >
             <View style={styles.loyaltyHeaderRow}>

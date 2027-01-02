@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { View, Animated, Easing, StyleSheet, Platform, useWindowDimensions } from 'react-native';
+import { View, Animated, Easing, StyleSheet, Platform, Appearance, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Cores para o tema Black (60% Escuro #060907/#0B110D · 30% Giz/Bordas Neutras · 10% Verde Rio Ave)
@@ -114,37 +114,86 @@ const setStoredTheme = async (mode) => {
   }
 };
 
+const getSystemIsDark = () => {
+  try {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    const scheme = Appearance.getColorScheme();
+    return scheme !== 'light';
+  } catch (e) {
+    return true;
+  }
+};
+
+const normalizeThemeMode = (saved) => {
+  if (saved === 'light') return 'light';
+  if (saved === 'black' || saved === 'dark') return 'black';
+  if (saved === 'system') return 'system';
+  return null;
+};
+
 const ThemeContext = createContext({
   theme: DARK_THEME,
   isDark: true,
+  themeMode: 'system',
+  setThemeMode: () => {},
   toggleTheme: () => {},
 });
 
 export function ThemeProvider({ children }) {
   // Inicialização síncrona se disponível no browser para evitar flicker
-  const [isDark, setIsDark] = useState(() => {
+  const [themeMode, setThemeModeState] = useState(() => {
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
-        const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-        if (saved === 'light') return false;
-        if (saved === 'black' || saved === 'dark') return true;
+        const saved = normalizeThemeMode(window.localStorage.getItem(THEME_STORAGE_KEY));
+        if (saved) return saved;
       }
     } catch (e) {}
-    return true;
+    return 'system';
   });
+  const [systemIsDark, setSystemIsDark] = useState(getSystemIsDark);
+
+  // Escuta alterações ao tema do sistema em tempo real (iOS, Android e Web)
+  useEffect(() => {
+    const sub = Appearance.addChangeListener(({ colorScheme }) => {
+      setSystemIsDark(colorScheme !== 'light');
+    });
+
+    let mediaQuery = null;
+    const handleMediaChange = (e) => {
+      setSystemIsDark(Boolean(e?.matches));
+    };
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      setSystemIsDark(mediaQuery.matches);
+      if (typeof mediaQuery.addEventListener === 'function') {
+        mediaQuery.addEventListener('change', handleMediaChange);
+      } else if (typeof mediaQuery.addListener === 'function') {
+        mediaQuery.addListener(handleMediaChange);
+      }
+    }
+
+    return () => {
+      if (sub && typeof sub.remove === 'function') sub.remove();
+      if (mediaQuery) {
+        if (typeof mediaQuery.removeEventListener === 'function') {
+          mediaQuery.removeEventListener('change', handleMediaChange);
+        } else if (typeof mediaQuery.removeListener === 'function') {
+          mediaQuery.removeListener(handleMediaChange);
+        }
+      }
+    };
+  }, []);
 
   // Carregamento assíncrono via AsyncStorage para compatibilidade total iOS/Android
   useEffect(() => {
     let isMounted = true;
     const loadTheme = async () => {
       try {
-        const saved = await getStoredTheme();
+        const saved = normalizeThemeMode(await getStoredTheme());
         if (isMounted && saved) {
-          if (saved === 'light') {
-            setIsDark(false);
-          } else if (saved === 'black' || saved === 'dark') {
-            setIsDark(true);
-          }
+          setThemeModeState(saved);
         }
       } catch (e) {}
     };
@@ -153,6 +202,8 @@ export function ThemeProvider({ children }) {
       isMounted = false;
     };
   }, []);
+
+  const isDark = themeMode === 'system' ? systemIsDark : themeMode !== 'light';
 
   const { width, height } = useWindowDimensions();
   const isAnimatingRef = useRef(false);
@@ -183,10 +234,18 @@ export function ThemeProvider({ children }) {
     document.head.appendChild(styleEl);
   }, []);
 
-  const toggleTheme = useCallback(
-    (origin) => {
-      const nextVal = !isDark;
-      const nextMode = nextVal ? 'black' : 'light';
+  const setThemeMode = useCallback(
+    (nextRawMode, origin) => {
+      const nextMode = normalizeThemeMode(nextRawMode) || 'system';
+      const nextVal = nextMode === 'system' ? systemIsDark : nextMode !== 'light';
+
+      // Se a aparência final não mudar, apenas persiste a preferência
+      if (nextVal === isDark) {
+        setStoredTheme(nextMode);
+        setThemeModeState(nextMode);
+        return;
+      }
+
       const originX = typeof origin?.x === 'number' ? origin.x : width / 2;
       const originY = typeof origin?.y === 'number' ? origin.y : height / 2;
       const endRadius = Math.hypot(
@@ -203,7 +262,7 @@ export function ThemeProvider({ children }) {
         try {
           const transition = document.startViewTransition(() => {
             setStoredTheme(nextMode);
-            setIsDark(nextVal);
+            setThemeModeState(nextMode);
           });
           transition.ready
             .then(() => {
@@ -227,7 +286,11 @@ export function ThemeProvider({ children }) {
       }
 
       // Fallback nativo (iOS/Android e browsers sem View Transitions)
-      if (isAnimatingRef.current) return;
+      if (isAnimatingRef.current) {
+        setStoredTheme(nextMode);
+        setThemeModeState(nextMode);
+        return;
+      }
       isAnimatingRef.current = true;
       const targetColor = nextVal ? DARK_THEME.bgDark : LIGHT_THEME.bgDark;
       const circleDiameter = Math.max(width, height) * 2.4;
@@ -248,7 +311,7 @@ export function ThemeProvider({ children }) {
         useNativeDriver: Platform.OS !== 'web',
       }).start(() => {
         setStoredTheme(nextMode);
-        setIsDark(nextVal);
+        setThemeModeState(nextMode);
         Animated.timing(wipeOpacity, {
           toValue: 0,
           duration: 200,
@@ -260,13 +323,20 @@ export function ThemeProvider({ children }) {
         });
       });
     },
-    [isDark, width, height, wipeScale, wipeOpacity]
+    [isDark, systemIsDark, width, height, wipeScale, wipeOpacity]
+  );
+
+  const toggleTheme = useCallback(
+    (origin) => {
+      setThemeMode(isDark ? 'light' : 'black', origin);
+    },
+    [isDark, setThemeMode]
   );
 
   const theme = isDark ? DARK_THEME : LIGHT_THEME;
   const contextValue = useMemo(
-    () => ({ theme, isDark, toggleTheme }),
-    [theme, isDark, toggleTheme]
+    () => ({ theme, isDark, themeMode, setThemeMode, toggleTheme }),
+    [theme, isDark, themeMode, setThemeMode, toggleTheme]
   );
 
   // Sincronizar a barra do sistema / navegador (theme-color e fundo do documento) com o tema ativo
