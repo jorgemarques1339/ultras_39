@@ -34,14 +34,14 @@ export function StaggerProvider({ isActive = true, children }) {
  */
 function StaggerItem({
   index = 0,
-  step = 38,
-  offsetY = 10,
-  duration = MOTION.enter,
+  step = 30,
+  offsetY = 8,
+  duration = MOTION.quick,
   style,
   children,
 }) {
   const replayKey = useContext(StaggerContext);
-  const safeIndex = Math.min(Math.max(0, index), 8);
+  const safeIndex = Math.min(Math.max(0, index), 6);
   const anim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -67,7 +67,6 @@ function StaggerItem({
 
   return (
     <Animated.View
-      renderToHardwareTextureAndroid
       style={[
         style,
         {

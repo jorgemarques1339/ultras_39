@@ -26,6 +26,7 @@ import {
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import LiquidGlassSurface from '../components/LiquidGlassSurface';
 import StaggerItem from '../components/StaggerItem';
+import ElasticScrollView from '../components/ElasticScrollView';
 import { FAN_ACHIEVEMENTS } from '../data/mockData';
 import NfcCheckInModal from '../components/NfcCheckInModal';
 import EditProfileModal from '../components/EditProfileModal';
@@ -338,7 +339,7 @@ function ProfileScreen({
         <View style={[styles.backgroundOverlay, !isDark && styles.backgroundOverlayLight]} />
       </View>
 
-      <ScrollView
+      <ElasticScrollView
         ref={scrollViewRef}
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -453,6 +454,7 @@ function ProfileScreen({
             isDark={isDark}
             variant="card"
             borderRadius={20}
+            tintColor={isDark ? '#0B110D' : undefined}
             style={[styles.loyaltySection, styles.loyaltySectionCard]}
           >
             <View style={styles.loyaltyHeaderRow}>
@@ -538,7 +540,7 @@ function ProfileScreen({
 
           {/* Botão de Terminar Sessão (Logout · último elemento da aba Perfil) */}
           {onLogout && (
-            <StaggerItem index={3} step={48} offsetY={8} duration={250}>
+            <StaggerItem index={3} step={48} offsetY={8} duration={250} style={styles.logoutStaggerWrap}>
             <TouchableOpacity
               style={[styles.logoutBtn, !isDark && styles.logoutBtnLight]}
               onPress={onLogout}
@@ -596,7 +598,7 @@ function ProfileScreen({
       )}
 
       <View style={{ height: 92 }} />
-      </ScrollView>
+      </ElasticScrollView>
     </View>
   );
 }
@@ -1532,8 +1534,11 @@ const styles = StyleSheet.create({
   },
 
   // 5. Logout Retro-Ultra
-  logoutBtn: {
+  logoutStaggerWrap: {
     marginTop: 'auto',
+    paddingTop: 18,
+  },
+  logoutBtn: {
     marginBottom: 4,
     alignSelf: 'center',
     flexDirection: 'row',

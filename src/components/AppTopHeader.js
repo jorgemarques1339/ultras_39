@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   header: {
     width: '100%',
-    backgroundColor: 'rgba(6, 9, 7, 0.94)',
+    backgroundColor: '#0E1412',
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(242, 239, 230, 0.09)',
     paddingVertical: 12,

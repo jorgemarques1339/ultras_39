@@ -19,7 +19,7 @@ export const DARK_THEME = {
   bgCard: '#0B110D',
   bgCardElevated: '#121714',
   bgInput: '#0F1411',
-  headerBg: '#060907',
+  headerBg: '#0E1412',
   navBg: 'rgba(6, 9, 7, 0.96)',
 
   mbwayBlue: '#004B87',
@@ -272,7 +272,7 @@ export function ThemeProvider({ children }) {
   // Sincronizar a barra do sistema / navegador (theme-color e fundo do documento) com o tema ativo
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    const bgColor = isDark ? '#0D1310' : '#FFFFFF';
+    const bgColor = isDark ? '#0E1412' : '#FFFFFF';
     try {
       document.documentElement.style.backgroundColor = bgColor;
       if (document.body) {

@@ -76,6 +76,7 @@ function HomeFeedSections({
         isDark={isDark}
         variant="card"
         borderRadius={isCompact ? 18 : 20}
+        tintColor={isDark ? '#0B110D' : undefined}
         style={[
           styles.card,
           isCompact && styles.cardCompact,

@@ -55,6 +55,7 @@ import NfcCheckInModal from '../components/NfcCheckInModal';
 import HomeFeedSections from '../components/HomeFeedSections';
 import LiquidGlassSurface from '../components/LiquidGlassSurface';
 import StaggerItem from '../components/StaggerItem';
+import ElasticScrollView from '../components/ElasticScrollView';
 import { GlassChantsIcon, GlassEventsIcon } from '../components/QuickShortcutsIcons';
 import MatchCenterCarousel, { SAMPLE_MATCH_CENTER_DATA } from '../components/MatchCenterCarousel';
 
@@ -303,7 +304,7 @@ function HomeScreen({
         <View style={[styles.backgroundOverlay, !isDark && styles.backgroundOverlayLight]} />
       </View>
 
-      <ScrollView
+      <ElasticScrollView
         ref={mainScrollRef}
         style={styles.scrollView}
         contentContainerStyle={[
@@ -599,7 +600,7 @@ function HomeScreen({
         </View>
       )}
 
-      </ScrollView>
+      </ElasticScrollView>
 
       {/* Modais montados sob demanda para melhor desempenho em smartphones */}
       {jogosModalVisible && (

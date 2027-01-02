@@ -19,6 +19,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Rect, Circle } from 'react-native-svg';
 import SkeletonLoader from '../components/SkeletonLoader';
 import StaggerItem from '../components/StaggerItem';
+import ElasticScrollView from '../components/ElasticScrollView';
 import {
   ChevronLeft,
   ChevronRight,
@@ -591,7 +592,7 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
 
   return (
     <View style={[styles.container, !isDark && styles.containerLight]}>
-      <ScrollView
+      <ElasticScrollView
         style={styles.scroll}
         contentContainerStyle={[
           styles.scrollContent,
@@ -614,7 +615,7 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
         showsVerticalScrollIndicator={false}
       >
         {/* 1. LOOKBOOK HERO EDITORIAL (LUXO & CONTEMPORÂNEO) */}
-        <StaggerItem index={0} step={55} offsetY={6} duration={260}>
+        <StaggerItem index={0} step={32} offsetY={6} duration={200}>
         <View style={[styles.heroWrap, { height: heroHeight }]}>
           <Animated.ScrollView
             ref={heroScrollRef}
@@ -802,7 +803,7 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
         </StaggerItem>
 
         {/* 2. CABEÇALHO CATÁLOGO + FILTROS POR CATEGORIA */}
-        <StaggerItem index={1} step={55} offsetY={6} duration={260}>
+        <StaggerItem index={1} step={32} offsetY={6} duration={200}>
         <View style={[styles.catalogCue, isSmallScreen && { marginTop: 12, marginBottom: 8 }]}>
           <Text style={[styles.catalogCueText, isCompactPhone && { fontSize: 16 }, !isDark && styles.textDark]}>Ver Artigos</Text>
           <View style={[styles.catalogCueArrow, isCompactPhone && { width: 26, height: 26, borderRadius: 13 }]}>
@@ -847,7 +848,7 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
         </StaggerItem>
 
         {/* 3. GRELHA DE PRODUTOS */}
-        <StaggerItem index={2} step={55} offsetY={6} duration={260}>
+        <StaggerItem index={2} step={32} offsetY={6} duration={200}>
         {!stockLoaded ? (
           <SkeletonLoader isDark={isDark} variant="store" />
         ) : (
@@ -1091,7 +1092,7 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
         )}
         </StaggerItem>
 
-        <StaggerItem index={3} step={55} offsetY={6} duration={260}>
+        <StaggerItem index={3} step={32} offsetY={6} duration={200}>
         <View style={styles.footerWrap}>
           <Text style={[styles.footerCreds, !isDark && { color: '#00874E' }]}>
             GRUPO 39 · ULTRAS RIO AVE FC · VILA DO CONDE
@@ -1101,7 +1102,7 @@ function StoreScreen({ isDark = true, isActive = false, onScroll }) {
           </Text>
         </View>
         </StaggerItem>
-      </ScrollView>
+      </ElasticScrollView>
 
       {/* Pílula Flutuante de Carrinho */}
       {totalItems > 0 && (
@@ -1461,6 +1462,16 @@ const styles = StyleSheet.create({
     position: 'relative',
     justifyContent: 'space-between',
     ...RETRO_UI.cardDark,
+    backgroundColor: '#0B110D',
+    borderColor: 'rgba(242, 239, 230, 0.13)',
+    ...Platform.select({
+      web: {
+        backgroundImage: 'none',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
+        boxShadow: '0 6px 18px rgba(0, 0, 0, 0.36)',
+      },
+    }),
   },
   productCardLight: {
     ...RETRO_UI.cardLight,

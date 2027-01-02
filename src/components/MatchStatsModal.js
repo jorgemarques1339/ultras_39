@@ -25,6 +25,9 @@ import {
   ChevronUp,
 } from 'lucide-react-native';
 import SwipeDownSheet from './SwipeDownSheet';
+import StaggerItem from './StaggerItem';
+import SkeletonLoader from './SkeletonLoader';
+import { MOTION, enterConfig } from '../theme/motion';
 import { fetchMatchStats, fetchMatchHighlightVideo } from '../services/matchesService';
 import { triggerHaptic } from '../utils/haptics';
 import { RETRO_FONTS, RETRO_UI } from '../theme/colors';
@@ -102,8 +105,8 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
     revealAnim.setValue(0);
     Animated.timing(revealAnim, {
       toValue: 1,
-      duration: 620,
-      easing: Easing.out(Easing.cubic),
+      duration: MOTION.slow,
+      easing: MOTION.easeEnter,
       useNativeDriver: false,
     }).start();
   }, [revealAnim]);
@@ -146,12 +149,7 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
       return;
     }
     pitchAnim.setValue(0);
-    Animated.spring(pitchAnim, {
-      toValue: 1,
-      tension: 65,
-      friction: 9,
-      useNativeDriver: Platform.OS !== 'web',
-    }).start();
+    Animated.timing(pitchAnim, enterConfig(1, MOTION.move)).start();
   }, [playerStatsExpanded, playerStatsSide, pitchAnim]);
 
   const currentTeamPlayers = useMemo(
@@ -285,13 +283,12 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
             contentContainerStyle={[styles.bodyContent, isSmallPhone && styles.bodyContentSmall]}
             showsVerticalScrollIndicator={false}
             removeClippedSubviews={Platform.OS !== 'web'}
+            bounces
+            overScrollMode="always"
           >
             {loading ? (
-              <View style={styles.loadingBox}>
-                <ActivityIndicator size="large" color="#00E676" />
-                <Text style={[styles.loadingText, !isDark && styles.textMutedDark]}>
-                  A carregar estatísticas oficiais do jogo...
-                </Text>
+              <View style={{ paddingVertical: 6 }}>
+                <SkeletonLoader isDark={isDark} variant="list" count={3} />
               </View>
             ) : stats?.ok ? (
               <Animated.View
@@ -302,6 +299,7 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
                 }}
               >
                 {/* 1. Momentum de Ataque (Animado) */}
+                <StaggerItem index={0} step={65} offsetY={10} duration={300}>
                 <View style={[styles.sectionCard, !isDark && styles.sectionCardLight]}>
                   <View style={styles.sectionHeader}>
                     <Activity size={15} color={isDark ? '#34D399' : '#008751'} />
@@ -379,8 +377,10 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
                     </View>
                   </View>
                 </View>
+                </StaggerItem>
 
                 {/* 2. Estatísticas da Partida (Barras Animadas) */}
+                <StaggerItem index={1} step={65} offsetY={10} duration={300}>
                 <View style={[styles.sectionCard, !isDark && styles.sectionCardLight]}>
                   <View style={styles.sectionHeader}>
                     <BarChart3 size={15} color={isDark ? '#34D399' : '#008751'} />
@@ -443,9 +443,11 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
                     })}
                   </View>
                 </View>
+                </StaggerItem>
 
                 {/* 3. Estatísticas Jogador (Campo 9:16 Tático + Dados) */}
                 {(stats?.playerStats?.home?.length > 0 || stats?.playerStats?.away?.length > 0) && (
+                  <StaggerItem index={2} step={65} offsetY={10} duration={300}>
                   <View style={[styles.sectionCard, !isDark && styles.sectionCardLight]}>
                     <TouchableOpacity
                       activeOpacity={0.8}
@@ -772,6 +774,7 @@ function MatchStatsModal({ visible, match, onClose, isDark = true }) {
                       </View>
                     )}
                   </View>
+                  </StaggerItem>
                 )}
               </Animated.View>
             ) : (

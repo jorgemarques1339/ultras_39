@@ -34,6 +34,7 @@ import {
 import SquashToggle from '../components/SquashToggle';
 import LiquidGlassSurface from '../components/LiquidGlassSurface';
 import StaggerItem from '../components/StaggerItem';
+import ElasticScrollView from '../components/ElasticScrollView';
 
 function SettingsScreen({
   isDark: isDarkProp,
@@ -117,7 +118,7 @@ function SettingsScreen({
         <View style={[styles.backgroundOverlay, !isDark && styles.backgroundOverlayLight]} />
       </View>
 
-      <ScrollView
+      <ElasticScrollView
         style={styles.scrollView}
         contentContainerStyle={[
           styles.scrollContent,
@@ -137,6 +138,7 @@ function SettingsScreen({
             isDark={isDark}
             variant="card"
             borderRadius={16}
+            tintColor={isDark ? '#0B110D' : undefined}
             style={[styles.settingCard, styles.themeSettingCard]}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
@@ -222,6 +224,7 @@ function SettingsScreen({
             isDark={isDark}
             variant="card"
             borderRadius={16}
+            tintColor={isDark ? '#0B110D' : undefined}
             style={styles.settingCard}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
@@ -316,6 +319,7 @@ function SettingsScreen({
             isDark={isDark}
             variant="card"
             borderRadius={16}
+            tintColor={isDark ? '#0B110D' : undefined}
             style={styles.settingCard}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
@@ -377,6 +381,7 @@ function SettingsScreen({
             isDark={isDark}
             variant="card"
             borderRadius={16}
+            tintColor={isDark ? '#0B110D' : undefined}
             style={styles.settingCard}
           >
             <View style={[styles.settingLeft, styles.settingLeftCentered]}>
@@ -449,7 +454,7 @@ function SettingsScreen({
             )}
           </View>
         </View>
-      </ScrollView>
+      </ElasticScrollView>
     </View>
   );
 }

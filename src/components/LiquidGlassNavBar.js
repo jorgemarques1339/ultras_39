@@ -268,7 +268,7 @@ const NavBarItem = memo(function NavBarItem({
           size={17}
           color={isActive ? activeColor : inactiveColor}
           fill={isActive ? activeFill : 'none'}
-          strokeWidth={isActive ? 2.2 : 1.85}
+          strokeWidth={isActive ? 2.6 : 2.25}
         />
 
         {isItemLocked && (
@@ -312,25 +312,6 @@ const MenuActionButton = memo(function MenuActionButton({
 }) {
   const pressScale = useRef(new Animated.Value(1)).current;
 
-  // Stagger de baixo para cima (acompanha a abertura do menu a partir da barra)
-  const reverseOrder = Math.max(0, 3 - index);
-  const startRange = 0.06 + reverseOrder * 0.08;
-  const itemOpacity = menuAnim.interpolate({
-    inputRange: [0, startRange, Math.min(1, startRange + 0.34)],
-    outputRange: [0, 0, 1],
-    extrapolate: 'clamp',
-  });
-  const itemScale = menuAnim.interpolate({
-    inputRange: [0, startRange, 1],
-    outputRange: [0.68, 0.74, 1],
-    extrapolate: 'clamp',
-  });
-  const itemTranslateY = menuAnim.interpolate({
-    inputRange: [0, startRange, 1],
-    outputRange: [14, 12, 0],
-    extrapolate: 'clamp',
-  });
-
   const handlePressIn = () => {
     Animated.spring(pressScale, {
       toValue: 0.92,
@@ -354,12 +335,7 @@ const MenuActionButton = memo(function MenuActionButton({
       style={[
         styles.menuActionWrap,
         {
-          opacity: itemOpacity,
-          transform: [
-            { translateY: itemTranslateY },
-            { scale: itemScale },
-            { scale: pressScale },
-          ],
+          transform: [{ scale: pressScale }],
         },
       ]}
     >
@@ -417,23 +393,6 @@ const FeaturedRioAveCard = memo(function FeaturedRioAveCard({
 }) {
   const pressScale = useRef(new Animated.Value(1)).current;
 
-  // Rio-Ave (topo) entra por último no stagger de baixo para cima
-  const itemOpacity = menuAnim.interpolate({
-    inputRange: [0, 0.38, 0.72],
-    outputRange: [0, 0, 1],
-    extrapolate: 'clamp',
-  });
-  const itemScale = menuAnim.interpolate({
-    inputRange: [0, 0.38, 1],
-    outputRange: [0.78, 0.84, 1],
-    extrapolate: 'clamp',
-  });
-  const itemTranslateY = menuAnim.interpolate({
-    inputRange: [0, 0.38, 1],
-    outputRange: [12, 10, 0],
-    extrapolate: 'clamp',
-  });
-
   const handlePressIn = () => {
     Animated.spring(pressScale, {
       toValue: 0.96,
@@ -457,12 +416,7 @@ const FeaturedRioAveCard = memo(function FeaturedRioAveCard({
       style={[
         styles.featuredWrap,
         {
-          opacity: itemOpacity,
-          transform: [
-            { translateY: itemTranslateY },
-            { scale: itemScale },
-            { scale: pressScale },
-          ],
+          transform: [{ scale: pressScale }],
         },
       ]}
     >
@@ -968,7 +922,7 @@ function LiquidGlassNavBar({
                 <LayoutGrid
                   size={22}
                   color="#FFFFFF"
-                  strokeWidth={2.4}
+                  strokeWidth={2.6}
                 />
               </Animated.View>
               <Animated.View
@@ -1443,9 +1397,9 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   centerButton: {
-    width: 50,
-    height: 42,
-    borderRadius: 15,
+    width: 52,
+    height: 46,
+    borderRadius: 16,
     overflow: 'hidden',
     borderWidth: 1.25,
     borderColor: 'rgba(167, 243, 208, 0.55)',
