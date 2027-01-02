@@ -27,8 +27,8 @@ const USE_NATIVE_LIQUID_GLASS = checkNativeLiquidGlass();
 const VARIANT_CONFIG = {
   card: {
     radius: 20,
-    blur: 20,
-    intensity: 38,
+    blur: 10,
+    intensity: 22,
     rimInset: 20,
     glassStyle: 'regular',
     darkBg: 'rgba(11, 17, 13, 0.88)',
@@ -48,8 +48,8 @@ const VARIANT_CONFIG = {
   },
   pill: {
     radius: 999,
-    blur: 26,
-    intensity: 52,
+    blur: 14,
+    intensity: 32,
     rimInset: 26,
     glassStyle: 'regular',
     darkBg: 'rgba(12, 16, 14, 0.8)',
@@ -69,8 +69,8 @@ const VARIANT_CONFIG = {
   },
   bar: {
     radius: 0,
-    blur: 20,
-    intensity: 44,
+    blur: 12,
+    intensity: 26,
     rimInset: 0,
     glassStyle: 'regular',
     darkBg: 'rgba(6, 9, 7, 0.94)',
@@ -90,8 +90,8 @@ const VARIANT_CONFIG = {
   },
   menu: {
     radius: 32,
-    blur: 30,
-    intensity: 58,
+    blur: 16,
+    intensity: 36,
     rimInset: 30,
     glassStyle: 'regular',
     darkBg: 'rgba(10, 14, 12, 0.94)',
@@ -111,8 +111,8 @@ const VARIANT_CONFIG = {
   },
   toast: {
     radius: 16,
-    blur: 20,
-    intensity: 42,
+    blur: 10,
+    intensity: 24,
     rimInset: 18,
     glassStyle: 'regular',
     darkBg: 'rgba(11, 15, 13, 0.9)',
@@ -132,8 +132,8 @@ const VARIANT_CONFIG = {
   },
   urgent: {
     radius: 16,
-    blur: 20,
-    intensity: 42,
+    blur: 10,
+    intensity: 24,
     rimInset: 18,
     glassStyle: 'regular',
     tint: 'rgba(185, 28, 28, 0.42)',
@@ -154,8 +154,8 @@ const VARIANT_CONFIG = {
   },
   button: {
     radius: 999,
-    blur: 18,
-    intensity: 38,
+    blur: 10,
+    intensity: 22,
     rimInset: 10,
     glassStyle: 'clear',
     darkBg: 'rgba(18, 28, 23, 0.66)',
@@ -226,8 +226,8 @@ function LiquidGlassSurface({
             backgroundColor: resolvedTint || (isDark ? cfg.darkBg : cfg.lightBg),
             borderColor: isDark ? cfg.darkBorder : cfg.lightBorder,
             borderWidth: variant === 'bar' ? 0 : 1,
-            backdropFilter: `blur(${cfg.blur}px) saturate(200%) brightness(${isDark ? 1.06 : 1.03})`,
-            WebkitBackdropFilter: `blur(${cfg.blur}px) saturate(200%) brightness(${isDark ? 1.06 : 1.03})`,
+            backdropFilter: `blur(${cfg.blur}px) saturate(150%)`,
+            WebkitBackdropFilter: `blur(${cfg.blur}px) saturate(150%)`,
             boxShadow:
               variant === 'bar'
                 ? 'none'

@@ -381,7 +381,7 @@ function ProfileScreen({
       ) : (
         <>
           {/* 1. CARTÃO DIGITAL DO SÓCIO DA CLAQUE G39 */}
-          <StaggerItem index={0} step={85} offsetY={10} duration={380}>
+          <StaggerItem index={0} step={48} offsetY={8} duration={250}>
           <View style={styles.cardSection}>
             <HolographicMemberCard
               user={user}
@@ -396,7 +396,7 @@ function ProfileScreen({
           </StaggerItem>
 
           {/* 3. PAGAMENTO DE QUOTAS */}
-          <StaggerItem index={1} step={85} offsetY={10} duration={380}>
+          <StaggerItem index={1} step={48} offsetY={8} duration={250}>
           <View style={styles.quotasSection}>
             <TouchableOpacity
               style={[styles.settingsBtn, !isDark && styles.settingsBtnLight]}
@@ -448,7 +448,7 @@ function ProfileScreen({
           />
 
           {/* 4. ATIVIDADE DE BANCADA */}
-          <StaggerItem index={2} step={85} offsetY={10} duration={380}>
+          <StaggerItem index={2} step={48} offsetY={8} duration={250}>
           <LiquidGlassSurface
             isDark={isDark}
             variant="card"
@@ -538,7 +538,7 @@ function ProfileScreen({
 
           {/* Botão de Terminar Sessão (Logout · último elemento da aba Perfil) */}
           {onLogout && (
-            <StaggerItem index={3} step={85} offsetY={10} duration={380}>
+            <StaggerItem index={3} step={48} offsetY={8} duration={250}>
             <TouchableOpacity
               style={[styles.logoutBtn, !isDark && styles.logoutBtnLight]}
               onPress={onLogout}

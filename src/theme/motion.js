@@ -8,12 +8,12 @@ import { Easing, Platform } from 'react-native';
  * - Sai rápido (easeInCubic)
  */
 export const MOTION = {
-  // Durações padrão (ms)
-  enter: 280,
-  move: 300,
+  // Durações rápidas e fluidas (ms)
+  enter: 220,
+  move: 240,
   exit: 200,
   quick: 200,
-  slow: 380,
+  slow: 300,
 
   // Curvas de aceleração
   easeEnter: Easing.out(Easing.cubic),

@@ -379,10 +379,11 @@ function MainApp() {
           !isDark && !isTablet && styles.appContainerMobileLight,
         ]}
       >
-        {/* Header Superior Unificado em todas as abas (Início, Loja, Apoio, Perfil e Definições) */}
+        {/* Header Superior Unificado em todas as abas (recolhe ao deslizar na Loja) */}
         <AppTopHeader
           activeTab={activeTab}
           isDark={isDark}
+          isCollapsed={activeTab === 'store' && isNavCompact}
           onOpenSettings={handleOpenSettings}
         />
 

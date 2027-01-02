@@ -34,8 +34,8 @@ export function StaggerProvider({ isActive = true, children }) {
  */
 function StaggerItem({
   index = 0,
-  step = 55,
-  offsetY = 14,
+  step = 38,
+  offsetY = 10,
   duration = MOTION.enter,
   style,
   children,

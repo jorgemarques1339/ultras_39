@@ -1,15 +1,17 @@
-import React, { memo } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
   Image,
   TouchableOpacity,
+  Animated,
   StyleSheet,
   Platform,
   useWindowDimensions,
 } from 'react-native';
 import { Settings } from 'lucide-react-native';
 import { RETRO_FONTS } from '../theme/colors';
+import { MOTION, enterConfig, exitConfig } from '../theme/motion';
 import { triggerHaptic } from '../utils/haptics';
 import HeaderAlertsBell from './HeaderAlertsBell';
 import LiquidGlassSurface from './LiquidGlassSurface';
@@ -22,22 +24,67 @@ const HEADER_TITLES = {
   settings: { prefix: 'DEFIN', accent: 'IÇÕES', noSpace: true },
 };
 
-function AppTopHeader({ activeTab, isDark = true, onOpenSettings }) {
+function AppTopHeader({ activeTab, isDark = true, isCollapsed = false, onOpenSettings }) {
   const { width } = useWindowDimensions();
   const isCompactPhone = width < 375;
   const { prefix, accent, noSpace } = HEADER_TITLES[activeTab] || HEADER_TITLES.home;
   const isSettingsActive = activeTab === 'settings';
 
+  const [measuredHeight, setMeasuredHeight] = useState(64);
+  const collapseAnim = useRef(new Animated.Value(isCollapsed ? 1 : 0)).current;
+
+  useEffect(() => {
+    Animated.timing(
+      collapseAnim,
+      isCollapsed ? exitConfig(1, 220, false) : enterConfig(0, MOTION.enter, false)
+    ).start();
+  }, [isCollapsed, collapseAnim]);
+
+  const animatedHeight = collapseAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [measuredHeight, 0],
+    extrapolate: 'clamp',
+  });
+  const animatedOpacity = collapseAnim.interpolate({
+    inputRange: [0, 0.7, 1],
+    outputRange: [1, 0, 0],
+    extrapolate: 'clamp',
+  });
+  const animatedTranslateY = collapseAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -18],
+    extrapolate: 'clamp',
+  });
+
   return (
-    <LiquidGlassSurface
-      isDark={isDark}
-      variant="bar"
+    <Animated.View
+      pointerEvents={isCollapsed ? 'none' : 'auto'}
       style={[
-        styles.header,
-        isCompactPhone && styles.headerCompact,
-        !isDark && styles.headerLight,
+        styles.collapseWrapper,
+        {
+          height: isCollapsed || measuredHeight > 0 ? animatedHeight : undefined,
+          opacity: animatedOpacity,
+          transform: [{ translateY: animatedTranslateY }],
+        },
       ]}
     >
+      <View
+        onLayout={(e) => {
+          const h = Math.round(e.nativeEvent.layout.height);
+          if (h > 0 && !isCollapsed && Math.abs(h - measuredHeight) > 1) {
+            setMeasuredHeight(h);
+          }
+        }}
+      >
+      <LiquidGlassSurface
+        isDark={isDark}
+        variant="bar"
+        style={[
+          styles.header,
+          isCompactPhone && styles.headerCompact,
+          !isDark && styles.headerLight,
+        ]}
+      >
       <View style={styles.headerInner}>
         <View style={[styles.logoLeft, isCompactPhone && styles.logoLeftCompact]}>
           <Image
@@ -115,10 +162,17 @@ function AppTopHeader({ activeTab, isDark = true, onOpenSettings }) {
         </View>
       </View>
     </LiquidGlassSurface>
+      </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  collapseWrapper: {
+    width: '100%',
+    overflow: 'hidden',
+    zIndex: 40,
+  },
   header: {
     width: '100%',
     backgroundColor: 'rgba(6, 9, 7, 0.94)',
