@@ -30,6 +30,12 @@ import {
   getAvailableStock,
 } from '../../services/storeService';
 import { triggerHaptic } from '../../utils/haptics';
+import {
+  sanitizeName,
+  sanitizeText,
+  isValidPhonePt,
+  isValidPostalCodePt,
+} from '../../utils/security';
 import { ProgressWhatsAppButton } from './StoreProgressButtons';
 import styles from './storeModalsStyles';
 
@@ -89,23 +95,22 @@ export const CartCheckoutModal = memo(function CartCheckoutModal({
       return true;
     }
     if (s === 2) {
-      if (!customer.name.trim()) {
+      if (!sanitizeName(customer.name)) {
         setLocalErr('Por favor indica o teu nome.');
         return false;
       }
-      const digits = customer.phone.replace(/\D/g, '');
-      if (digits.length < 9) {
+      if (!isValidPhonePt(customer.phone)) {
         setLocalErr('Indica um contacto telefónico válido (mín. 9 dígitos).');
         return false;
       }
       return true;
     }
     if (s === 3 && delivery === 'ctt') {
-      if (!customer.address.trim()) {
+      if (!sanitizeText(customer.address, { maxLength: 160 })) {
         setLocalErr('Por favor indica a morada para envio por CTT.');
         return false;
       }
-      if (!/^\d{4}-\d{3}$/.test(customer.postal.trim()) || !customer.city.trim()) {
+      if (!isValidPostalCodePt(customer.postal) || !sanitizeText(customer.city, { maxLength: 80 })) {
         setLocalErr('Indica um Código Postal válido (ex: 4480-123) e Localidade.');
         return false;
       }

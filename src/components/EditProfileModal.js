@@ -23,6 +23,7 @@ import {
   RotateCcw,
 } from 'lucide-react-native';
 import ProgressButton from './ProgressButton';
+import { sanitizeName, sanitizeUrl } from '../utils/security';
 import { COLORS, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
 export default function EditProfileModal({
@@ -139,16 +140,19 @@ export default function EditProfileModal({
   };
 
   const handleApplyCustomUrl = () => {
-    const trimmed = customUrlInput.trim();
-    if (trimmed) {
-      setAvatar(trimmed);
-      setAvatarError(false);
-      setCustomUrlMode(false);
+    const safeUrl = sanitizeUrl(customUrlInput);
+    if (!safeUrl) {
+      setError('Introduz um URL válido (https:// ou http://).');
+      return;
     }
+    setError('');
+    setAvatar(safeUrl);
+    setAvatarError(false);
+    setCustomUrlMode(false);
   };
 
   const handleSave = () => {
-    const trimmedName = name.trim();
+    const trimmedName = sanitizeName(name);
     if (!trimmedName) {
       setError('Por favor introduz o teu nome.');
       return;

@@ -1,5 +1,6 @@
 import { NEXT_MATCH, PAST_RESULTS } from '../data/mockData.js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config/supabase';
+import { checkRateLimit, RATE_LIMIT_RULES } from '../utils/security';
 
 export const FIXTURES_API = 'https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams/3822/schedule?fixture=true';
 export const RESULTS_API = 'https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams/3822/schedule';
@@ -139,6 +140,9 @@ export async function fetchLiveSchedule(force = false) {
   if (!force && cachedUpcoming && (now - lastFetchTime < CACHE_TTL_MS)) {
     return cachedUpcoming;
   }
+  if (!checkRateLimit('matches:schedule', RATE_LIMIT_RULES.matchesFetch).allowed) {
+    return cachedUpcoming || null;
+  }
 
   try {
     const [fixturesRes, resultsRes] = await Promise.all([
@@ -266,6 +270,9 @@ export async function fetchLiveResults(force = false) {
   if (!force && cachedResults && (now - lastResultsFetchTime < CACHE_TTL_MS)) {
     return cachedResults;
   }
+  if (!checkRateLimit('matches:results', RATE_LIMIT_RULES.matchesFetch).allowed) {
+    return cachedResults || null;
+  }
 
   try {
     const res = await fetchWithTimeout(RESULTS_API, { headers: { Accept: 'application/json' } });
@@ -350,6 +357,9 @@ export async function fetchLigaStandings(force = false) {
   const now = Date.now();
   if (!force && cachedStandings && (now - lastStandingsFetchTime < CACHE_TTL_MS)) {
     return cachedStandings;
+  }
+  if (!checkRateLimit('matches:standings', RATE_LIMIT_RULES.standingsFetch).allowed) {
+    return cachedStandings || null;
   }
 
   const res = await fetchWithTimeout(STANDINGS_API, { headers: { Accept: 'application/json' } }, 7000);

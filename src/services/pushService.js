@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, isSupabaseConfigured } from '../config/supabase';
+import { checkRateLimit, RATE_LIMIT_RULES } from '../utils/security';
 
 // Chave pública VAPID (pública por natureza; pode também ser sobrescrita via EXPO_PUBLIC_VAPID_PUBLIC_KEY)
 export const VAPID_PUBLIC_KEY =
@@ -150,6 +151,9 @@ async function getOrCreateValidSubscription(registration) {
 export async function registerPushSubscription(socioId = null) {
   if (!isPushSupported()) {
     return { ok: false, reason: 'unsupported' };
+  }
+  if (!checkRateLimit('push:register', RATE_LIMIT_RULES.pushRegister).allowed) {
+    return { ok: false, reason: 'rate_limited' };
   }
 
   try {

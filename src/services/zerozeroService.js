@@ -1,5 +1,6 @@
 // Serviço de dados Equipa Rio-Ave (ZeroZero.pt + Estatísticas Liga Portugal Betclic)
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config/supabase';
+import { checkRateLimit, RATE_LIMIT_RULES } from '../utils/security';
 import {
   fetchLigaStandings,
   OFFICIAL_PLAYER_PHOTOS,
@@ -215,6 +216,9 @@ export async function fetchRioAveZeroZeroData(force = false) {
   const now = Date.now();
   if (!force && cachedTeamData && now - lastTeamFetchAt < TEAM_CACHE_TTL_MS) {
     return cachedTeamData;
+  }
+  if (!checkRateLimit('zerozero:squad', RATE_LIMIT_RULES.squadFetch).allowed) {
+    return cachedTeamData || ZEROZERO_FALLBACK;
   }
 
   const [zzLive, standings] = await Promise.all([

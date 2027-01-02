@@ -1,11 +1,22 @@
+import {
+  sanitizePhone,
+  sanitizeText,
+  assertRateLimit,
+  checkRateLimit,
+  RATE_LIMIT_RULES,
+} from '../utils/security';
+
 /**
  * Configuração da Base de Dados Supabase (Grupo 39)
  *
- * Preenche SUPABASE_URL e SUPABASE_ANON_KEY com os valores do teu projeto em:
- * Supabase Dashboard -> Project Settings (⚙️) -> API
+ * Lê preferencialmente de variáveis de ambiente EXPO_PUBLIC_*.
+ * Nota: chaves privadas (service_role, OpenAI, etc.) NUNCA devem estar no cliente —
+ * apenas no servidor (Supabase Edge Functions / Secrets).
  */
-export const SUPABASE_URL = 'https://hhmjagzoahlwuodoykyr.supabase.co';
-export const SUPABASE_ANON_KEY = 'sb_publishable_-bBSLtZkiL_lwZgyYA8D5g_UXRH14KH';
+export const SUPABASE_URL =
+  process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://hhmjagzoahlwuodoykyr.supabase.co';
+export const SUPABASE_ANON_KEY =
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_-bBSLtZkiL_lwZgyYA8D5g_UXRH14KH';
 
 export function isSupabaseConfigured() {
   return Boolean(
@@ -25,8 +36,10 @@ export async function loginSocioWithPhone(phone, password) {
     return { configured: false };
   }
 
-  const cleanPhone = String(phone || '').replace(/\s+/g, '').trim();
-  const cleanPass = String(password || '').trim();
+  assertRateLimit('auth:login', RATE_LIMIT_RULES.authLogin);
+
+  const cleanPhone = sanitizePhone(phone).replace(/\s+/g, '').trim();
+  const cleanPass = sanitizeText(password, { maxLength: 128 });
 
   const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/login_socio`, {
     method: 'POST',
@@ -69,6 +82,9 @@ export async function loginSocioWithPhone(phone, password) {
  */
 export async function fetchActiveAlerts() {
   if (!isSupabaseConfigured()) return null;
+  if (!checkRateLimit('alerts:fetch', RATE_LIMIT_RULES.alertsFetch).allowed) {
+    return null;
+  }
 
   try {
     const response = await fetch(

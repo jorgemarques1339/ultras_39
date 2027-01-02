@@ -1,7 +1,15 @@
 // Serviço nativo da Loja Oficial Grupo 39 (Catálogo, Stock Supabase e Encomendas)
+import {
+  sanitizeText,
+  sanitizePositiveNumber,
+  assertRateLimit,
+  RATE_LIMIT_RULES,
+} from '../utils/security';
 
-export const STORE_SUPABASE_URL = 'https://oiskbsgtgcspqemsjckk.supabase.co';
-export const STORE_SUPABASE_ANON_KEY = 'sb_publishable_CE0-hcDQZCRFiBzYNqYAtQ_3RCV6ZVt';
+export const STORE_SUPABASE_URL =
+  process.env.EXPO_PUBLIC_STORE_SUPABASE_URL || 'https://oiskbsgtgcspqemsjckk.supabase.co';
+export const STORE_SUPABASE_ANON_KEY =
+  process.env.EXPO_PUBLIC_STORE_SUPABASE_ANON_KEY || 'sb_publishable_CE0-hcDQZCRFiBzYNqYAtQ_3RCV6ZVt';
 
 export const STORE_WHATSAPP_PHONE = '351925155219';
 export const STORE_IBAN = 'PT50 0018 0003 4730 0587 0202 9';
@@ -308,6 +316,8 @@ export function getStockBadgeState(product, size, stockRegistry, stockLoaded) {
 }
 
 export async function syncStoreStock(productsList = INITIAL_PRODUCTS) {
+  assertRateLimit('store:sync', RATE_LIMIT_RULES.storeSync);
+
   const headers = {
     apikey: STORE_SUPABASE_ANON_KEY,
     Authorization: `Bearer ${STORE_SUPABASE_ANON_KEY}`,
@@ -402,6 +412,8 @@ export async function syncStoreStock(productsList = INITIAL_PRODUCTS) {
 }
 
 export async function createPendingOrder({ itens, valor_total }) {
+  assertRateLimit('store:order', RATE_LIMIT_RULES.storeOrder);
+
   const headers = {
     apikey: STORE_SUPABASE_ANON_KEY,
     Authorization: `Bearer ${STORE_SUPABASE_ANON_KEY}`,
@@ -409,9 +421,19 @@ export async function createPendingOrder({ itens, valor_total }) {
     Prefer: 'return=representation',
   };
 
+  const sanitizedItems = Array.isArray(itens)
+    ? itens.slice(0, 50).map((it) => ({
+        ...it,
+        name: sanitizeText(it?.name || it?.nome || '', { maxLength: 120 }),
+        size: it?.size ? sanitizeText(it.size, { maxLength: 16 }) : it?.size,
+        qty: Math.max(1, Math.min(99, Math.round(sanitizePositiveNumber(it?.qty, 1)))),
+        price: sanitizePositiveNumber(it?.price, 0),
+      }))
+    : [];
+
   const payload = {
-    itens,
-    valor_total,
+    itens: sanitizedItems,
+    valor_total: Number(sanitizePositiveNumber(valor_total, 0).toFixed(2)),
     estado: 'pendente',
   };
 
