@@ -22,6 +22,7 @@ import {
   Upload,
   RotateCcw,
 } from 'lucide-react-native';
+import ProgressButton from './ProgressButton';
 import { COLORS, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 
 export default function EditProfileModal({
@@ -202,9 +203,11 @@ export default function EditProfileModal({
             <TouchableOpacity
               style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
               onPress={onClose}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              accessibilityRole="button"
+              accessibilityLabel="Fechar edição de perfil"
             >
-              <X size={18} color={isDark ? COLORS.textMuted : '#7A9184'} />
+              <X size={18} color={isDark ? COLORS.textMuted : '#475569'} />
             </TouchableOpacity>
           </View>
 
@@ -264,7 +267,7 @@ export default function EditProfileModal({
                     if (error) setError('');
                   }}
                   placeholder="Introduz o teu nome..."
-                  placeholderTextColor={isDark ? '#6B8577' : '#94A3B8'}
+                  placeholderTextColor={isDark ? '#6B8577' : '#64748B'}
                   maxLength={40}
                   autoCapitalize="words"
                 />
@@ -317,7 +320,7 @@ export default function EditProfileModal({
                       value={customUrlInput}
                       onChangeText={setCustomUrlInput}
                       placeholder="https://exemplo.com/avatar.jpg"
-                      placeholderTextColor={isDark ? '#6B8577' : '#94A3B8'}
+                      placeholderTextColor={isDark ? '#6B8577' : '#64748B'}
                       autoCapitalize="none"
                       keyboardType="url"
                     />
@@ -368,20 +371,24 @@ export default function EditProfileModal({
               style={[styles.cancelBtn, !isDark && styles.cancelBtnLight]}
               onPress={onClose}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Cancelar edição"
             >
               <Text style={[styles.cancelBtnText, !isDark && styles.textDark]}>
                 Cancelar
               </Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.saveBtn}
+            <ProgressButton
+              label="Guardar Alterações"
+              loadingLabel="A guardar..."
+              doneLabel="Guardado!"
               onPress={handleSave}
-              activeOpacity={0.85}
-            >
-              <Sparkles size={15} color="#031008" strokeWidth={2.4} />
-              <Text style={styles.saveBtnText}>Guardar Alterações</Text>
-            </TouchableOpacity>
+              style={{ flex: 1 }}
+              contentStyle={styles.saveBtn}
+              icon={<Sparkles size={15} color="#031008" strokeWidth={2.4} />}
+              textStyle={styles.saveBtnText}
+            />
           </View>
         </View>
       </KeyboardAvoidingView>

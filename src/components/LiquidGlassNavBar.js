@@ -567,9 +567,9 @@ function LiquidGlassNavBar({
   useEffect(() => {
     if (menuOpen) {
       setMenuMounted(true);
-      Animated.timing(menuAnim, enterConfig(1, MOTION.move)).start();
+      Animated.timing(menuAnim, enterConfig(1, 200)).start();
     } else {
-      Animated.timing(menuAnim, exitConfig(0, MOTION.exit)).start(({ finished }) => {
+      Animated.timing(menuAnim, exitConfig(0, 160)).start(({ finished }) => {
         if (finished) {
           setMenuMounted(false);
         }
@@ -677,20 +677,18 @@ function LiquidGlassNavBar({
         onExpand();
       }
 
-      // Pequeno atraso para a animação de recolher ficar fluida
-      setTimeout(() => {
-        if (actionId === 'eventos') {
-          onOpenEventos && onOpenEventos();
-        } else if (actionId === 'tabela') {
-          onOpenTabela && onOpenTabela();
-        } else if (actionId === 'magazine') {
-          onOpenMagazine && onOpenMagazine();
-        } else if (actionId === 'canticos') {
-          onOpenChants && onOpenChants();
-        } else if (actionId === 'rioave') {
-          onOpenRioAve && onOpenRioAve();
-        }
-      }, 120);
+      // Abre imediatamente sem atraso artificial
+      if (actionId === 'eventos') {
+        onOpenEventos && onOpenEventos();
+      } else if (actionId === 'tabela') {
+        onOpenTabela && onOpenTabela();
+      } else if (actionId === 'magazine') {
+        onOpenMagazine && onOpenMagazine();
+      } else if (actionId === 'canticos') {
+        onOpenChants && onOpenChants();
+      } else if (actionId === 'rioave') {
+        onOpenRioAve && onOpenRioAve();
+      }
     },
     [
       isCompactScroll,
@@ -1077,13 +1075,11 @@ function LiquidGlassNavBar({
 const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(4, 9, 6, 0.76)',
+    backgroundColor: 'rgba(4, 9, 6, 0.72)',
     zIndex: 998,
     ...Platform.select({
       web: {
         position: 'fixed',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
       },
     }),
   },
@@ -1397,9 +1393,9 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   centerButton: {
-    width: 52,
-    height: 46,
-    borderRadius: 16,
+    width: 57,
+    height: 51,
+    borderRadius: 17,
     overflow: 'hidden',
     borderWidth: 1.25,
     borderColor: 'rgba(167, 243, 208, 0.55)',

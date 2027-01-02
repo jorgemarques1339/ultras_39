@@ -15,7 +15,6 @@ import {
   Calendar as CalendarIcon,
   MapPin,
   RefreshCw,
-  WifiOff,
 } from 'lucide-react-native';
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import ClubBadge from './ClubBadge';
@@ -23,6 +22,7 @@ import SwipeDownSheet from './SwipeDownSheet';
 import LiquidGlassSurface from './LiquidGlassSurface';
 import SkeletonLoader from './SkeletonLoader';
 import StaggerItem from './StaggerItem';
+import OfflineNotice from './OfflineNotice';
 import { fetchLiveSchedule as fetchLiveUpcomingFromService } from '../services/matchesService';
 
 // Fallback inicial com jogos reais da época 2026/2027
@@ -130,6 +130,7 @@ function JogosModal({
   const [upcomingMatches, setUpcomingMatches] = useState(FALLBACK_UPCOMING);
   const [isLoading, setIsLoading] = useState(false);
   const [fetchError, setFetchError] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
   const isFetchingRef = useRef(false);
 
   // Rotação do ícone de atualização
@@ -175,6 +176,7 @@ function JogosModal({
     try {
       const matches = await fetchLiveUpcomingFromService(isManual);
       if (Array.isArray(matches) && matches.length > 0) {
+        setLastUpdated(new Date());
         setUpcomingMatches(
           matches.map((m) => ({
             id: m.id,
@@ -269,6 +271,8 @@ function JogosModal({
                   onPress={() => fetchLiveSchedule(true)}
                   activeOpacity={0.7}
                   disabled={isLoading}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityRole="button"
                   accessibilityLabel="Atualizar calendário oficial"
                 >
                   <LiquidGlassSurface
@@ -287,6 +291,8 @@ function JogosModal({
                 <TouchableOpacity
                   onPress={onClose}
                   activeOpacity={0.7}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityRole="button"
                   accessibilityLabel="Fechar Jogos"
                 >
                   <LiquidGlassSurface
@@ -305,15 +311,11 @@ function JogosModal({
 
           {/* Aviso Offline se houver erro de rede */}
           {fetchError && (
-            <View style={styles.offlineNotice}>
-              <WifiOff size={13} color="#FFB74D" />
-              <Text style={styles.offlineNoticeText}>
-                A exibir calendário guardado em cache.
-              </Text>
-              <TouchableOpacity onPress={() => fetchLiveSchedule(true)} activeOpacity={0.7}>
-                <Text style={styles.offlineRetryText}>Tentar de novo</Text>
-              </TouchableOpacity>
-            </View>
+            <OfflineNotice
+              message="A exibir calendário guardado em cache."
+              onRetry={() => fetchLiveSchedule(true)}
+              isDark={isDark}
+            />
           )}
 
           {/* Conteúdo Principal com Scroll */}
@@ -452,6 +454,23 @@ function JogosModal({
                   );
                 })}
               </View>
+            )}
+
+            {lastUpdated && (
+              <Text
+                style={{
+                  textAlign: 'center',
+                  fontSize: 11,
+                  color: isDark ? 'rgba(242, 239, 230, 0.5)' : 'rgba(15, 23, 42, 0.5)',
+                  marginTop: 12,
+                }}
+              >
+                Atualizado às{' '}
+                {lastUpdated.toLocaleTimeString('pt-PT', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </Text>
             )}
 
             <View style={{ height: 28 }} />
@@ -706,28 +725,6 @@ const styles = StyleSheet.create({
   closeBtnLight: {
     backgroundColor: '#F0F4F2',
     borderColor: 'rgba(0, 0, 0, 0.08)',
-  },
-  offlineNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(255, 183, 77, 0.12)',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 183, 77, 0.25)',
-  },
-  offlineNoticeText: {
-    color: '#FFB74D',
-    fontSize: 11,
-    fontWeight: '600',
-    flex: 1,
-  },
-  offlineRetryText: {
-    color: '#FFF',
-    fontSize: 11,
-    fontWeight: '800',
-    textDecorationLine: 'underline',
   },
   tabBar: {
     flexDirection: 'row',

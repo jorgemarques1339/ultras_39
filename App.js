@@ -28,6 +28,7 @@ import AuthModal from './src/components/AuthModal';
 import ForumLoginPromptModal from './src/components/ForumLoginPromptModal';
 import BecomeMemberModal from './src/components/BecomeMemberModal';
 import AnimatedSplashScreen from './src/components/AnimatedSplashScreen';
+import ErrorBoundary from './src/components/ErrorBoundary';
 import { StaggerProvider } from './src/components/StaggerItem';
 import HomeScreen from './src/screens/HomeScreen';
 import ApoioScreen from './src/screens/ApoioScreen';
@@ -400,6 +401,7 @@ function MainApp() {
               onOpenWalletPass={handleOpenWalletPass}
               onOpenProfile={handleOpenProfile}
               onRecordPresence={handleRecordPresence}
+              onPayQuota={handlePayQuota}
               onScroll={handleContentScroll}
             />
           </AnimatedTabPane>
@@ -682,15 +684,17 @@ function MainApp() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AppSettingsProvider>
-        <AuthProvider>
-          <AlertsProvider>
-            <MainApp />
-          </AlertsProvider>
-        </AuthProvider>
-      </AppSettingsProvider>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AppSettingsProvider>
+          <AuthProvider>
+            <AlertsProvider>
+              <MainApp />
+            </AlertsProvider>
+          </AuthProvider>
+        </AppSettingsProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }
 

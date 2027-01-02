@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
     marginTop: 4,
-    marginBottom: 4,
+    marginBottom: 22,
   },
   stackStage: {
     width: '100%',

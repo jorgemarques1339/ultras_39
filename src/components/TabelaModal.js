@@ -9,9 +9,10 @@ import {
   Platform,
   Animated,
 } from 'react-native';
-import { X, RefreshCw, WifiOff } from 'lucide-react-native';
+import { X, RefreshCw } from 'lucide-react-native';
 import ClubBadge from './ClubBadge';
 import SkeletonLoader from './SkeletonLoader';
+import OfflineNotice from './OfflineNotice';
 import { GlassTrophyIcon } from './QuickShortcutsIcons';
 import { COLORS, RETRO_FONTS, RETRO_UI } from '../theme/colors';
 import { fetchLigaStandings } from '../services/matchesService';
@@ -154,15 +155,11 @@ function TabelaModal({ visible, onClose, isDark = true }) {
           </View>
 
           {fetchError && (
-            <View style={styles.offlineNotice}>
-              <WifiOff size={13} color="#FFB74D" />
-              <Text style={styles.offlineNoticeText}>
-                A exibir classificação guardada em cache.
-              </Text>
-              <TouchableOpacity onPress={() => loadStandings(true)} activeOpacity={0.7}>
-                <Text style={styles.offlineRetryText}>Tentar de novo</Text>
-              </TouchableOpacity>
-            </View>
+            <OfflineNotice
+              message="A exibir classificação guardada em cache."
+              onRetry={() => loadStandings(true)}
+              isDark={isDark}
+            />
           )}
 
           {/* Cabeçalho da Tabela */}
@@ -282,6 +279,15 @@ function TabelaModal({ visible, onClose, isDark = true }) {
                 <Text style={[styles.legendText, !isDark && styles.textMutedDark]}>Descida</Text>
               </View>
             </View>
+            {lastFetchedRef.current > 0 && (
+              <Text style={[styles.legendText, !isDark && styles.textMutedDark, { marginTop: 4, textAlign: 'center', opacity: 0.7 }]}>
+                Atualizado às{' '}
+                {new Date(lastFetchedRef.current).toLocaleTimeString('pt-PT', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </Text>
+            )}
           </View>
         </SwipeDownSheet>
       </View>
@@ -420,25 +426,6 @@ const styles = StyleSheet.create({
   closeBtnLight: {
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderColor: 'rgba(15, 31, 22, 0.14)',
-  },
-  offlineNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    backgroundColor: 'rgba(255, 183, 77, 0.1)',
-  },
-  offlineNoticeText: {
-    flex: 1,
-    color: '#FFB74D',
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  offlineRetryText: {
-    color: '#00E676',
-    fontSize: 11,
-    fontWeight: '800',
   },
   tableHeaderRow: {
     flexDirection: 'row',

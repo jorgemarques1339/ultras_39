@@ -322,8 +322,6 @@ const styles = StyleSheet.create({
     zIndex: 8,
     ...Platform.select({
       web: {
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
         cursor: 'pointer',
       },
     }),

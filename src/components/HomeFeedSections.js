@@ -10,21 +10,44 @@ import {
 } from 'react-native';
 import {
   Nfc,
+  CheckCircle2,
   Award,
   Lock,
 } from 'lucide-react-native';
 import LiquidGlassSurface from './LiquidGlassSurface';
 import StaggerItem from './StaggerItem';
 import { triggerHaptic } from '../utils/haptics';
+import { formatValidadeDate } from '../utils/dateFormat';
 import { COLORS } from '../theme/colors';
 
-// Feature flag: ativar quando as Conquistas / Crachás do Adepto forem aprovadas internamente
+// Feature flags: ativar quando as funções forem aprovadas/concluídas
 const ACHIEVEMENTS_ENABLED = false;
+const NFC_CHECKIN_ENABLED = false;
+
+function getGreetingByHour() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return 'Bom dia';
+  if (hour >= 12 && hour < 20) return 'Boa tarde';
+  return 'Boa noite';
+}
+
+function hasCheckedInToday(presences) {
+  if (!Array.isArray(presences) || presences.length === 0) return false;
+  const latest = presences[0]?.date ? new Date(presences[0].date) : null;
+  if (!latest || Number.isNaN(latest.getTime())) return false;
+  const now = new Date();
+  return (
+    latest.getFullYear() === now.getFullYear() &&
+    latest.getMonth() === now.getMonth() &&
+    latest.getDate() === now.getDate()
+  );
+}
 
 function getQuotaBadgeMeta(user, isDark) {
   const status = String(user?.quotaStatus || '').toLowerCase();
   if (status === 'em_dia' || status === 'pago' || status === 'ativa' || status === 'ativo') {
     return {
+      isPending: false,
       label: 'Em dia',
       color: isDark ? '#00E676' : '#008751',
       bg: isDark ? 'rgba(0, 230, 118, 0.14)' : 'rgba(0, 135, 81, 0.12)',
@@ -33,6 +56,7 @@ function getQuotaBadgeMeta(user, isDark) {
   }
   if (status === 'aguarda_validacao') {
     return {
+      isPending: false,
       label: 'Em validação',
       color: isDark ? '#FACC15' : '#A16207',
       bg: isDark ? 'rgba(250, 204, 21, 0.14)' : 'rgba(234, 179, 8, 0.14)',
@@ -40,6 +64,7 @@ function getQuotaBadgeMeta(user, isDark) {
     };
   }
   return {
+    isPending: true,
     label: 'Por regularizar',
     color: isDark ? COLORS.gold : '#9A7209',
     bg: isDark ? 'rgba(212, 175, 55, 0.14)' : 'rgba(212, 175, 55, 0.14)',
@@ -53,6 +78,7 @@ function HomeFeedSections({
   isLoggedIn = false,
   onOpenNfcCheckIn,
   onOpenProfile,
+  onPayQuota,
 }) {
   const { width } = useWindowDimensions();
   const isCompact = width < 375;
@@ -63,8 +89,12 @@ function HomeFeedSections({
   }, [user?.avatar]);
 
   const quotaMeta = getQuotaBadgeMeta(user, isDark);
+  const greeting = getGreetingByHour();
   const memberName = (user?.name || 'Sócio Grupo 39').split(' ')[0];
   const memberNumber = user?.memberNumber || user?.socioNumber || '—';
+  const presences = Array.isArray(user?.presences) ? user.presences : [];
+  const presencesCount = presences.length;
+  const checkedInToday = hasCheckedInToday(presences);
 
   if (!isLoggedIn) return null;
 
@@ -82,104 +112,233 @@ function HomeFeedSections({
           isCompact && styles.cardCompact,
         ]}
       >
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => {
-            triggerHaptic('light');
-            onOpenProfile && onOpenProfile();
-          }}
-          style={styles.memberTopRow}
-          accessibilityRole="button"
-          accessibilityLabel="Abrir Perfil do Sócio"
-        >
-          <View
-            style={[
-              styles.memberAvatarBox,
-              isCompact && styles.memberAvatarBoxCompact,
-              !isDark && styles.memberAvatarBoxLight,
-            ]}
-          >
-            {user?.avatar && !avatarError ? (
-              <Image
-                source={{ uri: user.avatar }}
-                style={styles.memberAvatarImg}
-                onError={() => setAvatarError(true)}
-                resizeMode="cover"
-              />
-            ) : (
-              <Image
-                source={require('../../assets/logo_39.png')}
-                style={styles.memberAvatarFallback}
-                resizeMode="contain"
-              />
-            )}
-          </View>
-          <View style={styles.memberInfo}>
-            <Text
-              style={[
-                styles.memberName,
-                isCompact && styles.memberNameCompact,
-                !isDark && styles.textDark,
-              ]}
-              numberOfLines={1}
-              maxFontSizeMultiplier={1.12}
-            >
-              Olá, {memberName}
-            </Text>
-            <Text
-              style={[styles.memberMeta, !isDark && styles.textMutedLight]}
-              numberOfLines={1}
-              maxFontSizeMultiplier={1.12}
-            >
-              Sócio Nº {memberNumber}
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.quotaBadge,
-              isCompact && styles.quotaBadgeCompact,
-              {
-                backgroundColor: quotaMeta.bg,
-                borderColor: quotaMeta.border,
-              },
-            ]}
-          >
-            <Text
-              style={[styles.quotaBadgeText, { color: quotaMeta.color }]}
-              allowFontScaling={false}
-            >
-              {quotaMeta.label}
-            </Text>
-          </View>
-        </TouchableOpacity>
-
-        {onOpenNfcCheckIn && (
+        <View style={styles.memberTopRow}>
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={() => {
               triggerHaptic('light');
-              onOpenNfcCheckIn();
+              onOpenProfile && onOpenProfile();
             }}
-            hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-            style={[
-              styles.nfcCheckInBtn,
-              !isDark && styles.nfcCheckInBtnLight,
-            ]}
+            style={styles.memberProfileTouch}
             accessibilityRole="button"
-            accessibilityLabel="Faça Check-In via NFC"
+            accessibilityLabel="Abrir Perfil do Sócio"
           >
-            <Nfc
-              size={14}
-              color="#031008"
-              strokeWidth={2.4}
-            />
-            <Text
-              style={styles.nfcCheckInBtnText}
-              maxFontSizeMultiplier={1.12}
+            <View
+              style={[
+                styles.memberAvatarBox,
+                isCompact && styles.memberAvatarBoxCompact,
+                !isDark && styles.memberAvatarBoxLight,
+              ]}
             >
-              Faça Check-In via NFC
-            </Text>
+              {user?.avatar && !avatarError ? (
+                <Image
+                  source={{ uri: user.avatar }}
+                  style={styles.memberAvatarImg}
+                  onError={() => setAvatarError(true)}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Image
+                  source={require('../../assets/logo_39.png')}
+                  style={styles.memberAvatarFallback}
+                  resizeMode="contain"
+                />
+              )}
+            </View>
+            <View style={styles.memberInfo}>
+              <Text
+                style={[
+                  styles.memberName,
+                  isCompact && styles.memberNameCompact,
+                  !isDark && styles.textDark,
+                ]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.12}
+              >
+                {greeting}, {memberName}
+              </Text>
+              <Text
+                style={[styles.memberMeta, !isDark && styles.textMutedLight]}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.12}
+              >
+                Sócio Nº {memberNumber}
+              </Text>
+            </View>
           </TouchableOpacity>
+
+          {quotaMeta.isPending && onPayQuota ? (
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => {
+                triggerHaptic('light');
+                onPayQuota({
+                  title: `Quota Anual Grupo 39 · ${user?.quotaPendingPeriod || user?.quotaPendingMonth || 'Época 2026/2027'}`,
+                  category: 'Quota Anual de Sócio',
+                  amount: user?.quotaAmount || 12.0,
+                  type: 'quota',
+                });
+              }}
+              hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+              style={[
+                styles.quotaBadge,
+                isCompact && styles.quotaBadgeCompact,
+                {
+                  backgroundColor: quotaMeta.bg,
+                  borderColor: quotaMeta.border,
+                },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Regularizar quota pendente"
+            >
+              <Text
+                style={[styles.quotaBadgeText, { color: quotaMeta.color }]}
+                allowFontScaling={false}
+              >
+                {quotaMeta.label}
+              </Text>
+            </TouchableOpacity>
+          ) : (
+            <View
+              style={[
+                styles.quotaBadge,
+                isCompact && styles.quotaBadgeCompact,
+                {
+                  backgroundColor: quotaMeta.bg,
+                  borderColor: quotaMeta.border,
+                },
+              ]}
+            >
+              <Text
+                style={[styles.quotaBadgeText, { color: quotaMeta.color }]}
+                allowFontScaling={false}
+              >
+                {quotaMeta.label}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Mini-linha de métricas rápidas do sócio */}
+        <View
+          style={[
+            styles.metricsRow,
+            !isDark && styles.metricsRowLight,
+          ]}
+        >
+          <View style={styles.metricItem}>
+            <Text style={[styles.metricValue, !isDark && styles.textDark]}>
+              {presencesCount}
+            </Text>
+            <Text style={[styles.metricLabel, !isDark && styles.textMutedLight]}>
+              {presencesCount === 1 ? 'Presença' : 'Presenças'}
+            </Text>
+          </View>
+          <View style={[styles.metricDivider, !isDark && styles.metricDividerLight]} />
+          <View style={styles.metricItem}>
+            <Text style={[styles.metricValue, !isDark && styles.textDark]}>
+              26/27
+            </Text>
+            <Text style={[styles.metricLabel, !isDark && styles.textMutedLight]}>
+              Época
+            </Text>
+          </View>
+          <View style={[styles.metricDivider, !isDark && styles.metricDividerLight]} />
+          <View style={styles.metricItem}>
+            <Text style={[styles.metricValue, !isDark && styles.textDark]} numberOfLines={1}>
+              {formatValidadeDate(user?.validade || user?.pagamento)}
+            </Text>
+            <Text style={[styles.metricLabel, !isDark && styles.textMutedLight]}>
+              Validade
+            </Text>
+          </View>
+        </View>
+
+        {onOpenNfcCheckIn && (
+          NFC_CHECKIN_ENABLED ? (
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => {
+                triggerHaptic('light');
+                if (checkedInToday && onOpenProfile) {
+                  onOpenProfile();
+                  return;
+                }
+                onOpenNfcCheckIn();
+              }}
+              hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+              style={[
+                styles.nfcCheckInBtn,
+                checkedInToday
+                  ? isDark
+                    ? styles.nfcValidatedBtnDark
+                    : styles.nfcValidatedBtnLight
+                  : !isDark && styles.nfcCheckInBtnLight,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel={
+                checkedInToday ? 'Presença validada hoje' : 'Faça Check-In via NFC'
+              }
+            >
+              {checkedInToday ? (
+                <>
+                  <CheckCircle2
+                    size={14}
+                    color={isDark ? '#00E676' : '#008751'}
+                    strokeWidth={2.4}
+                  />
+                  <Text
+                    style={[
+                      styles.nfcValidatedBtnText,
+                      !isDark && styles.nfcValidatedBtnTextLight,
+                    ]}
+                    maxFontSizeMultiplier={1.12}
+                  >
+                    Presença Validada
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Nfc
+                    size={14}
+                    color="#031008"
+                    strokeWidth={2.4}
+                  />
+                  <Text
+                    style={styles.nfcCheckInBtnText}
+                    maxFontSizeMultiplier={1.12}
+                  >
+                    Faça Check-In via NFC
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
+          ) : (
+            <View
+              style={[
+                styles.nfcCheckInBtn,
+                styles.nfcDisabledBtn,
+                !isDark && styles.nfcDisabledBtnLight,
+              ]}
+              accessibilityState={{ disabled: true }}
+              accessibilityLabel="Check-In NFC em breve"
+            >
+              <Lock
+                size={13}
+                color={isDark ? COLORS.textSecondary : '#4B5563'}
+                strokeWidth={2.2}
+              />
+              <Text
+                style={[
+                  styles.nfcDisabledBtnText,
+                  !isDark && styles.nfcDisabledBtnTextLight,
+                ]}
+                maxFontSizeMultiplier={1.12}
+              >
+                Check-In NFC · Em breve
+              </Text>
+            </View>
+          )
         )}
       </LiquidGlassSurface>
       </StaggerItem>
@@ -292,7 +451,97 @@ const styles = StyleSheet.create({
   memberTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
+  },
+  memberProfileTouch: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 11,
+  },
+  metricsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 12,
+    paddingVertical: 9,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(242, 239, 230, 0.08)',
+    backgroundColor: 'rgba(242, 239, 230, 0.035)',
+  },
+  metricsRowLight: {
+    borderColor: 'rgba(15, 23, 42, 0.07)',
+    backgroundColor: 'rgba(15, 23, 42, 0.025)',
+  },
+  metricItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  metricValue: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: COLORS.chalk,
+  },
+  metricLabel: {
+    fontSize: 10,
+    fontWeight: '500',
+    color: COLORS.textSecondary,
+    marginTop: 1,
+  },
+  metricDivider: {
+    width: 1,
+    height: 22,
+    backgroundColor: 'rgba(242, 239, 230, 0.1)',
+  },
+  metricDividerLight: {
+    backgroundColor: 'rgba(15, 23, 42, 0.1)',
+  },
+  nfcValidatedBtnDark: {
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderColor: 'rgba(0, 230, 118, 0.36)',
+  },
+  nfcValidatedBtnLight: {
+    backgroundColor: 'rgba(0, 135, 81, 0.12)',
+    borderColor: 'rgba(0, 135, 81, 0.3)',
+  },
+  nfcValidatedBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#00E676',
+    letterSpacing: 0.2,
+  },
+  nfcValidatedBtnTextLight: {
+    color: '#008751',
+  },
+  nfcDisabledBtn: {
+    backgroundColor: 'rgba(242, 239, 230, 0.06)',
+    borderColor: 'rgba(242, 239, 230, 0.14)',
+    opacity: 0.72,
+    ...Platform.select({
+      web: {
+        cursor: 'default',
+        boxShadow: 'none',
+      },
+      default: {
+        elevation: 0,
+        shadowOpacity: 0,
+      },
+    }),
+  },
+  nfcDisabledBtnLight: {
+    backgroundColor: 'rgba(15, 23, 42, 0.05)',
+    borderColor: 'rgba(15, 23, 42, 0.12)',
+  },
+  nfcDisabledBtnText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+    letterSpacing: 0.2,
+  },
+  nfcDisabledBtnTextLight: {
+    color: '#4B5563',
   },
   memberAvatarBox: {
     width: 44,

@@ -125,6 +125,8 @@ function SettingsScreen({
           isSmallScreen && styles.scrollContentSmall,
         ]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        removeClippedSubviews={Platform.OS === 'android'}
         onScroll={onScroll}
         scrollEventThrottle={16}
         bounces

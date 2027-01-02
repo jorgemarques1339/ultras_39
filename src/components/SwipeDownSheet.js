@@ -99,6 +99,7 @@ function SwipeDownSheet({
       renderToHardwareTextureAndroid
       style={[
         style,
+        styles.responsiveMaxWidth,
         {
           opacity: enterOpacity,
           transform: [
@@ -120,6 +121,11 @@ function SwipeDownSheet({
 }
 
 const styles = StyleSheet.create({
+  responsiveMaxWidth: {
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+  },
   dragArea: {
     width: '100%',
     alignItems: 'center',

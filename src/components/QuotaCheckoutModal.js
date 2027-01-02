@@ -28,6 +28,7 @@ import {
   Receipt,
 } from 'lucide-react-native';
 import confetti from 'canvas-confetti';
+import ProgressButton from './ProgressButton';
 import { COLORS, DARK_ICON_BOX, LIGHT_ICON_BOX } from '../theme/colors';
 
 const IBAN_CLUBE = 'PT50 0018 0003 4730 0587 0202 9';
@@ -195,6 +196,9 @@ function QuotaCheckoutModal({
                   onPress={() => setStep('select')}
                   style={[styles.backBtn, !isDark && styles.closeBtnLight]}
                   activeOpacity={0.7}
+                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Voltar à seleção de pagamento"
                 >
                   <ArrowLeft size={15} color={isDark ? COLORS.primaryLight : '#00874E'} />
                 </TouchableOpacity>
@@ -227,8 +231,11 @@ function QuotaCheckoutModal({
               onPress={onClose}
               style={[styles.closeBtn, !isDark && styles.closeBtnLight]}
               activeOpacity={0.7}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              accessibilityRole="button"
+              accessibilityLabel="Fechar pagamento de quotas"
             >
-              <X size={15} color={isDark ? COLORS.textSecondary : '#5A6E63'} />
+              <X size={15} color={isDark ? COLORS.textSecondary : '#475569'} />
             </TouchableOpacity>
           </View>
 
@@ -440,19 +447,16 @@ function QuotaCheckoutModal({
                   </Text>
                 </View>
 
-                <TouchableOpacity onPress={handleConfirmQuota} activeOpacity={0.86}>
-                  <LinearGradient
-                    colors={['#00B368', '#00874E']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={styles.primaryBtn}
-                  >
-                    <CheckCircle2 size={16} color="#FFFFFF" />
-                    <Text style={styles.primaryBtnText}>
-                      Confirmar Transferência Efetuada
-                    </Text>
-                  </LinearGradient>
-                </TouchableOpacity>
+                <ProgressButton
+                  label="Confirmar Transferência Efetuada"
+                  loadingLabel="A registar..."
+                  doneLabel="Transferência Registada!"
+                  onPress={handleConfirmQuota}
+                  colors={['#00B368', '#00874E']}
+                  icon={<CheckCircle2 size={16} color="#FFFFFF" />}
+                  contentStyle={styles.primaryBtn}
+                  textStyle={styles.primaryBtnText}
+                />
               </>
             )}
 
@@ -529,19 +533,16 @@ function QuotaCheckoutModal({
                   </Text>
                 </View>
 
-                <TouchableOpacity onPress={handleConfirmQuota} activeOpacity={0.86}>
-                  <LinearGradient
-                    colors={['#00B368', '#00874E']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={styles.primaryBtn}
-                  >
-                    <CheckCircle2 size={16} color="#FFFFFF" />
-                    <Text style={styles.primaryBtnText}>
-                      Registar Pagamento na Sede
-                    </Text>
-                  </LinearGradient>
-                </TouchableOpacity>
+                <ProgressButton
+                  label="Registar Pagamento na Sede"
+                  loadingLabel="A registar..."
+                  doneLabel="Pagamento Registado!"
+                  onPress={handleConfirmQuota}
+                  colors={['#00B368', '#00874E']}
+                  icon={<CheckCircle2 size={16} color="#FFFFFF" />}
+                  contentStyle={styles.primaryBtn}
+                  textStyle={styles.primaryBtnText}
+                />
               </>
             )}
 
