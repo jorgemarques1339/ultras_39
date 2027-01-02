@@ -51,6 +51,7 @@ import TicketsSuspendedModal from '../components/TicketsSuspendedModal';
 import HomeTicketModal from '../components/HomeTicketModal';
 import BecomeMemberModal from '../components/BecomeMemberModal';
 import NfcCheckInModal from '../components/NfcCheckInModal';
+import ConquistasModal from '../components/ConquistasModal';
 import HomeFeedSections from '../components/HomeFeedSections';
 import LiquidGlassSurface from '../components/LiquidGlassSurface';
 import StaggerItem from '../components/StaggerItem';
@@ -84,6 +85,7 @@ function HomeScreen({
   const isMatchdayActive = false;
   const [jogosModalVisible, setJogosModalVisible] = useState(false);
   const [nfcModalVisible, setNfcModalVisible] = useState(false);
+  const [conquistasModalVisible, setConquistasModalVisible] = useState(false);
   const [statsModalMatch, setStatsModalMatch] = useState(null);
   const [deslocacaoModalVisible, setDeslocacaoModalVisible] = useState(false);
   const [ticketsNoticeVisible, setTicketsNoticeVisible] = useState(false);
@@ -514,6 +516,7 @@ function HomeScreen({
             isDark={isDark}
             isLoggedIn={isLoggedIn}
             onOpenNfcCheckIn={() => setNfcModalVisible(true)}
+            onOpenAchievements={() => setConquistasModalVisible(true)}
             onOpenProfile={onOpenProfile}
             onPayQuota={onPayQuota}
           />
@@ -604,6 +607,14 @@ function HomeScreen({
         <JogosModal
           visible={jogosModalVisible}
           onClose={() => setJogosModalVisible(false)}
+          isDark={isDark}
+        />
+      )}
+
+      {conquistasModalVisible && (
+        <ConquistasModal
+          visible={conquistasModalVisible}
+          onClose={() => setConquistasModalVisible(false)}
           isDark={isDark}
         />
       )}

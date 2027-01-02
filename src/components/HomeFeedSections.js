@@ -24,7 +24,7 @@ import { COLORS, RETRO_FONTS } from '../theme/colors';
 
 // Feature flags: ativar quando as funções forem aprovadas/concluídas
 const ACHIEVEMENTS_ENABLED = false;
-const NFC_CHECKIN_ENABLED = false;
+const NFC_CHECKIN_ENABLED = true;
 
 function getGreetingMeta() {
   const hour = new Date().getHours();
@@ -83,6 +83,7 @@ function HomeFeedSections({
   isDark = true,
   isLoggedIn = false,
   onOpenNfcCheckIn,
+  onOpenAchievements,
   onOpenProfile,
   onPayQuota,
 }) {
@@ -113,7 +114,8 @@ function HomeFeedSections({
         isDark={isDark}
         variant="card"
         borderRadius={isCompact ? 18 : 20}
-        tintColor={isDark ? '#0B110D' : undefined}
+        tintColor={isDark ? '#0B110D' : '#FFFFFF'}
+        hideTopHighlight
         style={[
           styles.card,
           isCompact && styles.cardCompact,
@@ -267,176 +269,144 @@ function HomeFeedSections({
           </View>
           <View style={[styles.metricDivider, !isDark && styles.metricDividerLight]} />
           <View style={styles.metricItem}>
-            <Text style={[styles.metricValue, !isDark && styles.textDark]} numberOfLines={1}>
-              #{memberNumber}
+            <Text
+              style={[styles.metricValue, { color: quotaMeta.color }]}
+              numberOfLines={1}
+            >
+              {quotaMeta.label}
             </Text>
             <Text style={[styles.metricLabel, !isDark && styles.textMutedLight]}>
-              Sócio
+              Quota
             </Text>
           </View>
         </View>
 
         {onOpenNfcCheckIn && (
-          NFC_CHECKIN_ENABLED ? (
+          <View style={styles.cardActionRow}>
+            {NFC_CHECKIN_ENABLED ? (
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => {
+                  triggerHaptic('light');
+                  if (checkedInToday && onOpenProfile) {
+                    onOpenProfile();
+                    return;
+                  }
+                  onOpenNfcCheckIn();
+                }}
+                hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+                style={[
+                  styles.nfcCheckInBtn,
+                  styles.cardActionBtn,
+                  checkedInToday
+                    ? isDark
+                      ? styles.nfcValidatedBtnDark
+                      : styles.nfcValidatedBtnLight
+                    : !isDark && styles.nfcCheckInBtnLight,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  checkedInToday ? 'Presença validada hoje' : 'Faça Check-In via NFC'
+                }
+              >
+                {checkedInToday ? (
+                  <>
+                    <CheckCircle2
+                      size={14}
+                      color={isDark ? '#00E676' : '#008751'}
+                      strokeWidth={2.4}
+                    />
+                    <Text
+                      style={[
+                        styles.nfcValidatedBtnText,
+                        !isDark && styles.nfcValidatedBtnTextLight,
+                      ]}
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={1.12}
+                    >
+                      Presença Validada
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <Nfc
+                      size={14}
+                      color="#FFFFFF"
+                      strokeWidth={2.3}
+                    />
+                    <Text
+                      style={styles.nfcCheckInBtnText}
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={1.12}
+                    >
+                      Check-In NFC
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            ) : (
+              <View
+                style={[
+                  styles.nfcCheckInBtn,
+                  styles.cardActionBtn,
+                  styles.nfcDisabledBtn,
+                  !isDark && styles.nfcDisabledBtnLight,
+                ]}
+                accessibilityState={{ disabled: true }}
+                accessibilityLabel="Check-In NFC em breve"
+              >
+                <Lock
+                  size={13}
+                  color={isDark ? COLORS.textSecondary : '#4B5563'}
+                  strokeWidth={2.2}
+                />
+                <Text
+                  style={[
+                    styles.nfcDisabledBtnText,
+                    !isDark && styles.nfcDisabledBtnTextLight,
+                  ]}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.12}
+                >
+                  Check-In NFC
+                </Text>
+              </View>
+            )}
+
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => {
                 triggerHaptic('light');
-                if (checkedInToday && onOpenProfile) {
-                  onOpenProfile();
-                  return;
-                }
-                onOpenNfcCheckIn();
+                if (onOpenAchievements) onOpenAchievements();
               }}
               hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
               style={[
                 styles.nfcCheckInBtn,
-                checkedInToday
-                  ? isDark
-                    ? styles.nfcValidatedBtnDark
-                    : styles.nfcValidatedBtnLight
-                  : !isDark && styles.nfcCheckInBtnLight,
+                styles.cardActionBtn,
+                styles.achievementsActiveBtn,
+                !isDark && styles.achievementsActiveBtnLight,
               ]}
               accessibilityRole="button"
-              accessibilityLabel={
-                checkedInToday ? 'Presença validada hoje' : 'Faça Check-In via NFC'
-              }
-            >
-              {checkedInToday ? (
-                <>
-                  <CheckCircle2
-                    size={14}
-                    color={isDark ? '#00E676' : '#008751'}
-                    strokeWidth={2.4}
-                  />
-                  <Text
-                    style={[
-                      styles.nfcValidatedBtnText,
-                      !isDark && styles.nfcValidatedBtnTextLight,
-                    ]}
-                    maxFontSizeMultiplier={1.12}
-                  >
-                    Presença Validada
-                  </Text>
-                </>
-              ) : (
-                <>
-                  <Nfc
-                    size={14}
-                    color="#031008"
-                    strokeWidth={2.4}
-                  />
-                  <Text
-                    style={styles.nfcCheckInBtnText}
-                    maxFontSizeMultiplier={1.12}
-                  >
-                    Faça Check-In via NFC
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-          ) : (
-            <View
-              style={[
-                styles.nfcCheckInBtn,
-                styles.nfcDisabledBtn,
-                !isDark && styles.nfcDisabledBtnLight,
-              ]}
-              accessibilityState={{ disabled: true }}
-              accessibilityLabel="Check-In NFC em breve"
-            >
-              <Lock
-                size={13}
-                color={isDark ? COLORS.textSecondary : '#4B5563'}
-                strokeWidth={2.2}
-              />
-              <Text
-                style={[
-                  styles.nfcDisabledBtnText,
-                  !isDark && styles.nfcDisabledBtnTextLight,
-                ]}
-                maxFontSizeMultiplier={1.12}
-              >
-                Check-In NFC · Em breve
-              </Text>
-            </View>
-          )
-        )}
-      </LiquidGlassSurface>
-      </StaggerItem>
-
-      {/* Conquistas / Crachás do Adepto (ideia criada · inativo até aprovação interna) */}
-      <StaggerItem index={4} step={55}>
-      <LiquidGlassSurface
-        isDark={isDark}
-        variant="card"
-        borderRadius={isCompact ? 18 : 20}
-        style={[
-          styles.card,
-          styles.lockedCard,
-          isCompact && styles.cardCompact,
-        ]}
-        pointerEvents={ACHIEVEMENTS_ENABLED ? 'auto' : 'none'}
-      >
-        <View style={styles.achievementsHeader}>
-          <View style={styles.achievementsLeft}>
-            <View
-              style={[
-                styles.achievementsIconBox,
-                isCompact && styles.memberIconBoxCompact,
-                !isDark && styles.achievementsIconBoxLight,
-              ]}
+              accessibilityLabel="Abrir Conquistas (em breve)"
             >
               <Award
-                size={isCompact ? 18 : 20}
-                color={isDark ? COLORS.gold : '#9A7209'}
-                strokeWidth={2.1}
+                size={14}
+                color={isDark ? '#34D399' : '#008751'}
+                strokeWidth={2.3}
               />
-            </View>
-            <View style={styles.memberInfo}>
               <Text
                 style={[
-                  styles.achievementsTitle,
-                  isCompact && styles.memberNameCompact,
-                  !isDark && styles.textDark,
+                  styles.achievementsActiveBtnText,
+                  !isDark && styles.achievementsActiveBtnTextLight,
                 ]}
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.12}
               >
-                Conquistas & Crachás
+                Conquistas
               </Text>
-              <Text
-                style={[styles.memberMeta, !isDark && styles.textMutedLight]}
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.12}
-              >
-                Presenças, deslocações e lealdade G39
-              </Text>
-            </View>
+            </TouchableOpacity>
           </View>
-
-          <View
-            style={[
-              styles.comingSoonBadge,
-              !isDark && styles.comingSoonBadgeLight,
-            ]}
-          >
-            <Lock
-              size={10}
-              color={isDark ? COLORS.textSecondary : '#4A5D53'}
-              strokeWidth={2.3}
-            />
-            <Text
-              style={[
-                styles.comingSoonText,
-                !isDark && styles.comingSoonTextLight,
-              ]}
-              allowFontScaling={false}
-            >
-              EM BREVE
-            </Text>
-          </View>
-        </View>
+        )}
       </LiquidGlassSurface>
       </StaggerItem>
     </View>
@@ -445,12 +415,40 @@ function HomeFeedSections({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 12,
+    marginTop: 20,
     gap: 12,
   },
   containerCompact: {
-    marginTop: 8,
+    marginTop: 14,
     gap: 10,
+  },
+  cardActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 18,
+  },
+  cardActionBtn: {
+    flex: 1,
+    marginTop: 0,
+  },
+  achievementsActiveBtn: {
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+  },
+  achievementsActiveBtnLight: {
+    backgroundColor: '#F1F5F9',
+    borderColor: 'rgba(15, 23, 42, 0.12)',
+  },
+  achievementsActiveBtnText: {
+    color: '#F2EFE6',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.2,
+  },
+  achievementsActiveBtnTextLight: {
+    color: '#0F172A',
   },
   cardWatermarkWrap: {
     ...StyleSheet.absoluteFillObject,
@@ -685,9 +683,9 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     paddingHorizontal: 20,
     borderRadius: 999,
-    backgroundColor: '#10B981',
+    backgroundColor: '#008751',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderColor: 'rgba(110, 231, 183, 0.22)',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -707,13 +705,13 @@ const styles = StyleSheet.create({
     }),
   },
   nfcCheckInBtnLight: {
-    backgroundColor: '#10B981',
-    borderColor: 'rgba(0, 135, 81, 0.2)',
+    backgroundColor: '#008751',
+    borderColor: '#008751',
   },
   nfcCheckInBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#031008',
+    color: '#FFFFFF',
     letterSpacing: 0.2,
   },
   textDark: {

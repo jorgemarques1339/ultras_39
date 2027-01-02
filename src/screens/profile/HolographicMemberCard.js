@@ -71,49 +71,18 @@ export const HolographicMemberCard = memo(function HolographicMemberCard({
           pointerEvents="none"
         />
 
-        {/* Marca de água do emblema Grupo 39 */}
-        <Image
-          source={require('../../../assets/logo_39.png')}
-          style={visaStyles.watermarkLogo}
-          resizeMode="contain"
-          pointerEvents="none"
-        />
+        {/* Marca de água centrada do emblema Grupo 39 */}
+        <View style={visaStyles.watermarkWrap} pointerEvents="none">
+          <Image
+            source={require('../../../assets/logo_39.png')}
+            style={visaStyles.watermarkLogo}
+            resizeMode="contain"
+          />
+        </View>
 
-        {/* Linha 1: Marca Grupo 39 à esquerda + Foto / Editar à direita */}
+        {/* Linha 1: Foto em destaque + Número de Sócio · botão Editar à direita */}
         <View style={visaStyles.topRow}>
-          <View style={visaStyles.brandRow}>
-            <Image
-              source={require('../../../assets/logo_39.png')}
-              style={visaStyles.brandEmblem}
-              resizeMode="contain"
-            />
-            <View>
-              <Text style={visaStyles.brandTitle} maxFontSizeMultiplier={1.1}>
-                GRUPO 39
-              </Text>
-              <Text style={visaStyles.brandSub} maxFontSizeMultiplier={1.1}>
-                SÓCIO OFICIAL
-              </Text>
-            </View>
-          </View>
-
-          <View style={visaStyles.rightHeader}>
-            {onEditProfile && (
-              <TouchableOpacity
-                style={visaStyles.editBtn}
-                onPress={onEditProfile}
-                activeOpacity={0.8}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                accessibilityRole="button"
-                accessibilityLabel="Editar perfil"
-              >
-                <Edit3 size={11} color="#E2EFE8" />
-                <Text style={visaStyles.editBtnText} maxFontSizeMultiplier={1.1}>
-                  Editar
-                </Text>
-              </TouchableOpacity>
-            )}
-
+          <View style={visaStyles.leftIdentity}>
             <View style={visaStyles.avatarFrame}>
               {user?.avatar && !avatarError ? (
                 <Image
@@ -129,27 +98,43 @@ export const HolographicMemberCard = memo(function HolographicMemberCard({
                 />
               )}
             </View>
+            <View style={visaStyles.numberBesideCol}>
+              <Text style={visaStyles.metaLabel} maxFontSizeMultiplier={1.1}>
+                NÚMERO DE SÓCIO
+              </Text>
+              <Text
+                style={[visaStyles.cardNumber, isCompactPhone && visaStyles.cardNumberCompact]}
+                numberOfLines={1}
+              >
+                {user?.memberNumber || '039'}
+              </Text>
+            </View>
           </View>
+
+          {onEditProfile && (
+            <TouchableOpacity
+              style={visaStyles.editBtn}
+              onPress={onEditProfile}
+              activeOpacity={0.8}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityRole="button"
+              accessibilityLabel="Editar perfil"
+            >
+              <Edit3 size={10} color="#E2EFE8" />
+              <Text style={visaStyles.editBtnText} maxFontSizeMultiplier={1.1}>
+                Editar
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
 
-        {/* Linha 2: Chip EMV metálico + ícone contactless + estado da quota */}
+        {/* Linha 2: Contactless + estado da quota */}
         <View style={visaStyles.chipRow}>
-          <View style={visaStyles.chipGroup}>
-            <LinearGradient
-              colors={['#E7C97B', '#C99E44', '#A67C2B']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={visaStyles.emvChip}
-            >
-              <View style={visaStyles.chipLineH} />
-              <View style={visaStyles.chipLineV} />
-            </LinearGradient>
-            <Wifi
-              size={18}
-              color="rgba(226, 239, 232, 0.72)"
-              style={visaStyles.contactlessIcon}
-            />
-          </View>
+          <Wifi
+            size={18}
+            color="rgba(226, 239, 232, 0.72)"
+            style={visaStyles.contactlessIcon}
+          />
 
           {isQuotaPending ? (
             <TouchableOpacity
@@ -178,13 +163,6 @@ export const HolographicMemberCard = memo(function HolographicMemberCard({
               <Text style={visaStyles.paidText}>EM DIA</Text>
             </View>
           )}
-        </View>
-
-        {/* Linha 3: Número de Sócio */}
-        <View style={visaStyles.numberRow}>
-          <Text style={[visaStyles.cardNumber, isCompactPhone && visaStyles.cardNumberCompact]} numberOfLines={1}>
-            Número de Sócio: {user?.memberNumber || '039'}
-          </Text>
         </View>
 
         {/* Linha 4: Titular · Época · Validade */}
@@ -259,35 +237,54 @@ const visaStyles = StyleSheet.create({
   },
   inner: {
     paddingHorizontal: 22,
-    paddingVertical: 24,
-    minHeight: 248,
+    paddingTop: 22,
+    paddingBottom: 20,
+    minHeight: 222,
     justifyContent: 'space-between',
     position: 'relative',
     overflow: 'hidden',
   },
   innerCompact: {
     paddingHorizontal: 18,
-    paddingVertical: 20,
-    minHeight: 230,
+    paddingTop: 18,
+    paddingBottom: 16,
+    minHeight: 206,
+  },
+  watermarkWrap: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   watermarkLogo: {
-    position: 'absolute',
-    right: -32,
-    bottom: -36,
-    width: 170,
-    height: 170,
-    opacity: 0.09,
+    width: '38%',
+    height: '50%',
+    opacity: 0.32,
   },
   topRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 10,
+  },
+  leftIdentity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    flex: 1,
+    minWidth: 0,
+  },
+  numberBesideCol: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
+    gap: 11,
+  },
+  brandTextCol: {
+    alignItems: 'flex-start',
+    gap: 4,
   },
   brandEmblem: {
     width: 30,
@@ -328,29 +325,44 @@ const visaStyles = StyleSheet.create({
     fontWeight: '700',
   },
   avatarFrame: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
+    width: 82,
+    height: 82,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.55)',
+    borderWidth: 2,
+    borderColor: 'rgba(110, 231, 183, 0.72)',
+    ...Platform.select({
+      web: {
+        boxShadow: '0 6px 16px rgba(0, 0, 0, 0.32)',
+      },
+      ios: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 5,
+      },
+    }),
   },
   avatarImg: {
     width: '100%',
     height: '100%',
   },
   avatarFallback: {
-    width: 28,
-    height: 28,
+    width: 54,
+    height: 54,
   },
   chipRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 14,
+    marginTop: 4,
+    marginBottom: 4,
   },
   chipGroup: {
     flexDirection: 'row',
@@ -432,9 +444,10 @@ const visaStyles = StyleSheet.create({
   },
   cardNumber: {
     color: '#F2EFE6',
-    fontSize: 16.5,
+    fontSize: 21,
     fontWeight: '700',
-    letterSpacing: 0.6,
+    letterSpacing: 0.8,
+    textAlign: 'center',
     fontVariant: ['tabular-nums'],
     fontFamily: Platform.select({
       ios: 'Menlo',
@@ -473,16 +486,16 @@ const visaStyles = StyleSheet.create({
   },
   holderName: {
     color: '#FFFFFF',
-    fontSize: 13.5,
+    fontSize: 14.5,
     fontWeight: '800',
     letterSpacing: 0.8,
   },
   holderNameCompact: {
-    fontSize: 12,
+    fontSize: 13,
   },
   metaVal: {
     color: '#F2EFE6',
-    fontSize: 12.5,
+    fontSize: 13.5,
     fontWeight: '700',
     letterSpacing: 0.5,
     fontVariant: ['tabular-nums'],

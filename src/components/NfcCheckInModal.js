@@ -262,14 +262,15 @@ function NfcCheckInModal({ visible, onClose, onCheckInSuccess, user, isDark = tr
 
                 {/* Botão de Ação / Aproximação */}
                 <TouchableOpacity
-                  style={[styles.scanActionBtn, scanState === 'scanning' && styles.scanActionBtnActive]}
-                  onPress={startNfcScan}
-                  disabled={scanState === 'scanning'}
+                  style={styles.scanActionBtn}
+                  onPress={() => {}}
                   activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clique para ativar o NFC"
                 >
                   <Nfc size={18} color="#FFF" />
                   <Text style={styles.scanActionBtnText}>
-                    {scanState === 'scanning' ? 'A detetar sinal NFC...' : 'Aproximar Leitor NFC dos Arcos'}
+                    Clique para ativar o NFC
                   </Text>
                 </TouchableOpacity>
               </>

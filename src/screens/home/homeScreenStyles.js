@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: -12,
-    marginBottom: 10,
+    marginBottom: 28,
   },
   publicShortcutsRow: {
     flexDirection: 'row',
