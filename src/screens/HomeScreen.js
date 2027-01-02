@@ -62,6 +62,7 @@ function HomeScreen({
   onOpenChants,
   onOpenWalletPass,
   onOpenProfile,
+  onRecordPresence,
   isDark = true,
   isActive = true,
   isLoggedIn = false,
@@ -452,7 +453,6 @@ function HomeScreen({
             user={user}
             isDark={isDark}
             isLoggedIn={isLoggedIn}
-            onOpenTabela={() => setTabelaModalVisible(true)}
             onOpenNfcCheckIn={() => setNfcModalVisible(true)}
             onOpenProfile={onOpenProfile}
           />
@@ -551,6 +551,17 @@ function HomeScreen({
         <NfcCheckInModal
           visible={nfcModalVisible}
           onClose={() => setNfcModalVisible(false)}
+          onCheckInSuccess={() => {
+            if (onRecordPresence) {
+              const now = new Date();
+              onRecordPresence({
+                id: `pres-${now.getTime()}`,
+                title: 'Check-In NFC · Bancada Poente',
+                venue: 'Estádio do Rio Ave FC',
+                date: now.toISOString(),
+              });
+            }
+          }}
           user={user}
           isDark={isDark}
         />

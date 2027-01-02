@@ -379,6 +379,10 @@ function MainApp() {
               onOpenAuth={openAuthModal}
               onOpenWalletPass={handleOpenWalletPass}
               onOpenProfile={() => handleSelectTab('profile')}
+              onRecordPresence={(record) => {
+                const existing = Array.isArray(user?.presences) ? user.presences : [];
+                updateUser({ presences: [record, ...existing] });
+              }}
               onScroll={handleContentScroll}
             />
           </AnimatedTabPane>

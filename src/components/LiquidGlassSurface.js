@@ -73,19 +73,19 @@ const VARIANT_CONFIG = {
     intensity: 44,
     rimInset: 0,
     glassStyle: 'regular',
-    darkBg: 'rgba(9, 13, 11, 0.76)',
-    darkBorder: 'rgba(242, 239, 230, 0.1)',
+    darkBg: 'rgba(6, 9, 7, 0.9)',
+    darkBorder: 'rgba(242, 239, 230, 0.08)',
     darkGradient: [
-      'rgba(242, 239, 230, 0.08)',
-      'rgba(9, 13, 11, 0.14)',
-      'rgba(0, 93, 53, 0.05)',
+      'rgba(6, 9, 7, 0.2)',
+      'rgba(6, 9, 7, 0.08)',
+      'rgba(0, 93, 53, 0.03)',
     ],
-    lightBg: 'rgba(255, 255, 255, 0.8)',
+    lightBg: 'rgba(255, 255, 255, 0.92)',
     lightBorder: 'rgba(15, 31, 22, 0.08)',
     lightGradient: [
       'rgba(255, 255, 255, 0.92)',
-      'rgba(255, 255, 255, 0.55)',
-      'rgba(0, 135, 81, 0.03)',
+      'rgba(255, 255, 255, 0.65)',
+      'rgba(0, 135, 81, 0.02)',
     ],
   },
   menu: {
@@ -136,20 +136,20 @@ const VARIANT_CONFIG = {
     intensity: 42,
     rimInset: 18,
     glassStyle: 'regular',
-    tint: 'rgba(239, 68, 68, 0.24)',
-    darkBg: 'rgba(24, 12, 12, 0.82)',
-    darkBorder: 'rgba(255, 82, 82, 0.5)',
+    tint: 'rgba(185, 28, 28, 0.42)',
+    darkBg: 'rgba(32, 12, 13, 0.92)',
+    darkBorder: 'rgba(255, 82, 82, 0.58)',
     darkGradient: [
-      'rgba(255, 82, 82, 0.18)',
-      'rgba(24, 12, 12, 0.28)',
-      'rgba(255, 82, 82, 0.08)',
+      'rgba(220, 38, 38, 0.28)',
+      'rgba(34, 12, 13, 0.55)',
+      'rgba(185, 28, 28, 0.18)',
     ],
-    lightBg: 'rgba(255, 248, 248, 0.88)',
-    lightBorder: 'rgba(220, 38, 38, 0.38)',
+    lightBg: 'rgba(254, 236, 236, 0.93)',
+    lightBorder: 'rgba(220, 38, 38, 0.46)',
     lightGradient: [
-      'rgba(255, 255, 255, 0.92)',
-      'rgba(254, 242, 242, 0.6)',
-      'rgba(239, 68, 68, 0.1)',
+      'rgba(255, 245, 245, 0.94)',
+      'rgba(254, 218, 218, 0.74)',
+      'rgba(239, 68, 68, 0.14)',
     ],
   },
   button: {
@@ -228,9 +228,12 @@ function LiquidGlassSurface({
             borderWidth: variant === 'bar' ? 0 : 1,
             backdropFilter: `blur(${cfg.blur}px) saturate(200%) brightness(${isDark ? 1.06 : 1.03})`,
             WebkitBackdropFilter: `blur(${cfg.blur}px) saturate(200%) brightness(${isDark ? 1.06 : 1.03})`,
-            boxShadow: isDark
-              ? 'inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.25)'
-              : 'inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(15, 31, 22, 0.06)',
+            boxShadow:
+              variant === 'bar'
+                ? 'none'
+                : isDark
+                  ? 'inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.25)'
+                  : 'inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(15, 31, 22, 0.06)',
           },
           style,
         ]}

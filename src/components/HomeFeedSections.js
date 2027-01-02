@@ -1,31 +1,24 @@
-import React, { useEffect, useState, useMemo, memo } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 import {
   View,
   Text,
+  Image,
   TouchableOpacity,
   StyleSheet,
   Platform,
   useWindowDimensions,
-  Image,
 } from 'react-native';
 import {
-  ChevronRight,
   Nfc,
-  ShieldCheck,
-  Trophy,
+  Award,
+  Lock,
 } from 'lucide-react-native';
-import ClubBadge from './ClubBadge';
 import LiquidGlassSurface from './LiquidGlassSurface';
-import { fetchLigaStandings } from '../services/matchesService';
 import { triggerHaptic } from '../utils/haptics';
-import { COLORS, RETRO_FONTS } from '../theme/colors';
+import { COLORS } from '../theme/colors';
 
-const FALLBACK_PREVIEW_STANDINGS = [
-  { pos: 1, team: 'FC Porto', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/437.png', j: 11, dg: '+22', pts: 33 },
-  { pos: 2, team: 'SL Benfica', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/1929.png', j: 11, dg: '+20', pts: 28 },
-  { pos: 3, team: 'Sporting CP', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/2250.png', j: 11, dg: '+13', pts: 24 },
-  { pos: 17, team: 'Rio Ave FC', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/3822.png', j: 11, dg: '-15', pts: 7, isRioAve: true },
-];
+// Feature flag: ativar quando as Conquistas / Crachás do Adepto forem aprovadas internamente
+const ACHIEVEMENTS_ENABLED = false;
 
 function getQuotaBadgeMeta(user, isDark) {
   const status = String(user?.quotaStatus || '').toLowerCase();
@@ -57,303 +50,208 @@ function HomeFeedSections({
   user,
   isDark = true,
   isLoggedIn = false,
-  onOpenTabela,
   onOpenNfcCheckIn,
   onOpenProfile,
 }) {
   const { width } = useWindowDimensions();
   const isCompact = width < 375;
-
-  const [standings, setStandings] = useState(FALLBACK_PREVIEW_STANDINGS);
+  const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
-    let mounted = true;
-    fetchLigaStandings(false)
-      .then((data) => {
-        if (!mounted || !Array.isArray(data) || data.length === 0) return;
-        setStandings((prev) => {
-          if (
-            prev.length === data.length &&
-            prev[0]?.team === data[0]?.team &&
-            prev[0]?.pts === data[0]?.pts
-          ) {
-            return prev;
-          }
-          return data;
-        });
-      })
-      .catch(() => {});
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const previewRows = useMemo(() => {
-    const top2 = standings.slice(0, 2);
-    const rioAve = standings.find(
-      (r) =>
-        r.isRioAve ||
-        String(r.team || '').toLowerCase().includes('rio ave')
-    );
-    const hasRioInTop2 = rioAve && top2.some((r) => r.pos === rioAve.pos);
-    return {
-      rows: hasRioInTop2 || !rioAve ? top2 : [...top2, rioAve],
-      hasSeparator: Boolean(rioAve && !hasRioInTop2 && rioAve.pos > 3),
-    };
-  }, [standings]);
+    setAvatarError(false);
+  }, [user?.avatar]);
 
   const quotaMeta = getQuotaBadgeMeta(user, isDark);
-  const memberName =
-    (user?.name || 'Sócio Grupo 39').split(' ')[0];
+  const memberName = (user?.name || 'Sócio Grupo 39').split(' ')[0];
   const memberNumber = user?.memberNumber || user?.socioNumber || '—';
+
+  if (!isLoggedIn) return null;
 
   return (
     <View style={[styles.container, isCompact && styles.containerCompact]}>
-      {/* 1. Estado do Sócio (visível apenas com login) */}
-      {isLoggedIn && (
-        <LiquidGlassSurface
-          isDark={isDark}
-          variant="card"
-          borderRadius={isCompact ? 18 : 20}
-          style={[
-            styles.card,
-            isCompact && styles.cardCompact,
-          ]}
+      {/* Estado do Sócio */}
+      <LiquidGlassSurface
+        isDark={isDark}
+        variant="card"
+        borderRadius={isCompact ? 18 : 20}
+        style={[
+          styles.card,
+          isCompact && styles.cardCompact,
+        ]}
+      >
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => {
+            triggerHaptic('light');
+            onOpenProfile && onOpenProfile();
+          }}
+          style={styles.memberTopRow}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir Perfil do Sócio"
         >
+          <View
+            style={[
+              styles.memberAvatarBox,
+              isCompact && styles.memberAvatarBoxCompact,
+              !isDark && styles.memberAvatarBoxLight,
+            ]}
+          >
+            {user?.avatar && !avatarError ? (
+              <Image
+                source={{ uri: user.avatar }}
+                style={styles.memberAvatarImg}
+                onError={() => setAvatarError(true)}
+                resizeMode="cover"
+              />
+            ) : (
+              <Image
+                source={require('../../assets/logo_39.png')}
+                style={styles.memberAvatarFallback}
+                resizeMode="contain"
+              />
+            )}
+          </View>
+          <View style={styles.memberInfo}>
+            <Text
+              style={[
+                styles.memberName,
+                isCompact && styles.memberNameCompact,
+                !isDark && styles.textDark,
+              ]}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.12}
+            >
+              Olá, {memberName}
+            </Text>
+            <Text
+              style={[styles.memberMeta, !isDark && styles.textMutedLight]}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.12}
+            >
+              Sócio Nº {memberNumber}
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.quotaBadge,
+              isCompact && styles.quotaBadgeCompact,
+              {
+                backgroundColor: quotaMeta.bg,
+                borderColor: quotaMeta.border,
+              },
+            ]}
+          >
+            <Text
+              style={[styles.quotaBadgeText, { color: quotaMeta.color }]}
+              allowFontScaling={false}
+            >
+              {quotaMeta.label}
+            </Text>
+          </View>
+        </TouchableOpacity>
 
+        {onOpenNfcCheckIn && (
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={() => {
               triggerHaptic('light');
-              onOpenProfile && onOpenProfile();
+              onOpenNfcCheckIn();
             }}
-            style={styles.memberTopRow}
+            hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+            style={[
+              styles.nfcCheckInBtn,
+              !isDark && styles.nfcCheckInBtnLight,
+            ]}
             accessibilityRole="button"
-            accessibilityLabel="Abrir Perfil do Sócio"
+            accessibilityLabel="Faça Check-In via NFC"
           >
+            <Nfc
+              size={14}
+              color="#031008"
+              strokeWidth={2.4}
+            />
+            <Text
+              style={styles.nfcCheckInBtnText}
+              maxFontSizeMultiplier={1.12}
+            >
+              Faça Check-In via NFC
+            </Text>
+          </TouchableOpacity>
+        )}
+      </LiquidGlassSurface>
+
+      {/* Conquistas / Crachás do Adepto (ideia criada · inativo até aprovação interna) */}
+      <LiquidGlassSurface
+        isDark={isDark}
+        variant="card"
+        borderRadius={isCompact ? 18 : 20}
+        style={[
+          styles.card,
+          styles.lockedCard,
+          isCompact && styles.cardCompact,
+        ]}
+        pointerEvents={ACHIEVEMENTS_ENABLED ? 'auto' : 'none'}
+      >
+        <View style={styles.achievementsHeader}>
+          <View style={styles.achievementsLeft}>
             <View
               style={[
-                styles.memberIconBox,
+                styles.achievementsIconBox,
                 isCompact && styles.memberIconBoxCompact,
-                !isDark && styles.memberIconBoxLight,
+                !isDark && styles.achievementsIconBoxLight,
               ]}
             >
-              <ShieldCheck
+              <Award
                 size={isCompact ? 18 : 20}
-                color={isDark ? '#00E676' : '#008751'}
-                strokeWidth={2.2}
+                color={isDark ? COLORS.gold : '#9A7209'}
+                strokeWidth={2.1}
               />
             </View>
             <View style={styles.memberInfo}>
               <Text
                 style={[
-                  styles.memberName,
+                  styles.achievementsTitle,
                   isCompact && styles.memberNameCompact,
                   !isDark && styles.textDark,
                 ]}
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.12}
               >
-                Olá, {memberName}
+                Conquistas & Crachás
               </Text>
               <Text
                 style={[styles.memberMeta, !isDark && styles.textMutedLight]}
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.12}
               >
-                Sócio Nº {memberNumber}
+                Presenças, deslocações e lealdade G39
               </Text>
-            </View>
-            <View
-              style={[
-                styles.quotaBadge,
-                isCompact && styles.quotaBadgeCompact,
-                {
-                  backgroundColor: quotaMeta.bg,
-                  borderColor: quotaMeta.border,
-                },
-              ]}
-            >
-              <Text
-                style={[styles.quotaBadgeText, { color: quotaMeta.color }]}
-                allowFontScaling={false}
-              >
-                {quotaMeta.label}
-              </Text>
-            </View>
-          </TouchableOpacity>
-
-          {onOpenNfcCheckIn && (
-            <TouchableOpacity
-              activeOpacity={0.82}
-              onPress={() => {
-                triggerHaptic('light');
-                onOpenNfcCheckIn();
-              }}
-              hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-              style={[
-                styles.walletQuickBtn,
-                !isDark && styles.walletQuickBtnLight,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Abrir Check-In NFC para marcar presença"
-            >
-              <View style={styles.walletQuickLeft}>
-                <Nfc
-                  size={15}
-                  color={isDark ? '#00E676' : '#008751'}
-                  strokeWidth={2.2}
-                />
-                <Text
-                  style={[
-                    styles.walletQuickText,
-                    !isDark && styles.walletQuickTextLight,
-                  ]}
-                  maxFontSizeMultiplier={1.15}
-                >
-                  Marcar Presença via NFC
-                </Text>
-              </View>
-              <ChevronRight
-                size={15}
-                color={isDark ? '#00E676' : '#008751'}
-              />
-            </TouchableOpacity>
-          )}
-        </LiquidGlassSurface>
-      )}
-
-      {/* 2. Mini-Classificação (Top 3 + Rio Ave FC em destaque) */}
-      {onOpenTabela && (
-        <TouchableOpacity
-          activeOpacity={0.86}
-          onPress={() => {
-            triggerHaptic('light');
-            onOpenTabela();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Abrir classificação completa da Liga"
-        >
-        <LiquidGlassSurface
-          isDark={isDark}
-          variant="card"
-          borderRadius={isCompact ? 18 : 20}
-          style={[
-            styles.card,
-            isCompact && styles.cardCompact,
-          ]}
-        >
-          <View style={styles.sectionHeaderRow}>
-            <View style={styles.sectionEyebrowRow}>
-              <Trophy
-                size={12}
-                color={isDark ? COLORS.gold : '#9A7209'}
-                strokeWidth={2.3}
-              />
-              <Text
-                style={[styles.sectionEyebrow, !isDark && styles.sectionEyebrowLight]}
-                allowFontScaling={false}
-              >
-                CLASSIFICAÇÃO · LIGA
-              </Text>
-            </View>
-            <View style={styles.seeAllRow}>
-              <Text
-                style={[styles.seeAllText, !isDark && styles.seeAllTextLight]}
-                allowFontScaling={false}
-              >
-                Ver tabela
-              </Text>
-              <ChevronRight
-                size={14}
-                color={isDark ? '#00E676' : '#008751'}
-              />
             </View>
           </View>
 
-          <View style={styles.tableWrap}>
-            <View style={styles.tableHeadRow}>
-              <Text style={[styles.thPos, !isDark && styles.textMutedLight]}>#</Text>
-              <Text style={[styles.thTeam, !isDark && styles.textMutedLight]}>Equipa</Text>
-              <Text style={[styles.thNum, !isDark && styles.textMutedLight]}>J</Text>
-              <Text style={[styles.thPts, !isDark && styles.textMutedLight]}>PTS</Text>
-            </View>
-
-            {previewRows.rows.map((row, idx) => {
-              const isRio =
-                row.isRioAve ||
-                String(row.team || '').toLowerCase().includes('rio ave');
-              const showDividerBefore =
-                previewRows.hasSeparator && idx === previewRows.rows.length - 1;
-
-              return (
-                <React.Fragment key={`${row.pos}-${row.team}`}>
-                  {showDividerBefore && (
-                    <View
-                      style={[
-                        styles.tableEllipsisRow,
-                        !isDark && styles.tableEllipsisRowLight,
-                      ]}
-                    >
-                      <Text style={[styles.tableEllipsisText, !isDark && styles.textMutedLight]}>
-                        • • •
-                      </Text>
-                    </View>
-                  )}
-                  <View
-                    style={[
-                      styles.tableRow,
-                      isRio && (isDark ? styles.tableRowRio : styles.tableRowRioLight),
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.tdPos,
-                        !isDark && styles.textDark,
-                        isRio && (isDark ? styles.rioAccentText : styles.rioAccentTextLight),
-                      ]}
-                    >
-                      {row.pos}
-                    </Text>
-                    <View style={styles.tdTeamCol}>
-                      <ClubBadge
-                        name={row.team}
-                        logo={row.logo}
-                        size="xs"
-                        showContainer={false}
-                      />
-                      <Text
-                        style={[
-                          styles.tdTeamName,
-                          !isDark && styles.textDark,
-                          isRio && styles.tdTeamNameRio,
-                        ]}
-                        numberOfLines={1}
-                        maxFontSizeMultiplier={1.12}
-                      >
-                        {row.team}
-                      </Text>
-                    </View>
-                    <Text style={[styles.tdNum, !isDark && styles.textMutedLight]}>
-                      {row.j ?? '—'}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.tdPts,
-                        !isDark && styles.textDark,
-                        isRio && (isDark ? styles.rioAccentText : styles.rioAccentTextLight),
-                      ]}
-                    >
-                      {row.pts ?? '—'}
-                    </Text>
-                  </View>
-                </React.Fragment>
-              );
-            })}
+          <View
+            style={[
+              styles.comingSoonBadge,
+              !isDark && styles.comingSoonBadgeLight,
+            ]}
+          >
+            <Lock
+              size={10}
+              color={isDark ? COLORS.textSecondary : '#4A5D53'}
+              strokeWidth={2.3}
+            />
+            <Text
+              style={[
+                styles.comingSoonText,
+                !isDark && styles.comingSoonTextLight,
+              ]}
+              allowFontScaling={false}
+            >
+              EM BREVE
+            </Text>
           </View>
-        </LiquidGlassSurface>
-        </TouchableOpacity>
-      )}
+        </View>
+      </LiquidGlassSurface>
     </View>
   );
 }
@@ -390,24 +288,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 11,
   },
-  memberIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
+  memberAvatarBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: 'rgba(242, 239, 230, 0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(242, 239, 230, 0.14)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 230, 118, 0.35)',
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  memberAvatarBoxCompact: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
+  memberAvatarBoxLight: {
+    backgroundColor: 'rgba(15, 31, 22, 0.05)',
+    borderColor: 'rgba(0, 135, 81, 0.3)',
+  },
+  memberAvatarImg: {
+    width: '100%',
+    height: '100%',
+  },
+  memberAvatarFallback: {
+    width: '68%',
+    height: '68%',
   },
   memberIconBoxCompact: {
     width: 36,
     height: 36,
     borderRadius: 11,
-  },
-  memberIconBoxLight: {
-    backgroundColor: 'rgba(15, 31, 22, 0.05)',
-    borderColor: 'rgba(15, 31, 22, 0.1)',
   },
   memberInfo: {
     flex: 1,
@@ -442,72 +354,42 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.2,
   },
-  walletQuickBtn: {
-    marginTop: 12,
+  nfcCheckInBtn: {
+    alignSelf: 'center',
+    marginTop: 11,
     paddingVertical: 9,
-    paddingHorizontal: 12,
-    borderRadius: 12,
+    paddingHorizontal: 20,
+    borderRadius: 999,
+    backgroundColor: '#10B981',
     borderWidth: 1,
-    borderColor: 'rgba(242, 239, 230, 0.12)',
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: 'rgba(255, 255, 255, 0.2)',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+    gap: 7,
     ...Platform.select({
       web: {
         cursor: 'pointer',
+        boxShadow: '0 4px 12px rgba(16, 185, 129, 0.26)',
+      },
+      default: {
+        shadowColor: '#10B981',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.25,
+        shadowRadius: 6,
+        elevation: 3,
       },
     }),
   },
-  walletQuickBtnLight: {
-    backgroundColor: 'rgba(15, 31, 22, 0.035)',
-    borderColor: 'rgba(15, 31, 22, 0.1)',
+  nfcCheckInBtnLight: {
+    backgroundColor: '#10B981',
+    borderColor: 'rgba(0, 135, 81, 0.2)',
   },
-  walletQuickLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  walletQuickText: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: COLORS.chalk,
-  },
-  walletQuickTextLight: {
-    color: '#005D35',
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  sectionEyebrowRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  sectionEyebrow: {
-    fontSize: 10.5,
+  nfcCheckInBtnText: {
+    fontSize: 12,
     fontWeight: '700',
-    letterSpacing: 1.0,
-    color: 'rgba(242, 239, 230, 0.65)',
-  },
-  sectionEyebrowLight: {
-    color: '#005D35',
-  },
-  seeAllRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  seeAllText: {
-    fontSize: 11.5,
-    fontWeight: '600',
-    color: '#00E676',
-  },
-  seeAllTextLight: {
-    color: '#008751',
+    color: '#031008',
+    letterSpacing: 0.2,
   },
   textDark: {
     color: '#0F1F16',
@@ -515,112 +397,65 @@ const styles = StyleSheet.create({
   textMutedLight: {
     color: 'rgba(15, 31, 22, 0.6)',
   },
-  tableWrap: {
-    gap: 4,
+  lockedCard: {
+    opacity: 0.72,
   },
-  tableHeadRow: {
+  achievementsHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingBottom: 4,
+    justifyContent: 'space-between',
+    gap: 10,
   },
-  thPos: {
-    width: 24,
-    fontSize: 10,
-    fontWeight: '700',
-    color: COLORS.textMuted,
-  },
-  thTeam: {
+  achievementsLeft: {
     flex: 1,
-    fontSize: 10,
-    fontWeight: '700',
-    color: COLORS.textMuted,
-    textTransform: 'uppercase',
-  },
-  thNum: {
-    width: 24,
-    textAlign: 'center',
-    fontSize: 10,
-    fontWeight: '700',
-    color: COLORS.textMuted,
-  },
-  thPts: {
-    width: 30,
-    textAlign: 'right',
-    fontSize: 10,
-    fontWeight: '700',
-    color: COLORS.textMuted,
-  },
-  tableRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 7,
-    paddingHorizontal: 8,
-    borderRadius: 10,
-  },
-  tableRowRio: {
-    backgroundColor: 'rgba(0, 135, 81, 0.22)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 230, 118, 0.32)',
-  },
-  tableRowRioLight: {
-    backgroundColor: 'rgba(0, 135, 81, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 135, 81, 0.28)',
-  },
-  tableEllipsisRow: {
-    alignItems: 'center',
-    paddingVertical: 1,
-  },
-  tableEllipsisRowLight: {
-    opacity: 0.75,
-  },
-  tableEllipsisText: {
-    fontSize: 10,
-    color: COLORS.textMuted,
-    letterSpacing: 2,
-  },
-  tdPos: {
-    width: 24,
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: COLORS.chalk,
-  },
-  tdTeamCol: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
     minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
   },
-  tdTeamName: {
-    fontSize: 12.5,
-    fontWeight: '500',
-    color: COLORS.chalk,
-    flexShrink: 1,
+  achievementsIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: 'rgba(212, 175, 55, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.28)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  tdTeamNameRio: {
+  achievementsIconBoxLight: {
+    backgroundColor: 'rgba(212, 175, 55, 0.1)',
+    borderColor: 'rgba(154, 114, 9, 0.22)',
+  },
+  achievementsTitle: {
+    fontSize: 15,
     fontWeight: '700',
+    color: COLORS.chalk,
   },
-  tdNum: {
-    width: 24,
-    textAlign: 'center',
-    fontSize: 12,
-    fontWeight: '500',
+  comingSoonBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(242, 239, 230, 0.14)',
+    backgroundColor: 'rgba(242, 239, 230, 0.06)',
+    flexShrink: 0,
+  },
+  comingSoonBadgeLight: {
+    borderColor: 'rgba(15, 31, 22, 0.12)',
+    backgroundColor: 'rgba(15, 31, 22, 0.04)',
+  },
+  comingSoonText: {
+    fontSize: 9.5,
+    fontWeight: '700',
+    letterSpacing: 0.5,
     color: COLORS.textSecondary,
   },
-  tdPts: {
-    width: 30,
-    textAlign: 'right',
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: COLORS.chalk,
-  },
-  rioAccentText: {
-    color: '#00E676',
-  },
-  rioAccentTextLight: {
-    color: '#008751',
+  comingSoonTextLight: {
+    color: '#4A5D53',
   },
 });
 

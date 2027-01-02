@@ -10,15 +10,27 @@ import {
 } from 'react-native';
 import { X, Award, Nfc, CheckCircle2, ChevronRight } from 'lucide-react-native';
 import SwipeDownSheet from './SwipeDownSheet';
+import LiquidGlassSurface from './LiquidGlassSurface';
 import { triggerHaptic } from '../utils/haptics';
 import { RETRO_FONTS, RETRO_UI } from '../theme/colors';
+
+function formatPresenceDate(raw) {
+  if (!raw) return 'Data indisponível';
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return String(raw);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return `${dd}/${mm}/${d.getFullYear()} · ${hh}:${min}`;
+}
 
 function FidelidadeModal({
   visible,
   onClose,
   hasCheckedIn = false,
+  presences = [],
   isDark = true,
-  onOpenNfcCheckIn,
 }) {
   if (!visible) return null;
 
@@ -75,74 +87,98 @@ function FidelidadeModal({
             </View>
           </View>
 
-          {/* Corpo Glassmorphism sem dados provisórios */}
+          {/* Corpo full screen com todas as presenças registadas */}
           <ScrollView
             style={styles.scrollBody}
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
           >
-            <View style={[styles.emptyCard, !isDark && styles.emptyCardLight]}>
-              <View style={[styles.emptyIconWrap, !isDark && styles.emptyIconWrapLight]}>
-                {hasCheckedIn ? (
-                  <CheckCircle2 size={30} color={isDark ? '#10B981' : '#008751'} strokeWidth={2.1} />
-                ) : (
-                  <Nfc size={30} color={isDark ? '#10B981' : '#008751'} strokeWidth={2.1} />
-                )}
-              </View>
-
-              <View style={[styles.statusBadge, !isDark && styles.statusBadgeLight]}>
-                <Text style={[styles.statusBadgeText, !isDark && styles.statusBadgeTextLight]}>
-                  {hasCheckedIn ? 'PRESENÇA VALIDADA' : 'SEM REGISTOS DE MOMENTO'}
+            {Array.isArray(presences) && presences.length > 0 ? (
+              <View style={styles.presencesList}>
+                <Text style={[styles.listSummaryText, !isDark && styles.textMutedDark]}>
+                  {presences.length}{' '}
+                  {presences.length === 1 ? 'presença validada' : 'presenças validadas'}
                 </Text>
+
+                {presences.map((item, idx) => (
+                  <LiquidGlassSurface
+                    key={item?.id || `pres-full-${idx}`}
+                    isDark={isDark}
+                    variant="card"
+                    borderRadius={16}
+                    style={styles.presenceCard}
+                  >
+                    <View style={styles.presenceIconBox}>
+                      <CheckCircle2
+                        size={18}
+                        color={isDark ? '#00E676' : '#008751'}
+                        strokeWidth={2.3}
+                      />
+                    </View>
+                    <View style={styles.presenceTextCol}>
+                      <Text
+                        style={[styles.presenceTitle, !isDark && styles.textDark]}
+                        numberOfLines={1}
+                      >
+                        {item?.title || 'Check-In NFC · Bancada Poente'}
+                      </Text>
+                      <Text
+                        style={[styles.presenceMeta, !isDark && styles.textMutedDark]}
+                        numberOfLines={1}
+                      >
+                        {formatPresenceDate(item?.date)}
+                        {item?.venue ? ` · ${item.venue}` : ''}
+                      </Text>
+                    </View>
+                    <View style={styles.presenceBadge}>
+                      <Text style={styles.presenceBadgeText}>OK</Text>
+                    </View>
+                  </LiquidGlassSurface>
+                ))}
               </View>
+            ) : (
+              <LiquidGlassSurface
+                isDark={isDark}
+                variant="card"
+                borderRadius={20}
+                style={styles.emptyCard}
+              >
+                <View style={[styles.emptyIconWrap, !isDark && styles.emptyIconWrapLight]}>
+                  {hasCheckedIn ? (
+                    <CheckCircle2 size={30} color={isDark ? '#10B981' : '#008751'} strokeWidth={2.1} />
+                  ) : (
+                    <Nfc size={30} color={isDark ? '#10B981' : '#008751'} strokeWidth={2.1} />
+                  )}
+                </View>
 
-              <Text style={[styles.emptyTitle, !isDark && styles.textDark]}>
-                {hasCheckedIn ? 'Check-In NFC Confirmado' : 'Histórico de Bancada'}
-              </Text>
+                <View style={[styles.statusBadge, !isDark && styles.statusBadgeLight]}>
+                  <Text style={[styles.statusBadgeText, !isDark && styles.statusBadgeTextLight]}>
+                    {hasCheckedIn ? 'PRESENÇA VALIDADA' : 'SEM REGISTOS DE MOMENTO'}
+                  </Text>
+                </View>
 
-              <Text style={[styles.emptyDesc, !isDark && styles.textMutedDark]}>
-                {hasCheckedIn
-                  ? 'A tua presença via NFC nos Arcos foi registada com sucesso.'
-                  : 'Ainda não existem registos de atividade de bancada disponíveis. Assim que validares a tua presença via NFC no estádio, os teus registos oficiais vão aparecer aqui.'}
-              </Text>
+                <Text style={[styles.emptyTitle, !isDark && styles.textDark]}>
+                  {hasCheckedIn ? 'Check-In NFC Confirmado' : 'Histórico de Bancada'}
+                </Text>
 
-              {!hasCheckedIn && onOpenNfcCheckIn && (
+                <Text style={[styles.emptyDesc, !isDark && styles.textMutedDark]}>
+                  {hasCheckedIn
+                    ? 'A tua presença via NFC nos Arcos foi registada com sucesso.'
+                    : 'Ainda não existem registos de atividade de bancada disponíveis. Assim que validares a tua presença via NFC no ecrã Início, os teus registos oficiais vão aparecer aqui.'}
+                </Text>
+
                 <TouchableOpacity
                   style={styles.primaryBtn}
                   onPress={() => {
                     triggerHaptic('light');
                     onClose();
-                    onOpenNfcCheckIn();
                   }}
                   activeOpacity={0.85}
                 >
-                  <Nfc size={16} color="#05120B" strokeWidth={2.3} />
-                  <Text style={styles.primaryBtnText}>Faça Check-In via NFC</Text>
-                  <ChevronRight size={16} color="#05120B" strokeWidth={2.4} />
+                  <Text style={styles.primaryBtnText}>Voltar ao Perfil</Text>
                 </TouchableOpacity>
-              )}
-
-              <TouchableOpacity
-                style={[
-                  hasCheckedIn || !onOpenNfcCheckIn ? styles.primaryBtn : styles.secondaryBtn,
-                  !isDark && !hasCheckedIn && onOpenNfcCheckIn && styles.secondaryBtnLight,
-                ]}
-                onPress={() => {
-                  triggerHaptic('light');
-                  onClose();
-                }}
-                activeOpacity={0.85}
-              >
-                <Text
-                  style={[
-                    hasCheckedIn || !onOpenNfcCheckIn ? styles.primaryBtnText : styles.secondaryBtnText,
-                    !isDark && !hasCheckedIn && onOpenNfcCheckIn && styles.secondaryBtnTextLight,
-                  ]}
-                >
-                  Voltar ao Perfil
-                </Text>
-              </TouchableOpacity>
-            </View>
+              </LiquidGlassSurface>
+            )}
           </ScrollView>
         </SwipeDownSheet>
       </View>
@@ -293,9 +329,64 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
     padding: 18,
+    paddingBottom: 34,
+  },
+  presencesList: {
+    width: '100%',
+    gap: 10,
+  },
+  listSummaryText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: 'rgba(242, 239, 230, 0.65)',
+    marginBottom: 4,
+    paddingHorizontal: 2,
+  },
+  presenceCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    gap: 12,
+  },
+  presenceIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.28)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  presenceTextCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  presenceTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#F2EFE6',
+  },
+  presenceMeta: {
+    fontSize: 11.5,
+    fontWeight: '500',
+    color: '#B8C8BF',
+    marginTop: 2,
+  },
+  presenceBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: 'rgba(0, 230, 118, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.34)',
+  },
+  presenceBadgeText: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    color: '#00E676',
+    letterSpacing: 0.4,
   },
   emptyCard: {
     width: '100%',

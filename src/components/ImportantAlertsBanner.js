@@ -36,10 +36,10 @@ function isAlertUrgent(alert) {
 
 const ToastItem = memo(function ToastItem({
   alert,
-  index,
+  displayIndex,
+  originalIndex,
   totalVisible,
   expanded,
-  expandAnim,
   isDark,
   isCompactPhone,
   pulseAnim,
@@ -50,28 +50,127 @@ const ToastItem = memo(function ToastItem({
   const tag = String(alert?.badge || alert?.category || (urgent ? 'URGENTE' : 'ALERTA')).toUpperCase();
   const title = alert?.bannerTitle || alert?.title || 'Aviso importante do Grupo 39';
   const subtitle = alert?.summary || alert?.message || alert?.description || 'Toca para ver detalhes';
-  const isFront = index === 0;
+  const isFront = displayIndex === 0;
   const hasMore = totalVisible > 1;
 
-  // Posição e escala: empilhado quando fechado, lista vertical quando aberto
-  const collapsedTranslateY = index * 9;
-  const expandedTranslateY = index * (CARD_HEIGHT + CARD_GAP);
-  const translateY = expandAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [collapsedTranslateY, expandedTranslateY],
+  const targetY = expanded
+    ? originalIndex * (CARD_HEIGHT + CARD_GAP)
+    : displayIndex * 9;
+  const targetScale = expanded ? 1 : 1 - displayIndex * 0.048;
+
+  const posY = useRef(new Animated.Value(targetY)).current;
+  const posScale = useRef(new Animated.Value(targetScale)).current;
+  const posRotate = useRef(new Animated.Value(0)).current;
+  const prevDisplayRef = useRef(displayIndex);
+  const hasMountedRef = useRef(false);
+  const [vaultPhase, setVaultPhase] = useState(false);
+
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      prevDisplayRef.current = displayIndex;
+      posY.setValue(targetY);
+      posScale.setValue(targetScale);
+      posRotate.setValue(0);
+      return;
+    }
+
+    const wasFront = prevDisplayRef.current === 0;
+    prevDisplayRef.current = displayIndex;
+
+    // A carta que estava à frente salta em arco por cima e aterrissa atrás (sem pausa nem snap)
+    if (!expanded && totalVisible > 1 && wasFront && displayIndex === totalVisible - 1) {
+      setVaultPhase(true);
+      posY.stopAnimation();
+      posScale.stopAnimation();
+      posRotate.stopAnimation();
+
+      Animated.sequence([
+        Animated.parallel([
+          Animated.timing(posY, {
+            toValue: -26,
+            duration: 240,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+          Animated.timing(posScale, {
+            toValue: 1.04,
+            duration: 240,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+          Animated.timing(posRotate, {
+            toValue: -1,
+            duration: 240,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+        ]),
+        Animated.parallel([
+          Animated.timing(posY, {
+            toValue: targetY,
+            duration: 300,
+            easing: Easing.inOut(Easing.cubic),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+          Animated.timing(posScale, {
+            toValue: targetScale,
+            duration: 300,
+            easing: Easing.inOut(Easing.cubic),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+          Animated.timing(posRotate, {
+            toValue: 0,
+            duration: 300,
+            easing: Easing.inOut(Easing.cubic),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+        ]),
+      ]).start();
+
+      // Troca de camada exatamente no pico do salto para descer naturalmente atrás
+      const apexTimer = setTimeout(() => {
+        setVaultPhase(false);
+      }, 240);
+      return () => clearTimeout(apexTimer);
+    }
+
+    setVaultPhase(false);
+    Animated.parallel([
+      Animated.spring(posY, {
+        toValue: targetY,
+        stiffness: 230,
+        damping: 24,
+        mass: 0.88,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+      Animated.spring(posScale, {
+        toValue: targetScale,
+        stiffness: 230,
+        damping: 24,
+        mass: 0.88,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+      Animated.timing(posRotate, {
+        toValue: 0,
+        duration: 180,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+    ]).start();
+    return undefined;
+  }, [displayIndex, expanded, totalVisible, targetY, targetScale, posY, posScale, posRotate]);
+
+  const rotate = posRotate.interpolate({
+    inputRange: [-1, 0, 1],
+    outputRange: ['-1.8deg', '0deg', '1.8deg'],
   });
 
-  const collapsedScale = 1 - index * 0.048;
-  const scale = expandAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [collapsedScale, 1],
-  });
-
-  const collapsedOpacity = index === 0 ? 1 : index === 1 ? 0.8 : 0.56;
-  const opacity = expandAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [collapsedOpacity, 1],
-  });
+  const zIndex = expanded
+    ? totalVisible - originalIndex
+    : vaultPhase
+      ? totalVisible + 5
+      : totalVisible - displayIndex;
 
   const handlePress = () => {
     triggerHaptic('light');
@@ -87,9 +186,9 @@ const ToastItem = memo(function ToastItem({
       style={[
         styles.toastPositioner,
         {
-          zIndex: totalVisible - index,
-          opacity,
-          transform: [{ translateY }, { scale }],
+          zIndex,
+          opacity: 1,
+          transform: [{ translateY: posY }, { scale: posScale }, { rotate }],
         },
       ]}
     >
@@ -265,25 +364,31 @@ function ImportantAlertsBanner({ isDark = true }) {
   );
 
   const [expanded, setExpanded] = useState(false);
-  const expandAnim = useRef(new Animated.Value(0)).current;
+  const [activeIndex, setActiveIndex] = useState(0);
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
-  // Se voltar a ter 1 ou 0 alertas, recolhe automaticamente
+  // Se voltar a ter 1 ou 0 alertas, recolhe e reseta o índice
   useEffect(() => {
-    if (visibleAlerts.length <= 1 && expanded) {
-      setExpanded(false);
+    if (visibleAlerts.length <= 1) {
+      if (expanded) setExpanded(false);
+      if (activeIndex !== 0) setActiveIndex(0);
+    } else if (activeIndex >= visibleAlerts.length) {
+      setActiveIndex(0);
     }
-  }, [visibleAlerts.length, expanded]);
+  }, [visibleAlerts.length, expanded, activeIndex]);
 
+  // Rotação contínua sem resets: cada cartão anima o seu próprio arco
   useEffect(() => {
-    Animated.spring(expandAnim, {
-      toValue: expanded ? 1 : 0,
-      stiffness: 280,
-      damping: 24,
-      mass: 0.85,
-      useNativeDriver: USE_NATIVE_DRIVER,
-    }).start();
-  }, [expanded, expandAnim]);
+    if (!notificationsEnabled || expanded || visibleAlerts.length <= 1) {
+      return undefined;
+    }
+
+    const interval = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % visibleAlerts.length);
+    }, 3800);
+
+    return () => clearInterval(interval);
+  }, [notificationsEnabled, expanded, visibleAlerts.length]);
 
   useEffect(() => {
     if (!hasUrgentAlert) {
@@ -335,21 +440,24 @@ function ImportantAlertsBanner({ isDark = true }) {
           { height: stackContainerHeight },
         ]}
       >
-        {visibleAlerts.map((alert, idx) => (
-          <ToastItem
-            key={alert?.id || `${idx}-${alert?.title || 'alert'}`}
-            alert={alert}
-            index={idx}
-            totalVisible={totalVisible}
-            expanded={expanded}
-            expandAnim={expandAnim}
-            isDark={isDark}
-            isCompactPhone={isCompactPhone}
-            pulseAnim={pulseAnim}
-            onPressCard={handlePressCard}
-            onToggleExpand={handleToggleExpand}
-          />
-        ))}
+        {visibleAlerts.map((alert, originalIndex) => {
+          const displayIndex = (originalIndex - activeIndex + totalVisible) % totalVisible;
+          return (
+            <ToastItem
+              key={alert?.id || `${originalIndex}-${alert?.title || 'alert'}`}
+              alert={alert}
+              displayIndex={displayIndex}
+              originalIndex={originalIndex}
+              totalVisible={totalVisible}
+              expanded={expanded}
+              isDark={isDark}
+              isCompactPhone={isCompactPhone}
+              pulseAnim={pulseAnim}
+              onPressCard={handlePressCard}
+              onToggleExpand={handleToggleExpand}
+            />
+          );
+        })}
       </View>
 
       {expanded && totalVisible > 1 && (

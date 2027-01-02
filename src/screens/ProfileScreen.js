@@ -272,14 +272,44 @@ function ProfileScreen({
     setNfcModalVisible(true);
   }, [appSettings.nfc]);
 
+  const presences = useMemo(
+    () => (Array.isArray(user?.presences) ? user.presences : []),
+    [user?.presences]
+  );
+  const lastThreePresences = useMemo(() => presences.slice(0, 3), [presences]);
+
+  const formatPresenceDate = (raw) => {
+    if (!raw) return 'Data indisponível';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return String(raw);
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${dd}/${mm}/${d.getFullYear()} · ${hh}:${min}`;
+  };
+
   const handleNfcSuccess = useCallback(() => {
     setHasCheckedIn(true);
+    const now = new Date();
+    const record = {
+      id: `pres-${now.getTime()}`,
+      title: 'Check-In NFC · Bancada Poente',
+      venue: 'Estádio do Rio Ave FC',
+      date: now.toISOString(),
+    };
+    const nextPresences = [record, ...presences];
+    if (onUpdateUser) {
+      onUpdateUser({ presences: nextPresences });
+    } else if (authUpdateUser) {
+      authUpdateUser({ presences: nextPresences });
+    }
     setAchievements((prev) =>
       prev.map((ach) =>
         ach.id === 'ach-1' ? { ...ach, unlocked: true, progress: '4/4 Jogos' } : ach
       )
     );
-  }, []);
+  }, [presences, onUpdateUser, authUpdateUser]);
 
   const handleSaveUser = useCallback(
     (updatedFields) => {
@@ -412,7 +442,12 @@ function ProfileScreen({
           />
 
           {/* 4. ATIVIDADE DE BANCADA */}
-          <View style={styles.loyaltySection}>
+          <LiquidGlassSurface
+            isDark={isDark}
+            variant="card"
+            borderRadius={20}
+            style={[styles.loyaltySection, styles.loyaltySectionCard]}
+          >
             <View style={styles.loyaltyHeaderRow}>
               <View style={[styles.loyaltyTitleGroup, !isDark && styles.loyaltyTitleGroupLight]}>
                 <Award size={15} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.4} />
@@ -444,27 +479,54 @@ function ProfileScreen({
               </TouchableOpacity>
             </View>
 
-            {/* Botão de Check-in NFC no Estádio */}
-            <TouchableOpacity
-              style={[styles.checkInBtn, hasCheckedIn && styles.checkInBtnActive]}
-              onPress={handleOpenNfcCheckIn}
-              activeOpacity={0.85}
-            >
-              {hasCheckedIn ? (
-                <>
-                  <CheckCircle2 size={16} color="#00E676" strokeWidth={2.4} />
-                  <Text style={[styles.checkInBtnText, styles.checkInBtnTextActive]}>
-                    Presença Validada via NFC nos Arcos!
-                  </Text>
-                </>
-              ) : (
-                <>
-                  <Nfc size={16} color="#031008" strokeWidth={2.4} />
-                  <Text style={styles.checkInBtnText}>Faça Check-In via NFC</Text>
-                </>
-              )}
-            </TouchableOpacity>
-          </View>
+            {/* Últimas 3 presenças registadas (botão de Check-In agora está no ecrã Início) */}
+            {lastThreePresences.length > 0 ? (
+              <View style={styles.presencesPreviewList}>
+                {lastThreePresences.map((item, idx) => (
+                  <View
+                    key={item?.id || `pres-${idx}`}
+                    style={[
+                      styles.presencePreviewRow,
+                      !isDark && styles.presencePreviewRowLight,
+                    ]}
+                  >
+                    <View style={styles.presencePreviewIcon}>
+                      <CheckCircle2 size={15} color={isDark ? '#00E676' : '#008751'} strokeWidth={2.3} />
+                    </View>
+                    <View style={styles.presencePreviewTextCol}>
+                      <Text
+                        style={[styles.presencePreviewTitle, !isDark && styles.textDark]}
+                        numberOfLines={1}
+                      >
+                        {item?.title || 'Check-In NFC · Bancada Poente'}
+                      </Text>
+                      <Text
+                        style={[styles.presencePreviewMeta, !isDark && styles.textMutedDark]}
+                        numberOfLines={1}
+                      >
+                        {formatPresenceDate(item?.date)}
+                        {item?.venue ? ` · ${item.venue}` : ''}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <View
+                style={[
+                  styles.presenceEmptyRow,
+                  !isDark && styles.presencePreviewRowLight,
+                ]}
+              >
+                <Nfc size={16} color={isDark ? '#7E9187' : '#4A5D53'} strokeWidth={2} />
+                <Text
+                  style={[styles.presenceEmptyText, !isDark && styles.textMutedDark]}
+                >
+                  Sem presenças registadas. Faz check-in NFC no ecrã Início.
+                </Text>
+              </View>
+            )}
+          </LiquidGlassSurface>
 
           {/* Botão de Terminar Sessão (Logout · posicionado junto à LiquidGlassNavBar) */}
           {onLogout && (
@@ -505,10 +567,10 @@ function ProfileScreen({
         <FidelidadeModal
           visible={fidelidadeModalVisible}
           onClose={() => setFidelidadeModalVisible(false)}
-          hasCheckedIn={hasCheckedIn}
+          hasCheckedIn={hasCheckedIn || presences.length > 0}
+          presences={presences}
           achievements={achievements}
           isDark={isDark}
-          onOpenNfcCheckIn={handleOpenNfcCheckIn}
         />
       )}
 
@@ -1167,6 +1229,82 @@ const styles = StyleSheet.create({
   loyaltySection: {
     marginBottom: 22,
   },
+  loyaltySectionCard: {
+    padding: 15,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.34)',
+      },
+      default: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.28,
+        shadowRadius: 12,
+        elevation: 5,
+      },
+    }),
+  },
+  presencesPreviewList: {
+    gap: 8,
+  },
+  presencePreviewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    gap: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(242, 239, 230, 0.09)',
+    backgroundColor: 'rgba(242, 239, 230, 0.045)',
+  },
+  presencePreviewRowLight: {
+    borderColor: 'rgba(15, 31, 22, 0.08)',
+    backgroundColor: 'rgba(15, 31, 22, 0.035)',
+  },
+  presencePreviewIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    backgroundColor: 'rgba(0, 230, 118, 0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 230, 118, 0.28)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  presencePreviewTextCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  presencePreviewTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#F2EFE6',
+  },
+  presencePreviewMeta: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#B8C8BF',
+    marginTop: 1,
+  },
+  presenceEmptyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(242, 239, 230, 0.09)',
+    backgroundColor: 'rgba(242, 239, 230, 0.045)',
+  },
+  presenceEmptyText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '500',
+    color: '#B8C8BF',
+    lineHeight: 16,
+  },
   loyaltyHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1258,14 +1396,14 @@ const styles = StyleSheet.create({
   },
   // 3. Quotas
   quotasSection: {
-    marginBottom: 34,
+    marginBottom: 14,
   },
   // Divisão Visual
   profileSectionDivider: {
     height: 1,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    marginTop: 10,
-    marginBottom: 36,
+    marginTop: 2,
+    marginBottom: 16,
     borderRadius: 1,
   },
   profileSectionDividerLight: {
@@ -1391,15 +1529,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 6,
     backgroundColor: 'rgba(239, 68, 68, 0.12)',
     borderWidth: 1,
     borderColor: 'rgba(239, 68, 68, 0.42)',
-    borderRadius: 14,
-    minHeight: 46,
-    minWidth: 236,
-    paddingVertical: 12,
-    paddingHorizontal: 36,
+    borderRadius: 999,
+    minHeight: 36,
+    paddingVertical: 8,
+    paddingHorizontal: 18,
     ...Platform.select({
       web: {
         backdropFilter: 'blur(10px)',

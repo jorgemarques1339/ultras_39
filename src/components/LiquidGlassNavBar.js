@@ -62,8 +62,8 @@ const USE_NATIVE_GLASS = (() => {
   }
 })();
 const PILL_HORIZONTAL_PADDING = 7;
-const PILL_HEIGHT = 66;
-const ACTIVE_INDICATOR_HEIGHT = 52;
+const PILL_HEIGHT = 58;
+const ACTIVE_INDICATOR_HEIGHT = 46;
 
 function getTabOffsetX(tabIndex, itemWidth, centerWidth) {
   if (tabIndex < 2) {
@@ -235,7 +235,7 @@ const NavBarItem = memo(function NavBarItem({
   });
   const iconCompactOffsetY = compactAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [0, 7],
+    outputRange: [0, 6],
     extrapolate: 'clamp',
   });
 
@@ -1475,9 +1475,9 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   centerButton: {
-    width: 52,
-    height: 48,
-    borderRadius: 18,
+    width: 50,
+    height: 42,
+    borderRadius: 15,
     overflow: 'hidden',
     borderWidth: 1.25,
     borderColor: 'rgba(167, 243, 208, 0.55)',
